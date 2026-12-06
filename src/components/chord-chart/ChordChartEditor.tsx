@@ -5,7 +5,7 @@ import { PropertiesPanel } from "./PropertiesPanel"
 import { MobileBar } from "./MobileBar"
 import { Toast } from "./Toast"
 import { useChartLayout } from "@/lib/useChartLayout"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
 import { registerPlugin, getPlugin } from "@/lib/plugins/registry"
 import { playbackPlugin } from "@/lib/plugins/playback"
 import { useListenMode } from "@/lib/plugins/playback/useListenMode"
@@ -56,6 +56,17 @@ function PluginPanel() {
 export function ChordChartEditor() {
   const theme = useChartStore((s) => s.ui.theme)
   const notationDisplay = useChartStore((s) => s.chart.meta.notationDisplay)
+
+  // Radix dialogs, selects and popovers can all portal to the document body.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const previousTheme = root.getAttribute("data-theme")
+    root.setAttribute("data-theme", theme)
+    return () => {
+      if (previousTheme === null) root.removeAttribute("data-theme")
+      else root.setAttribute("data-theme", previousTheme)
+    }
+  }, [theme])
 
   // Activate listen mode hook
   useListenMode()

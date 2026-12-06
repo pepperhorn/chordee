@@ -140,16 +140,18 @@ export function PropertiesPanel() {
 
               <div className="field-group flex gap-2">
                 <div className="field-group flex-1 space-y-1">
-                  <Label className="field-label text-xs">Key</Label>
+                  <Label htmlFor="meta-field-key" className="field-label text-xs">Key</Label>
                   <Input
+                    id="meta-field-key"
                     className="field-input h-8 text-sm"
                     value={meta.key}
                     onChange={(e) => updateMeta({ key: e.target.value })}
                   />
                 </div>
                 <div className="field-group flex-1 space-y-1">
-                  <Label className="field-label text-xs">Tempo</Label>
+                  <Label htmlFor="meta-field-tempo" className="field-label text-xs">Tempo</Label>
                   <Input
+                    id="meta-field-tempo"
                     className="field-input h-8 text-sm"
                     type="number"
                     value={meta.tempo}
@@ -285,7 +287,7 @@ export function PropertiesPanel() {
               {/* ── Title / composer / copyright / style ─────────────── */}
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Title</Label>
+                <Label htmlFor="meta-field-title" className="field-label text-xs">Title</Label>
                 <Input
                   id="meta-field-title"
                   className="field-input h-8 text-sm"
@@ -306,7 +308,7 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Composer</Label>
+                <Label htmlFor="meta-field-composer" className="field-label text-xs">Composer</Label>
                 <Input
                   id="meta-field-composer"
                   className="field-input h-8 text-sm"

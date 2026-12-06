@@ -138,7 +138,8 @@ function PreviewPage({
 
   return (
     <div
-      className="preview-page relative bg-white shadow-md"
+      className="preview-page relative bg-white text-foreground shadow-md"
+      data-theme="light"
       style={{ width: pageW, height: pageH, flexShrink: 0 }}
     >
       {/* Chart zone — clips chart-line content to the actual paginated area
@@ -651,7 +652,8 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
                   source for per-page cropped previews via CSS. */}
               <div
                 ref={hiddenSvgHostRef}
-                className="preview-svg-host-hidden"
+                className="preview-svg-host-hidden text-foreground"
+                data-theme="light"
                 style={{
                   position: "absolute",
                   left: "-99999px",

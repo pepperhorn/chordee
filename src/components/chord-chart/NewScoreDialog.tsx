@@ -11,9 +11,10 @@ import { createEmptyChart } from "@/lib/utils"
 interface NewScoreDialogProps {
   isOpen: boolean
   onClose: () => void
+  onCloseAutoFocus: (event: Event) => void
 }
 
-export function NewScoreDialog({ isOpen, onClose }: NewScoreDialogProps) {
+export function NewScoreDialog({ isOpen, onClose, onCloseAutoFocus }: NewScoreDialogProps) {
   const chart = useChartStore((s) => s.chart)
   const openLocalDocument = useChartStore((s) => s.openLocalDocument)
   const exportJSON = useChartStore((s) => s.exportJSON)
@@ -48,7 +49,7 @@ export function NewScoreDialog({ isOpen, onClose }: NewScoreDialogProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="new-score-dialog max-w-md">
+      <DialogContent className="new-score-dialog max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle className="new-score-title flex items-center gap-2">
             <FilePlus className="h-5 w-5" />

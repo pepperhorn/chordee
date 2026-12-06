@@ -38,8 +38,11 @@ export function ChartContainer() {
   }, [])
 
   // Adjust for zoom — layout uses the un-zoomed width
-  const layoutWidth = containerWidth > 0 ? containerWidth / (zoom / 100) : 0
-  const layout = useChartLayout(layoutWidth)
+  const svgWidth = containerWidth / (zoom / 100)
+  // Narrow layouts leave 12px at the right edge, but the bar controls
+  // extend 23px past the bar. Add a gutter without moving the score title.
+  const barControlsGutter = svgWidth < 600 ? 16 : 0
+  const layout = useChartLayout(Math.max(0, svgWidth - barControlsGutter))
 
   // Keyboard navigation operates on the position map
   useKeyboardNavigation(layout)
@@ -67,9 +70,9 @@ export function ChartContainer() {
           className="chart-zoom-wrapper origin-top-left"
           style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top left" }}
         >
-          {layout && layoutWidth > 0 && (
+          {layout && svgWidth > 0 && (
             <>
-              <ChartSVG layout={layout} containerWidth={layoutWidth} />
+              <ChartSVG layout={layout} containerWidth={svgWidth} />
               <ChordInput layout={layout} />
               <DynamicInput layout={layout} />
               {activeInput === "timesig" && selection?.sectionId && pickerAnchor && (

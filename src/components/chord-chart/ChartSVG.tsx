@@ -254,7 +254,7 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
                   width={18}
                   height={18}
                   rx={3}
-                  fill="hsl(var(--background))"
+                  fill="white"
                   stroke="currentColor"
                   strokeOpacity={0.35}
                   strokeWidth={1}
@@ -280,7 +280,7 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
                     width={18}
                     height={18}
                     rx={3}
-                    fill="hsl(var(--background))"
+                    fill="white"
                     stroke="currentColor"
                     strokeOpacity={0.35}
                     strokeWidth={1}

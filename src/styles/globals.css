@@ -51,7 +51,8 @@
 }
 
 @layer base {
-  :root {
+  :root,
+  [data-theme="light"] {
     /* Monochrome ink-on-paper: neutral greys only (no blue tint). */
     --background: 0 0% 100%;
     --foreground: 0 0% 9%;
@@ -75,7 +76,7 @@
     --radius: 0.5rem;
 
     /* Brand red — the lone accent. */
-    --brand: 0 80% 55%;
+    --brand: 0 80% 50%;
     --brand-foreground: 0 0% 100%;
 
     /* Chart-specific (selection/ring use the brand red) */
@@ -109,9 +110,6 @@
     --border: 0 0% 18%;
     --input: 0 0% 18%;
     --ring: 0 80% 55%;
-
-    --brand: 0 80% 57%;
-    --brand-foreground: 0 0% 100%;
 
     --chart-background: 0 0% 7%;
     --chart-foreground: 0 0% 96%;

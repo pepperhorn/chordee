@@ -35,8 +35,17 @@ export default defineConfig({
         navigateFallback: '/',
         navigateFallbackDenylist: [/^\/api\//, /^\/_/, /^\/docs(?:[/?]|$)/],
         globPatterns: ['**/*.{css,js,html,svg,png,ico,txt,woff2,ttf,otf,wasm}'],
-        // The SMuFL fonts are large; load them on demand from network instead.
-        globIgnores: ['**/Petaluma*.woff2', '**/Bravura*.woff2'],
+        // Keep large fonts and optional PDF code out of the first install.
+        globIgnores: ['**/Petaluma*.woff2', '**/Bravura*.woff2', '_astro/PdfExportDialog.*.js'],
+        runtimeCaching: [{
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/_astro\/PdfExportDialog\.[\w-]+\.js$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'chordee-pdf',
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 2 },
+          },
+        }],
       },
       devOptions: { enabled: false },
     }),
