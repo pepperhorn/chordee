@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check": "astro check",
+    "check:docs": "npm run build && node scripts/check-docs.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
