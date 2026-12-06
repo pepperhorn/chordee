@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     AstroPWA({
       registerType: 'autoUpdate',
+      injectRegister: 'script-defer',
       includeAssets: [
         'favicon.svg',
         'favicon.ico',
@@ -32,6 +33,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // script-defer does not apply the autoUpdate Workbox defaults.
+        skipWaiting: true,
+        clientsClaim: true,
+
         // SPA shell fallback so /c/<code> deep links resolve to the app shell
         // when there's no matching pre-rendered route.
         navigateFallback: '/',

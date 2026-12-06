@@ -1,4 +1,7 @@
 ---
+/// <reference types="vite-plugin-pwa/info" />
+import { pwaInfo } from 'virtual:pwa-info'
+
 interface Props {
   title: string
 }
@@ -14,6 +17,8 @@ const { title } = Astro.props
     <meta name="description" content="Chord chart editor" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
+    {pwaInfo?.registerSW?.scriptTag && <Fragment set:html={pwaInfo.registerSW.scriptTag} />}
     <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
