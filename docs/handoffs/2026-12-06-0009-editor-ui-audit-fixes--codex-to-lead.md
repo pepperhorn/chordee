@@ -4,7 +4,7 @@
 - **Type:** return
 - **Ledger:** 0009 · [Spec](../specs/0009-editor-ui-audit-fixes.md) · [Plan](../plans/0009-editor-ui-audit-fixes.md) · [Dispatch and ack](2026-12-06-0009-editor-ui-audit-fixes--lead-to-codex.md)
 - **Branch:** `orch/0009-editor-ui-audit-fixes` · **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-4a677405-735761e0beae6184`
-- **PR:** Draft against `main` on this branch, filed with this handoff
+- **PR:** [#11 (draft)](https://github.com/pepperhorn/chordee/pull/11)
 - **Base:** `8407a25262d83cb09306494007cefa2df3ce2740` application · `a2e30fb905ffa297786a6e4aad1162c26358adcc` planning ancestor
 - **Preview port:** 5290 · **Status:** open for lead replay and review
 
