@@ -6,7 +6,7 @@
 - **Application base:** `969c3b30e5f1601d90d8701e78571667ae125b2b`
 - **PR:** [#11](https://github.com/pepperhorn/chordee/pull/11) · **Remote feature branch:** `orch/0009-editor-ui-audit-fixes`
 - **Local preview:** port 5293
-- **Status:** open
+- **Status:** closed
 
 ## Goal
 

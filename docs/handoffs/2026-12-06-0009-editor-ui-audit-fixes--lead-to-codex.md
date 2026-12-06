@@ -6,7 +6,7 @@
 - **Branch:** `orch/0009-editor-ui-audit-fixes` · **Worktree:** created by T3
 - **Base commit:** `8407a25262d83cb09306494007cefa2df3ce2740`
 - **Preview port:** 5290
-- **Status:** open
+- **Status:** closed
 
 ## Goal and scope
 

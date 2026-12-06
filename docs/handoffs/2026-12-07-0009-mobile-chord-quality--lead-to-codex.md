@@ -1,6 +1,6 @@
 # 0009 — Make existing chord quality editable on touch
 
-- **Date:** 2026-12-07 · **Type:** dispatch
+- **Date:** 2026-12-07 · **Type:** dispatch · **Status:** closed
 - **PR:** [#11](https://github.com/pepperhorn/chordee/pull/11)
 - **Pinned app base:** `4f027e3773532f7b9ca78ccb23cb2b0e90ee2c66`
 - **Spec and plan:** [0009 spec](../specs/0009-editor-ui-audit-fixes.md) and
