@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
 import { useChartStore } from "@/lib/store"
 import { formatChord, getInheritedChord } from "@/lib/utils"
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
@@ -36,10 +36,13 @@ export function MobileBar({ layout }: MobileBarProps) {
     if (selection?.slotId && selection.slotId !== prevSlotId.current) {
       setExpanded(true)
       setShowProperties(false)
-      if (toolsRef.current) toolsRef.current.scrollTop = 0
     }
     prevSlotId.current = selection?.slotId
   }, [selection?.slotId])
+
+  useLayoutEffect(() => {
+    if (!showProperties && toolsRef.current) toolsRef.current.scrollTop = 0
+  }, [selection?.slotId, showProperties])
 
   // Current chord display for nav bar
   const currentSlot = (() => {
