@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { BeatSlot, ChordChart } from "./schema"
 import { useChartStore } from "./store"
+import { createEmptyChart } from "./utils"
 
 function slot(id: string, updates: Partial<BeatSlot> = {}): BeatSlot {
   return {
@@ -278,10 +279,12 @@ describe("read-only document capability", () => {
     expect(state.ui.readOnly).toBe(true)
   })
 
-  it("opens shared and local documents as atomic history boundaries", () => {
+  it("opens an editable New Score after viewing a read-only share", () => {
     const shared = testChart()
     shared.meta.title = "Shared"
     const store = useChartStore.getState()
+    store.updateMeta({ title: "Before sharing" })
+    expect(store.canUndo()).toBe(true)
 
     store.openSharedDocument(shared, {
       readOnly: true,
@@ -295,23 +298,37 @@ describe("read-only document capability", () => {
     })
 
     let state = useChartStore.getState()
-    expect(state.chart.meta.title).toBe("Shared")
-    expect(state.history).toHaveLength(1)
+    expect(state.chart).toEqual(shared)
+    expect(state.history.map(({ chart }) => chart)).toEqual([shared])
     expect(state.historyIndex).toBe(0)
     expect(state.ui.readOnly).toBe(true)
     expect(state.ui.canFork).toBe(true)
     expect(state.ui.activeShare?.code).toBe("share-code")
 
-    const local = testChart()
-    local.meta.title = "Local copy"
+    state.updateMeta({ title: "First edit" })
+    state = useChartStore.getState()
+    expect(state.chart).toEqual(shared)
+    expect(state.history.map(({ chart }) => chart)).toEqual([shared])
+
+    const local = createEmptyChart()
     state.openLocalDocument(local)
 
     state = useChartStore.getState()
-    expect(state.chart.meta.title).toBe("Local copy")
-    expect(state.history).toHaveLength(1)
+    expect(state.chart).toEqual(local)
+    expect(state.history.map(({ chart }) => chart)).toEqual([local])
     expect(state.historyIndex).toBe(0)
     expect(state.ui.readOnly).toBe(false)
     expect(state.ui.canFork).toBe(false)
     expect(state.ui.activeShare).toBeNull()
+
+    state.updateMeta({ title: "First edit" })
+    state = useChartStore.getState()
+    expect(state.chart.meta.title).toBe("First edit")
+    expect(state.canUndo()).toBe(true)
+
+    state.undo()
+    state = useChartStore.getState()
+    expect(state.chart).toEqual(local)
+    expect(state.canUndo()).toBe(false)
   })
 })
