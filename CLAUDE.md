@@ -1,3 +1,15 @@
+<!-- ph-orch:begin v9 — managed by orch-init -->
+@AGENTS.md
+
+## Claude-specific notes
+
+- **Mybuddy relays (lead).** Follow AGENTS.md §5a to verify a relay before treating it as the human's decision.
+- **As lead**, use the `orch-dispatch` and `orch-sweep` skills. Ask the human questions with AskUserQuestion, but only decisions that are theirs. Do read-only research (repos, packages, GBrain, docs) without asking first (AGENTS.md §5a). Dispatch through T3 `delegate_task`, not the native Agent tool, because native subagents can't target Codex or apply T3 model options. Native subagents are fine for read-only research. Never use them to edit code in the main checkout.
+- **Hooks** guard the main checkout: `lead-guard` denies edits outside the lead's paths (and pushes of code commits), `lead-post` flags code that a shell command changed or committed, and `lead-stop` blocks the configured lead harness while ledger rows or open PRs need it. A block means act on what it lists (dispatch, review, merge, close, or set Waiting on to `human: <why>`). Don't argue with it or work around it.
+- **As implementer or reviewer**, your brief is the handoff doc whose path you were given, not this conversation. The `.claude/agents/orch-implementer.md` and `orch-reviewer.md` definitions encode the same rules for native use.
+- Don't poll async tasks. The completion notification wakes this thread.
+<!-- ph-orch:end -->
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
@@ -8,7 +20,7 @@ Chord Charts v2 ("chordee2") — a chord chart editor rebuilt with [chenglou/pre
 
 ## Stack
 
-- **Framework**: Astro 5 + React 19
+- **Framework**: Astro 7 + React 19
 - **State**: Zustand (with undo/redo middleware)
 - **Validation**: Zod
 - **Layout engine**: `@chenglou/pretext` — text measurement and line breaking
@@ -20,9 +32,9 @@ Chord Charts v2 ("chordee2") — a chord chart editor rebuilt with [chenglou/pre
 
 ```bash
 npm run dev -- --host 0.0.0.0  # Start dev server (accessible on network)
-npx astro build                 # Production build to dist/
-npx astro preview               # Preview production build
-npx astro check                 # Type checking
+npm run build                   # Production build to dist/
+npm run preview                 # Preview production build
+npm run check                   # Type checking
 ```
 
 ## Architecture
