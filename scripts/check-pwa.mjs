@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
-import { access, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { createContext, runInContext, runInNewContext } from 'node:vm'
 
 const dist = process.argv[2] ?? 'dist'
 const read = (file) => readFile(join(dist, file), 'utf8')
-const exists = (file) => access(join(dist, file))
 
 const html = await read('index.html')
 const manifests = html.match(/<link\b[^>]*\srel=["']manifest["'][^>]*>/gi) ?? []
@@ -23,23 +23,67 @@ assert.ok(scripts.every(([, , body]) => !body.match(registerCall)), 'Unexpected 
 
 const register = await read('registerSW.js')
 assert.equal((register.match(registerCall) ?? []).length, 1, 'Expected one service worker registration')
-assert.match(
-  register,
-  /serviceWorker\.register\(["']\/sw\.js["'],\s*\{\s*scope:\s*["']\/["']\s*\}\)/,
-  'Expected the generated worker at root scope',
-)
+const registrations = []
+runInNewContext(register, {
+  navigator: { serviceWorker: { register: (url, options) => registrations.push([url, options.scope]) } },
+}, { filename: 'registerSW.js', timeout: 1000 })
+assert.deepEqual(registrations, [['/sw.js', '/']], 'Expected one generated worker registration at root scope')
 
 const worker = await read('sw.js')
-const workbox = worker.match(/\bdefine\(\[["']\.\/(workbox-[\w-]+)["']\]/)?.[1]
+const workbox = worker.match(/\bimportScripts\(["'`]\.\/(workbox-[\w-]+\.js)["'`]\)/)?.[1]
 assert.ok(workbox, 'Expected the generated Workbox module reference')
-await exists(`${workbox}.js`)
+const workboxSource = await read(workbox)
 
-const precache = worker.match(/\.precacheAndRoute\(\[(.*?)\]/s)?.[1] ?? ''
-assert.match(precache, /\burl:\s*["']\/["']/, 'Expected the editor URL in the Workbox precache')
-assert.match(
-  worker,
-  /\.NavigationRoute\(\w+\.createHandlerBoundToURL\(["']\/["']\)/,
-  'Expected the editor navigation fallback',
-)
+// Return the cache key's pathname so the real worker shows which page it would serve.
+const location = new URL('https://chordee.invalid/sw.js')
+const fetchListeners = []
+const context = createContext({
+  URL, Response, location,
+  Request: class extends Request {
+    constructor(input, init) {
+      super(typeof input === 'string' ? new URL(input, location) : input, init)
+    }
+  },
+  FetchEvent: class {},
+  skipWaiting() {},
+  addEventListener(type, listener) {
+    if (type === 'fetch') fetchListeners.push(listener)
+  },
+  caches: { match: async (key) => new Response(new URL(key.url).pathname) },
+  importScripts(url) {
+    assert.equal(url, `./${workbox}`)
+    runInContext(workboxSource, context, { filename: workbox, timeout: 1000 })
+  },
+})
+context.self = context
+runInContext(worker, context, { filename: 'sw.js', timeout: 1000 })
 
-console.log('PWA artifacts OK: one manifest, one /sw.js registration at /, and a precached / fallback')
+async function navigate(path) {
+  const event = {
+    request: { url: new URL(path, location).href, method: 'GET', mode: 'navigate' },
+    /** @type {Promise<Response> | undefined} */
+    response: undefined,
+    respondWith(value) { this.response = value },
+    waitUntil() {},
+  }
+  for (const listener of fetchListeners) listener(event)
+  return (await event.response)?.text()
+}
+
+assert.equal(await navigate('/'), '/', 'Expected the root page in the Workbox precache')
+assert.equal(await navigate('/c/artifact-check'), '/', 'Expected chart links to use the precached editor')
+assert.equal(await navigate('/docs'), '/docs', 'Expected the precached docs index, not the editor')
+assert.equal(await navigate('/docs/using-the-docs-site'), '/docs/using-the-docs-site', 'Expected the precached article')
+const bypassPaths = [
+  '/docs?from=artifact-check',
+  '/docs/',
+  '/docs/using-the-docs-site/',
+  '/docs/missing/nested',
+  '/api/check',
+  '/_astro/check',
+]
+for (const path of bypassPaths) {
+  assert.equal(await navigate(path), undefined, `Expected navigation to bypass the editor fallback: ${path}`)
+}
+
+console.log('PWA artifacts OK: one manifest, one root worker registration, chart fallback, and no editor fallback on docs misses')
