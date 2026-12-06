@@ -45,6 +45,13 @@ export default defineConfig({
             cacheableResponse: { statuses: [200] },
             expiration: { maxEntries: 2 },
           },
+        }, {
+          urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/fonts\/(Petaluma(Script|Text)?|Bravura(Text)?)\.woff2$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'chordee-notation-fonts-v1',
+            cacheableResponse: { statuses: [200] },
+          },
         }],
       },
       devOptions: { enabled: false },

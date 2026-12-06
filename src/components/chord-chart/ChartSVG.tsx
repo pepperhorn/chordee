@@ -15,6 +15,7 @@ import {
 interface ChartSVGProps {
   layout: LayoutResult
   containerWidth: number
+  keyboardTarget?: boolean
   /** Per-instance overrides merged with the store fontConfig. Used for preview/export. */
   fontConfigOverride?: Partial<FontConfig>
 }
@@ -30,7 +31,19 @@ function renderElement(el: LayoutElement, lineY: number) {
   }
 }
 
-export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSVGProps) {
+export function chartHeaderMetrics(meta: { title?: string; subtitle?: string }, fc: FontConfig) {
+  const globalMul = RELATIVE_SIZE_SCALE[fc.globalScale] ?? 1
+  const bodyScale = (RELATIVE_SIZE_SCALE[fc.bodySize] ?? 1) * globalMul
+  const titleFontSize = Math.round(24 * (RELATIVE_SIZE_SCALE[fc.headingSize] ?? 1) * globalMul)
+  const subtitleFontSize = Math.round(14 * (RELATIVE_SIZE_SCALE[fc.subtitleSize] ?? 1) * globalMul)
+  const infoFontSize = Math.round(13 * bodyScale)
+  const headerH = meta.title
+    ? 40 + titleFontSize + (meta.subtitle ? subtitleFontSize + 4 : 0) + infoFontSize
+    : 0
+  return { headerH, titleFontSize, subtitleFontSize, infoFontSize, bodyScale }
+}
+
+export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOverride }: ChartSVGProps) {
   const chart = useChartStore((s) => s.chart)
   const meta = chart.meta
   const storeFc = useChartStore((s) => s.ui.fontConfig)
@@ -38,8 +51,6 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
     ? { ...storeFc, ...fontConfigOverride }
     : storeFc
   const setSelection = useChartStore((s) => s.setSelection)
-  const addMeasure = useChartStore((s) => s.addMeasure)
-  const deleteMeasure = useChartStore((s) => s.deleteMeasure)
   const setFocusField = useChartStore((s) => s.setFocusField)
 
   // Precompute ending slices and the measure→region lookup once per
@@ -48,34 +59,7 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
   const voltaSlices = useMemo(() => computeVoltaSlices(chart), [chart])
   const regionMap = useMemo(() => computeRegionMap(chart), [chart])
 
-  // For each section, remember the last bar rendered (by line + rect) so we
-  // can draw a "+ add bar" affordance at its right edge.
-  const addBarAnchors = new Map<
-    string,
-    { lineY: number; x: number; height: number; measureId: string; count: number }
-  >()
-  for (const line of layout.lines) {
-    for (const el of line.elements) {
-      if (el.type === "bar") {
-        const prev = addBarAnchors.get(el.sectionId)
-        addBarAnchors.set(el.sectionId, {
-          lineY: line.y,
-          x: el.x + el.width,
-          height: 32,
-          measureId: el.measureId,
-          count: (prev?.count ?? 0) + 1,
-        })
-      }
-    }
-  }
-
-  const globalMul = RELATIVE_SIZE_SCALE[fc.globalScale] ?? 1
-  const headingScale = (RELATIVE_SIZE_SCALE[fc.headingSize] ?? 1) * globalMul
-  const subtitleScale = (RELATIVE_SIZE_SCALE[fc.subtitleSize] ?? 1) * globalMul
-  const bodyScale = (RELATIVE_SIZE_SCALE[fc.bodySize] ?? 1) * globalMul
-  const titleFontSize = Math.round(24 * headingScale)
-  const subtitleFontSize = Math.round(14 * subtitleScale)
-  const infoFontSize = Math.round(13 * bodyScale)
+  const { headerH, titleFontSize, subtitleFontSize, infoFontSize, bodyScale } = chartHeaderMetrics(meta, fc)
 
   const TEMPO_GLYPHS: Record<string, string> = {
     whole: "\uD834\uDD5D",
@@ -89,12 +73,6 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
   const tempoString = meta.showTempo !== false
     ? `${TEMPO_GLYPHS[meta.tempoDivisor ?? "quarter"] ?? "\u2669"} = ${meta.tempo}`
     : ""
-
-  // Chart title header height
-  const hasSubtitle = !!meta.subtitle
-  const headerH = meta.title
-    ? Math.round(40 + titleFontSize + (hasSubtitle ? subtitleFontSize + 4 : 0) + infoFontSize)
-    : 0
 
   // Chart-level copyright + footer-text rendered 20px below the last line of music.
   const COPYRIGHT_OFFSET = 20
@@ -117,9 +95,11 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
     <RegionMapContext.Provider value={regionMap}>
     <VoltaSlicesContext.Provider value={voltaSlices}>
     <svg
-      id="chart-area"
+      id={keyboardTarget ? "chart-area" : undefined}
       className="chart-svg"
       role="img"
+      tabIndex={keyboardTarget ? 0 : undefined}
+      onPointerDownCapture={keyboardTarget ? (event) => event.currentTarget.focus({ preventScroll: true }) : undefined}
       aria-label={`Chord chart: ${meta.title || "Untitled"}`}
       data-header-height={headerH}
       data-total-height={totalH}
@@ -180,7 +160,7 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
             <text
               className="chart-composer"
               x={containerWidth - 40}
-              y={titleFontSize + (hasSubtitle ? subtitleFontSize + 4 : 0) + infoFontSize + 14}
+              y={titleFontSize + (meta.subtitle ? subtitleFontSize + 4 : 0) + infoFontSize + 14}
               textAnchor="end"
               fontSize={infoFontSize}
               fontFamily={`${fc.body}, sans-serif`}
@@ -201,7 +181,7 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
             <text
               className="chart-tempo-style"
               x={40}
-              y={titleFontSize + (hasSubtitle ? subtitleFontSize + 4 : 0) + infoFontSize + 14}
+              y={titleFontSize + (meta.subtitle ? subtitleFontSize + 4 : 0) + infoFontSize + 14}
               textAnchor="start"
               fontSize={infoFontSize}
               fontFamily={`${fc.body}, sans-serif`}
@@ -231,67 +211,6 @@ export function ChartSVG({ layout, containerWidth, fontConfigOverride }: ChartSV
             {line.elements.map((el) => renderElement(el, line.y))}
           </g>
         ))}
-
-        {/* "+" add-bar / "−" remove-bar buttons at each section's last bar */}
-        {Array.from(addBarAnchors.entries()).map(([sectionId, anchor]) => {
-          const cx = anchor.x + 14
-          const cy = anchor.lineY + anchor.height / 2 + 6
-          return (
-            <g key={`bar-controls-${sectionId}`} className="bar-controls">
-              {/* Add bar */}
-              <g
-                className="add-bar-btn"
-                transform={`translate(${cx}, ${cy - 11})`}
-                style={{ cursor: "pointer" }}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  addMeasure(sectionId)
-                }}
-              >
-                <rect
-                  x={-9}
-                  y={-9}
-                  width={18}
-                  height={18}
-                  rx={3}
-                  fill="white"
-                  stroke="currentColor"
-                  strokeOpacity={0.35}
-                  strokeWidth={1}
-                />
-                <line x1={-5} y1={0} x2={5} y2={0} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
-                <line x1={0} y1={-5} x2={0} y2={5} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
-                <title>Add bar to this section</title>
-              </g>
-              {/* Remove last bar — hidden when only one bar remains */}
-              {anchor.count > 1 && (
-                <g
-                  className="remove-bar-btn"
-                  transform={`translate(${cx}, ${cy + 11})`}
-                  style={{ cursor: "pointer" }}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    deleteMeasure(sectionId, anchor.measureId)
-                  }}
-                >
-                  <rect
-                    x={-9}
-                    y={-9}
-                    width={18}
-                    height={18}
-                    rx={3}
-                    fill="white"
-                    stroke="currentColor"
-                    strokeOpacity={0.35}
-                    strokeWidth={1}
-                  />
-                  <line x1={-5} y1={0} x2={5} y2={0} stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" />
-                  <title>Remove last bar from this section</title>
-                </g>
-              )}
-            </g>
-          )
-        })}
       </g>
 
       {/* Chart-level copyright + footer text — 20px below the bottom of the chord chart */}

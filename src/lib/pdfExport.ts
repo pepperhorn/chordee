@@ -97,24 +97,22 @@ let fontFaceCssCache: string | null = null
 
 async function getFontFaceCss(): Promise<string> {
   if (fontFaceCssCache) return fontFaceCssCache
-  const parts = await Promise.all(
-    FONT_URLS.map(async (f) => {
-      try {
-        const resp = await fetch(f.url)
-        const blob = await resp.blob()
-        const dataUrl: string = await new Promise((resolve, reject) => {
-          const r = new FileReader()
-          r.onload = () => resolve(r.result as string)
-          r.onerror = () => reject(r.error)
-          r.readAsDataURL(blob)
-        })
-        return `@font-face{font-family:"${f.name}";src:url(${dataUrl}) format("woff2");font-display:block;}`
-      } catch {
-        return ""
-      }
-    }),
-  )
-  fontFaceCssCache = parts.filter(Boolean).join("\n")
+  const parts = await Promise.all(FONT_URLS.map(async ({ name, url }) => {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error(`Font fetch returned ${response.status}: ${name}`)
+    const blob = await response.blob()
+    if (await blob.slice(0, 4).text() !== "wOF2") throw new Error(`Invalid PDF font: ${name}`)
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result))
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(blob)
+    })
+    return `@font-face{font-family:"${name}";src:url(${dataUrl}) format("woff2");font-display:block;}`
+  })).catch(() => {
+    throw new Error("PDF notation fonts could not be loaded. Reconnect and try downloading again.")
+  })
+  fontFaceCssCache = parts.join("\n")
   return fontFaceCssCache
 }
 

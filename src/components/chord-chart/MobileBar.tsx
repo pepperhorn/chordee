@@ -94,7 +94,7 @@ export function MobileBar({ layout }: MobileBarProps) {
   }
 
   return (
-    <div className="mobile-keyboard hidden max-md:block fixed bottom-0 left-0 right-0 z-50 border-t bg-background shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+    <div className="mobile-keyboard hidden max-md:block shrink-0 z-50 border-t bg-background shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
       {/* Nav + close row */}
       <div className="mobile-kb-nav flex items-center border-b px-2 py-1">
         <button

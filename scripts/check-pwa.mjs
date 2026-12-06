@@ -46,6 +46,10 @@ for (const url of editorModules) {
   assert.ok(precachedUrls.includes(url), `Expected the editor shell to precache ${url}`)
 }
 assert.ok(!precachedUrls.includes(`/_astro/${pdfChunks[0]}`), 'The first worker install must not fetch PDF code')
+for (const name of ['Petaluma', 'PetalumaScript', 'PetalumaText', 'Bravura', 'BravuraText']) {
+  const font = `/fonts/${name}.woff2`
+  assert.ok(!precachedUrls.includes(font), `The first worker install must not fetch ${font}`)
+}
 
 // Return the cache key's pathname so the real worker shows which page it would serve.
 const location = new URL('https://chordee.invalid/sw.js')
@@ -99,4 +103,4 @@ for (const path of bypassPaths) {
   assert.equal(await navigate(path), undefined, `Expected navigation to bypass the editor fallback: ${path}`)
 }
 
-console.log('PWA artifacts OK: one manifest, one root worker registration, chart fallback, no editor fallback on docs misses, and no PDF precache')
+console.log('PWA artifacts OK: one manifest, one root worker registration, chart fallback, no editor fallback on docs misses, and no PDF code or notation font precache')

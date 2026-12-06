@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useChartLayout } from "@/lib/useChartLayout"
 import { useKeyboardNavigation } from "@/lib/useKeyboardNavigation"
-import { ChartSVG } from "./ChartSVG"
+import { ChartSVG, chartHeaderMetrics } from "./ChartSVG"
 import { ChordInput } from "./ChordInput"
 import { DynamicInput } from "./DynamicInput"
 import { TimeSigPicker } from "./TimeSigPicker"
@@ -11,7 +11,69 @@ import { getPaperOverlayStyle } from "@/lib/paperTexture"
 import { useChartStore } from "@/lib/store"
 import { pickBrandTagline } from "@/lib/brandTaglines"
 import { AboutDialog } from "@/components/about/AboutDialog"
-import { Info } from "lucide-react"
+import { Info, Minus, Plus } from "lucide-react"
+import type { LayoutResult } from "@/lib/layout/types"
+
+const BAR_ACTION_SIZE = 44
+const BAR_ACTION_ROW = BAR_ACTION_SIZE + 8
+
+function reserveBarActionRows(layout: LayoutResult, zoom: number) {
+  const offsets = new Map<string, number>()
+  const actionRows = new Map<string, number>()
+  let offset = 0
+  const lines = layout.lines.map((line, index) => {
+    const moved = { ...line, y: line.y + offset }
+    if (line.sectionId) {
+      offsets.set(line.sectionId, offset)
+      if (line.sectionId !== layout.lines[index + 1]?.sectionId) {
+        actionRows.set(line.sectionId, moved.y + moved.height + 4 / zoom)
+        offset += BAR_ACTION_ROW / zoom
+      }
+    }
+    return moved
+  })
+  const entries = layout.positionMap.entries.map((entry) => ({
+    ...entry,
+    rect: { ...entry.rect, y: entry.rect.y + (offsets.get(entry.target.sectionId) ?? 0) },
+  }))
+  return {
+    layout: { lines, totalHeight: layout.totalHeight + offset, positionMap: { entries } },
+    actionRows,
+  }
+}
+
+function SectionBarActions({ name, top, zoom, count, onAdd, onRemove }: {
+  name: string
+  top: number
+  zoom: number
+  count: number
+  onAdd: () => void
+  onRemove: () => void
+}) {
+  const addButton = useRef<HTMLButtonElement>(null)
+  const addLabel = `Add bar to ${name}`
+  const removeLabel = `Remove last bar from ${name}`
+  return (
+    <div className="section-bar-actions" style={{ top, transform: `scale(${1 / zoom})` }}>
+      <button type="button" ref={addButton} aria-label={addLabel} title={addLabel} onClick={onAdd}>
+        <Plus aria-hidden="true" size={18} />
+      </button>
+      {count > 1 && (
+        <button
+          type="button"
+          aria-label={removeLabel}
+          title={removeLabel}
+          onClick={() => {
+            if (count === 2) addButton.current?.focus({ preventScroll: true })
+            onRemove()
+          }}
+        >
+          <Minus aria-hidden="true" size={18} />
+        </button>
+      )}
+    </div>
+  )
+}
 
 export function ChartContainer() {
   const [containerWidth, setContainerWidth] = useState(0)
@@ -24,6 +86,11 @@ export function ChartContainer() {
   const paperTexture = useChartStore((s) => s.ui.paperTexture)
   const bgColor = useChartStore((s) => s.ui.bgColor)
   const selection = useChartStore((s) => s.ui.selection)
+  const chart = useChartStore((s) => s.chart)
+  const readOnly = useChartStore((s) => s.ui.readOnly)
+  const fontConfig = useChartStore((s) => s.ui.fontConfig)
+  const addMeasure = useChartStore((s) => s.addMeasure)
+  const deleteMeasure = useChartStore((s) => s.deleteMeasure)
   const setActiveInput = useChartStore((s) => s.setActiveInput)
 
   useEffect(() => {
@@ -39,10 +106,13 @@ export function ChartContainer() {
 
   // Adjust for zoom — layout uses the un-zoomed width
   const svgWidth = containerWidth / (zoom / 100)
-  // Narrow layouts leave 12px at the right edge, but the bar controls
-  // extend 23px past the bar. Add a gutter without moving the score title.
-  const barControlsGutter = svgWidth < 600 ? 16 : 0
-  const layout = useChartLayout(Math.max(0, svgWidth - barControlsGutter))
+  const scoreLayout = useChartLayout(svgWidth)
+  const editorLayout = useMemo(
+    () => scoreLayout && !readOnly ? reserveBarActionRows(scoreLayout, zoom / 100) : null,
+    [scoreLayout, readOnly, zoom],
+  )
+  const layout = editorLayout?.layout ?? scoreLayout
+  const { headerH } = chartHeaderMetrics(chart.meta, fontConfig)
 
   // Keyboard navigation operates on the position map
   useKeyboardNavigation(layout)
@@ -67,12 +137,29 @@ export function ChartContainer() {
         style={{ minHeight: 0 }}
       >
         <div
-          className="chart-zoom-wrapper origin-top-left"
-          style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top left" }}
+          className="chart-zoom-wrapper relative origin-top-left"
+          style={{ width: svgWidth, transform: `scale(${zoom / 100})` }}
         >
           {layout && svgWidth > 0 && (
             <>
-              <ChartSVG layout={layout} containerWidth={svgWidth} />
+              <ChartSVG layout={layout} containerWidth={svgWidth} keyboardTarget />
+              {editorLayout && chart.sections.map((section, index) => {
+                const y = editorLayout.actionRows.get(section.id)
+                const lastBar = section.measures.at(-1)
+                if (y === undefined || !lastBar) return null
+                const name = section.name.trim() || section.rehearsalMark || String(index + 1)
+                return (
+                  <SectionBarActions
+                    key={section.id}
+                    name={`section ${name}`}
+                    top={headerH + y}
+                    zoom={zoom / 100}
+                    count={section.measures.length}
+                    onAdd={() => addMeasure(section.id)}
+                    onRemove={() => deleteMeasure(section.id, lastBar.id)}
+                  />
+                )
+              })}
               <ChordInput layout={layout} />
               <DynamicInput layout={layout} />
               {activeInput === "timesig" && selection?.sectionId && pickerAnchor && (

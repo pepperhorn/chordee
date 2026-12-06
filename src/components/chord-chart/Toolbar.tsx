@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect, type MouseEventHandler } from "react"
+import { useState, useRef, useCallback, useEffect, type MouseEventHandler, type Ref } from "react"
 import {
   Undo2,
   Redo2,
@@ -59,6 +59,26 @@ import { useAuthContext } from "@/lib/auth/AuthContext"
 import { saveChart } from "@/lib/cloudSave"
 import { forkChart } from "@/lib/cloudShare"
 
+const PDF_MODULE_KEY = "chordee-pdf-module"
+
+async function hasCachedPdfModule() {
+  try {
+    const [editor, pdf] = JSON.parse(localStorage.getItem(PDF_MODULE_KEY) ?? "[]")
+    if (editor !== import.meta.url || typeof pdf !== "string") return false
+    return !!await globalThis.caches?.match(pdf, { cacheName: "chordee-pdf" })
+  } catch {
+    return false
+  }
+}
+
+function rememberPdfModule(pdf: string) {
+  try {
+    localStorage.setItem(PDF_MODULE_KEY, JSON.stringify([import.meta.url, pdf]))
+  } catch {
+    // Export still works without local storage.
+  }
+}
+
 type NotationDisplay = "chords" | "both" | "nashville"
 
 function cycleNotationDisplay(d: NotationDisplay): NotationDisplay {
@@ -77,6 +97,7 @@ function ToolbarButton({
   disabled,
   active,
   className: extraClass,
+  buttonRef,
 }: {
   icon: React.ComponentType<{ className?: string }>
   label: string
@@ -85,11 +106,13 @@ function ToolbarButton({
   disabled?: boolean
   active?: boolean
   className?: string
+  buttonRef?: Ref<HTMLButtonElement>
 }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
+          ref={buttonRef}
           variant={active ? "secondary" : "ghost"}
           size="icon"
           className={`toolbar-btn h-11 w-11 md:h-8 md:w-8 text-foreground md:text-white hover:bg-muted md:hover:bg-white/20 ${active ? "bg-muted md:bg-white/25" : ""} ${extraClass ?? ""}`}
@@ -295,6 +318,7 @@ export function Toolbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const mobileMenuButton = useRef<HTMLButtonElement>(null)
+  const pdfDesktopButton = useRef<HTMLButtonElement>(null)
   const newScoreOrigin = useRef<HTMLElement | null>(null)
   const [PdfDialog, setPdfDialog] = useState<typeof import("@/components/export/PdfExportDialog").PdfExportDialog>()
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false)
@@ -329,17 +353,23 @@ export function Toolbar() {
     event.preventDefault()
   }
 
+  const restorePdfFocus = (event: Event) => {
+    const target = [pdfDesktopButton.current, mobileMenuButton.current].find(
+      (button) => button && !button.disabled && button.getClientRects().length > 0,
+    )
+    if (!target) return
+    event.preventDefault()
+    target.focus({ preventScroll: true })
+  }
+
   const openPdfDialog = async () => {
     if (pdfLoading) return
     if (!PdfDialog) {
       setPdfLoading(true)
       try {
-        // A failed module fetch is cached for this page. Check connectivity
-        // before the first import if the worker has not cached a PDF chunk.
-        const cachedPdf = await globalThis.caches?.open("chordee-pdf")
-          .then((cache) => cache.keys())
-          .then((keys) => keys.length > 0, () => false)
-        if (!cachedPdf) {
+        // Avoid a failed dynamic import, which the browser can retain until reload.
+        // A cached chunk from another build is not enough to skip the network check.
+        if (!await hasCachedPdfModule()) {
           const reachable = await fetch("/", { method: "HEAD", cache: "no-store" })
             .then((response) => response.ok, () => false)
           if (!reachable) {
@@ -347,10 +377,11 @@ export function Toolbar() {
             return
           }
         }
-        const { PdfExportDialog } = await import("@/components/export/PdfExportDialog")
+        const { PdfExportDialog, pdfModuleUrl } = await import("@/components/export/PdfExportDialog")
+        rememberPdfModule(pdfModuleUrl)
         setPdfDialog(() => PdfExportDialog)
       } catch {
-        showToast("Could not load PDF export. Export a JSON backup before reloading.", "error")
+        showToast("Could not load PDF export. Reconnect and reload to try again.", "error")
         return
       } finally {
         setPdfLoading(false)
@@ -839,6 +870,7 @@ export function Toolbar() {
             icon={PdfIcon}
             label="Export PDF"
             shortcut="Open PDF export dialog"
+            buttonRef={pdfDesktopButton}
             onClick={openPdfDialog}
             disabled={pdfLoading}
             className="btn-export-pdf"
@@ -865,7 +897,9 @@ export function Toolbar() {
         </div>
       </div>
 
-      {PdfDialog && <PdfDialog open={pdfDialogOpen} onOpenChange={setPdfDialogOpen} />}
+      {PdfDialog && (
+        <PdfDialog open={pdfDialogOpen} onOpenChange={setPdfDialogOpen} onCloseAutoFocus={restorePdfFocus} />
+      )}
       <NewScoreDialog
         isOpen={newScoreOpen}
         onClose={() => setNewScoreOpen(false)}

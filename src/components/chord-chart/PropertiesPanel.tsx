@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useId } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, ChevronUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -93,6 +93,7 @@ export function PropertiesPanel() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Expand properties"
           className="panel-toggle h-8 w-8"
           onClick={() => setCollapsed(false)}
         >
@@ -118,6 +119,7 @@ export function PropertiesPanel() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Collapse properties"
           className="panel-toggle h-7 w-7"
           onClick={() => setCollapsed(true)}
         >
@@ -161,8 +163,8 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Tempo Note</Label>
-                <div className="tempo-divisor-toggle flex gap-0.5 rounded-md border border-input p-0.5">
+                <span id="tempo-divisor-toggle-label" className="field-label text-xs">Tempo Note</span>
+                <div role="group" aria-labelledby="tempo-divisor-toggle-label" className="tempo-divisor-toggle flex gap-0.5 rounded-md border border-input p-0.5">
                   {([
                     ["whole", "\uD834\uDD5D"],
                     ["half", "\uD834\uDD5E"],
@@ -177,8 +179,9 @@ export function PropertiesPanel() {
                           ? "bg-brand text-brand-foreground"
                           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                       }`}
+                      aria-pressed={(meta.tempoDivisor ?? "quarter") === value}
+                      aria-label={`${value} note`}
                       onClick={() => updateMeta({ tempoDivisor: value })}
-                      title={value}
                     >
                       {glyph}
                     </button>
@@ -206,12 +209,12 @@ export function PropertiesPanel() {
                 </Label>
 
                 <div className="field-group space-y-1">
-                  <Label className="field-label text-xs">Clef</Label>
+                  <Label htmlFor="chart-field-clef" className="field-label text-xs">Clef</Label>
                   <Select
                     value={meta.clef}
                     onValueChange={(v) => updateMeta({ clef: v as any })}
                   >
-                    <SelectTrigger className="field-select h-8 text-sm">
+                    <SelectTrigger id="chart-field-clef" className="field-select h-8 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -254,8 +257,8 @@ export function PropertiesPanel() {
 
                 {(meta.showClef ?? true) && (
                   <div className="field-group space-y-1">
-                    <Label className="field-label text-xs">Clef At</Label>
-                    <div className="clef-display-toggle flex gap-0.5 rounded-md border border-input p-0.5">
+                    <span id="clef-display-toggle-label" className="field-label text-xs">Clef At</span>
+                    <div role="group" aria-labelledby="clef-display-toggle-label" className="clef-display-toggle flex gap-0.5 rounded-md border border-input p-0.5">
                       {([
                         ["start", "Start"],
                         ["section", "Section"],
@@ -268,6 +271,7 @@ export function PropertiesPanel() {
                               ? "bg-brand text-brand-foreground"
                               : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                           }`}
+                          aria-pressed={(meta.clefDisplay ?? "start") === value}
                           onClick={() => updateMeta({ clefDisplay: value })}
                         >
                           {label}
@@ -297,7 +301,7 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Subtitle</Label>
+                <Label htmlFor="meta-field-subtitle" className="field-label text-xs">Subtitle</Label>
                 <Input
                   id="meta-field-subtitle"
                   className="field-input h-8 text-sm"
@@ -318,7 +322,7 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Arranger</Label>
+                <Label htmlFor="meta-field-arranger" className="field-label text-xs">Arranger</Label>
                 <Input
                   id="meta-field-arranger"
                   className="field-input h-8 text-sm"
@@ -329,7 +333,7 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Copyright</Label>
+                <Label htmlFor="meta-field-copyright" className="field-label text-xs">Copyright</Label>
                 <Input
                   id="meta-field-copyright"
                   className="field-input h-8 text-sm"
@@ -340,7 +344,7 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Footer Text</Label>
+                <Label htmlFor="meta-field-footerText" className="field-label text-xs">Footer Text</Label>
                 <Input
                   id="meta-field-footerText"
                   className="field-input h-8 text-sm"
@@ -351,7 +355,7 @@ export function PropertiesPanel() {
               </div>
 
               <div className="field-group space-y-1">
-                <Label className="field-label text-xs">Style</Label>
+                <Label htmlFor="meta-field-style" className="field-label text-xs">Style</Label>
                 <Input
                   id="meta-field-style"
                   className="field-input h-8 text-sm"
@@ -446,17 +450,17 @@ export function PropertiesPanel() {
                 </div>
                 {pageBgMode === "flat" && (
                   <div className="flat-color-row flex items-center gap-2 pt-1">
-                    <Label className="field-label text-xs flex-1">Fill color</Label>
+                    <Label htmlFor="chart-fill-color" className="field-label text-xs flex-1">Fill color</Label>
                     <label
                       className="page-bg-color-picker relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background hover:bg-accent"
                       title="Page background color"
-                      aria-label="Page background color"
                     >
                       <span
                         className="page-bg-swatch h-5 w-10 rounded-sm border border-border"
                         style={{ backgroundColor: bgColor || "#ffffff" }}
                       />
                       <input
+                        id="chart-fill-color"
                         type="color"
                         className="sr-only"
                         value={bgColor || "#ffffff"}
@@ -476,12 +480,12 @@ export function PropertiesPanel() {
                 </Label>
 
                 <div className="field-group space-y-1">
-                  <Label className="field-label text-xs">Bars Per Line</Label>
+                  <Label htmlFor="chart-field-bars-mode" className="field-label text-xs">Bars Per Line</Label>
                   <Select
                     value={measuresMode}
                     onValueChange={(v) => setMeasuresPerLineMode(v as "auto" | "fixed")}
                   >
-                    <SelectTrigger className="field-select h-8 text-sm">
+                    <SelectTrigger id="chart-field-bars-mode" className="field-select h-8 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -493,8 +497,9 @@ export function PropertiesPanel() {
 
                 {measuresMode === "fixed" && (
                   <div className="field-group space-y-1">
-                    <Label className="field-label text-xs">Measures Per Line</Label>
+                    <Label htmlFor="chart-field-bars-count" className="field-label text-xs">Measures Per Line</Label>
                     <Input
+                      id="chart-field-bars-count"
                       className="field-input h-8 text-sm"
                       type="number"
                       min={1}
@@ -506,12 +511,12 @@ export function PropertiesPanel() {
                 )}
 
                 <div className="field-group space-y-1">
-                  <Label className="field-label text-xs">Justification</Label>
+                  <Label htmlFor="chart-field-justification" className="field-label text-xs">Justification</Label>
                   <Select
                     value={justification}
                     onValueChange={(v) => setJustificationStrategy(v as "proportional" | "equal")}
                   >
-                    <SelectTrigger className="field-select h-8 text-sm">
+                    <SelectTrigger id="chart-field-justification" className="field-select h-8 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -532,11 +537,8 @@ export function PropertiesPanel() {
 
                 {/* Master scale modifier — multiplies every per-font size below */}
                 <div className="global-scale-row rounded-md border border-input/50 p-2">
-                  <Label className="field-label mb-1 block text-xs font-medium">
-                    Overall size
-                  </Label>
                   <SizeToggle
-                    label=""
+                    label="Overall size"
                     value={fontConfig.globalScale ?? "md"}
                     onChange={(v) => setFontConfig({ globalScale: v })}
                   />
@@ -569,11 +571,12 @@ export function PropertiesPanel() {
                   return (
                     <div key={fontKey} className="field-group space-y-1.5 rounded-md border border-input/50 p-2">
                       <div className="flex items-center justify-between">
-                        <Label className="field-label text-xs font-medium">{label}</Label>
+                        <Label htmlFor={`chart-font-${fontKey}`} className="field-label text-xs font-medium">{label}</Label>
                         <button
                           type="button"
                           className="font-expand-toggle rounded hover:bg-accent p-0.5"
                           onClick={() => toggleFontExpanded(fontKey)}
+                          aria-expanded={isExpanded}
                           aria-label={isExpanded ? `Collapse ${label} details` : `Expand ${label} details`}
                           title={isExpanded ? "Hide size" : "Show size"}
                         >
@@ -589,7 +592,7 @@ export function PropertiesPanel() {
                           value={fontConfig[fontKey]}
                           onValueChange={(v) => setFontConfig({ [fontKey]: v })}
                         >
-                          <SelectTrigger className="field-select h-8 text-sm flex-1">
+                          <SelectTrigger id={`chart-font-${fontKey}`} className="field-select h-8 text-sm flex-1">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -603,13 +606,13 @@ export function PropertiesPanel() {
                         <label
                           className="font-color-picker relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md border border-input bg-background hover:bg-accent"
                           title={`${label} color`}
-                          aria-label={`${label} color`}
                         >
                           <span
                             className="font-color-swatch h-4 w-4 rounded-sm border border-border"
                             style={{ backgroundColor: fontConfig[colorKey] ?? "#000000" }}
                           />
                           <input
+                            aria-label={`${label} color`}
                             type="color"
                             className="sr-only"
                             value={fontConfig[colorKey] ?? "#000000"}
@@ -619,7 +622,7 @@ export function PropertiesPanel() {
                       </div>
                       {isExpanded && (
                         <SizeToggle
-                          label=""
+                          label={`${label} size`}
                           value={fontConfig[sizeKey] as RelativeSize}
                           onChange={(v) => setFontConfig({ [sizeKey]: v })}
                         />
@@ -698,6 +701,8 @@ export function SelectionProperties({
   deleteMeasure: ReturnType<typeof useChartStore.getState>["deleteMeasure"]
 }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const fieldId = useId()
+  const readOnly = useChartStore((s) => s.ui.readOnly)
 
   const section = chart.sections.find((s) => s.id === selection.sectionId)
   const measure = section?.measures.find((m) => m.id === selection.measureId)
@@ -715,8 +720,9 @@ export function SelectionProperties({
 
           {/* Section name — editable input with preset quick-picks */}
           <div className="field-group space-y-1">
-            <Label className="field-label text-xs">Name</Label>
+            <Label htmlFor={`${fieldId}-name`} className="field-label text-xs">Name</Label>
             <Input
+              id={`${fieldId}-name`}
               className="field-input h-8 text-sm"
               value={section.name}
               onChange={(e) => updateSection(section.id, { name: e.target.value })}
@@ -741,8 +747,9 @@ export function SelectionProperties({
 
           {/* Rehearsal mark */}
           <div className="field-group space-y-1">
-            <Label className="field-label text-xs">Rehearsal Mark</Label>
+            <Label htmlFor={`${fieldId}-mark`} className="field-label text-xs">Rehearsal Mark</Label>
             <Input
+              id={`${fieldId}-mark`}
               className="field-input h-8 text-sm"
               value={section.rehearsalMark ?? ""}
               onChange={(e) => updateSection(section.id, { rehearsalMark: e.target.value || undefined })}
@@ -756,13 +763,13 @@ export function SelectionProperties({
               override). With only the section selected, fall back to the
               section-wide picker. */}
           {selection.measureId ? (
-            <div className="field-group space-y-1">
-              <Label className="field-label text-xs">Time Signature</Label>
+            <div className="field-group space-y-1" role="group" aria-labelledby={`${fieldId}-bar-meter`}>
+              <span id={`${fieldId}-bar-meter`} className="field-label text-xs">Time Signature</span>
               <TimePanel />
             </div>
           ) : (
             <div className="field-group space-y-1">
-              <Label className="field-label text-xs">Time Signature</Label>
+              <Label htmlFor={`${fieldId}-meter`} className="field-label text-xs">Time Signature</Label>
               <Select
                 value={`${section.timeSignature.beats}/${section.timeSignature.beatUnit}`}
                 onValueChange={(v) => {
@@ -770,7 +777,7 @@ export function SelectionProperties({
                   setSectionTimeSignature(section.id, b, u as 2 | 4 | 8 | 16)
                 }}
               >
-                <SelectTrigger className="field-select h-8 text-sm">
+                <SelectTrigger id={`${fieldId}-meter`} className="field-select h-8 text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -786,7 +793,7 @@ export function SelectionProperties({
 
           {/* Navigation */}
           <div className="field-group space-y-1">
-            <Label className="field-label text-xs">Navigation</Label>
+            <Label htmlFor={`${fieldId}-navigation`} className="field-label text-xs">Navigation</Label>
             <Select
               value={section.navigation?.type ?? "none"}
               onValueChange={(v) =>
@@ -795,7 +802,7 @@ export function SelectionProperties({
                 })
               }
             >
-              <SelectTrigger className="field-select h-8 text-sm">
+              <SelectTrigger id={`${fieldId}-navigation`} className="field-select h-8 text-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -857,14 +864,14 @@ export function SelectionProperties({
 
             <div className="field-group flex gap-2">
               <div className="flex-1 space-y-1">
-                <Label className="field-label text-xs">Start Barline</Label>
+                <Label htmlFor={`${fieldId}-start-barline`} className="field-label text-xs">Start Barline</Label>
                 <Select
                   value={measure.barlineStart}
                   onValueChange={(v) =>
                     updateMeasure(section.id, measure.id, { barlineStart: v as any })
                   }
                 >
-                  <SelectTrigger className="field-select h-8 text-sm">
+                  <SelectTrigger id={`${fieldId}-start-barline`} className="field-select h-8 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -875,14 +882,14 @@ export function SelectionProperties({
                 </Select>
               </div>
               <div className="flex-1 space-y-1">
-                <Label className="field-label text-xs">End Barline</Label>
+                <Label htmlFor={`${fieldId}-end-barline`} className="field-label text-xs">End Barline</Label>
                 <Select
                   value={measure.barlineEnd}
                   onValueChange={(v) =>
                     updateMeasure(section.id, measure.id, { barlineEnd: v as any })
                   }
                 >
-                  <SelectTrigger className="field-select h-8 text-sm">
+                  <SelectTrigger id={`${fieldId}-end-barline`} className="field-select h-8 text-sm">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -894,24 +901,26 @@ export function SelectionProperties({
               </div>
             </div>
 
-            <div className="field-group flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="add-measure-btn flex-1"
-                onClick={() => addMeasure(section.id)}
-              >
-                + Measure
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="delete-measure-btn flex-1 text-destructive"
-                onClick={() => deleteMeasure(section.id, measure.id)}
-              >
-                Delete
-              </Button>
-            </div>
+            {!readOnly && (
+              <div className="field-group flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="add-measure-btn flex-1"
+                  onClick={() => addMeasure(section.id)}
+                >
+                  + Measure
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="delete-measure-btn flex-1 text-destructive"
+                  onClick={() => deleteMeasure(section.id, measure.id)}
+                >
+                  Delete
+                </Button>
+              </div>
+            )}
           </div>
         </>
       )}
@@ -926,23 +935,25 @@ export function SelectionProperties({
             </Label>
 
             <div className="field-group space-y-1">
-              <Label className="field-label text-xs">Division</Label>
-              <div className="division-btns flex flex-wrap gap-1">
+              <span id={`${fieldId}-division-btns-label`} className="field-label text-xs">Division</span>
+              <div role="group" aria-labelledby={`${fieldId}-division-btns-label`} className="division-btns flex flex-wrap gap-1">
                 {(
                   [
-                    ["6", "whole", "𝅝"],
-                    ["5", "half", "𝅗𝅥"],
-                    ["4", "quarter", "♩"],
-                    ["3", "eighth", "♪"],
-                    ["2", "sixteenth", "♬"],
-                    ["1", "thirtySecond", "𝅘𝅥𝅰"],
+                    ["6", "whole"],
+                    ["5", "half"],
+                    ["4", "quarter"],
+                    ["3", "eighth"],
+                    ["2", "sixteenth"],
+                    ["1", "thirtySecond"],
                   ] as const
-                ).map(([key, div, label]) => (
+                ).map(([key, div]) => (
                   <Button
                     key={div}
                     variant={beat.division === div ? "default" : "outline"}
                     size="sm"
                     className="division-btn h-7 w-9 text-xs"
+                    aria-label={div}
+                    aria-pressed={beat.division === div}
                     onClick={() => setBeatDivision(section.id, measure.id, beat.id, div as Division)}
                     title={`${div} (key: ${key})`}
                   >
@@ -953,7 +964,7 @@ export function SelectionProperties({
             </div>
 
             <div className="field-group space-y-1">
-              <Label className="field-label text-xs">Dynamics</Label>
+              <Label htmlFor={`${fieldId}-dynamics`} className="field-label text-xs">Dynamics</Label>
               <Select
                 value={beat.dynamics || "none"}
                 onValueChange={(v) =>
@@ -962,7 +973,7 @@ export function SelectionProperties({
                   })
                 }
               >
-                <SelectTrigger className="field-select h-8 text-sm">
+                <SelectTrigger id={`${fieldId}-dynamics`} className="field-select h-8 text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -977,8 +988,9 @@ export function SelectionProperties({
             </div>
 
             <div className="field-group space-y-1">
-              <Label className="field-label text-xs">Lyrics</Label>
+              <Label htmlFor={`${fieldId}-lyrics`} className="field-label text-xs">Lyrics</Label>
               <Input
+                id={`${fieldId}-lyrics`}
                 className="field-input h-8 text-sm"
                 value={beat.lyrics || ""}
                 onChange={(e) =>
@@ -1027,10 +1039,11 @@ function SizeToggle({
   value: RelativeSize
   onChange: (v: RelativeSize) => void
 }) {
+  const labelId = useId()
   return (
-    <div className={`field-group ${label ? "space-y-1" : ""}`}>
-      {label && <Label className="field-label text-xs">{label}</Label>}
-      <div className="size-toggle flex gap-0.5 rounded-md border border-input p-0.5">
+    <div className="field-group space-y-1">
+      <span id={labelId} className="field-label text-xs">{label}</span>
+      <div role="group" aria-labelledby={labelId} className="size-toggle flex gap-0.5 rounded-md border border-input p-0.5">
         {RELATIVE_SIZES.map((s) => (
           <button
             key={s.value}
@@ -1040,7 +1053,8 @@ function SizeToggle({
                 : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
             }`}
             onClick={() => onChange(s.value)}
-            title={s.label}
+            aria-label={s.label}
+            aria-pressed={value === s.value}
           >
             {s.value.toUpperCase()}
           </button>
