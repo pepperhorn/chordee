@@ -388,6 +388,9 @@ async function checkEditor() {
     }
     assert.equal(await removeIntro.count(), 0)
     await isFocused(button(mobile, 'Add bar to section Intro'))
+    await mobile.locator('#chart-area .slot-hit-area').first().tap()
+    await assertQualityButtonsEnabled(mobile.locator('.mobile-keyboard'), false)
+    evidence.mobileQuality = await checkMobileQuality(mobile, importedJson)
 
     const reader = await browser.newContext({ bypassCSP: true, serviceWorkers: 'block' })
     reader.setDefaultTimeout(8000)
@@ -398,13 +401,117 @@ async function checkEditor() {
     await sharedScore.waitFor()
     assert.equal(await sharedScore.locator('.bar-group').count(), 16)
     assert.equal(await shared.getByRole('button', { name: /Add bar to section|Remove last bar/ }).count(), 0)
-    evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons'
+    await shared.setViewportSize({ width: 390, height: 844 })
+    await shared.reload()
+    await sharedScore.locator('.slot-hit-area').first().click()
+    const sharedTools = shared.locator('.mobile-keyboard')
+    await assertQualityButtonsEnabled(sharedTools, false)
+    await button(sharedTools, 'D').click()
+    await assertQualityButtonsEnabled(sharedTools, false)
+    assert.equal((await sharedScore.locator('.chord-symbol').first().textContent()).trim(), 'Cm7')
+    evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; quality disabled on a selected chord even after tapping a root'
     evidence.plainHttp = await checkHttpNewChart(browser)
     await writeFile(join(proof, 'browser-evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
     console.log(JSON.stringify(evidence, null, 2))
   } finally {
     await browser.close()
     await writeFile(join(proof, 'requests.json'), JSON.stringify(served, null, 2) + '\n')
+  }
+}
+
+function qualityGroup(tools) {
+  return tools.getByRole('group', { name: 'Quality', exact: true })
+}
+
+async function assertQualityButtonsEnabled(tools, enabled) {
+  const buttons = qualityGroup(tools).getByRole('button')
+  await buttons.first().waitFor()
+  assert.equal(await buttons.count(), 12)
+  assert.equal(await buttons.evaluateAll((nodes, expected) => nodes.every((node) =>
+    node instanceof HTMLButtonElement && node.disabled === !expected
+  ), enabled), true)
+}
+
+async function checkMobileQuality(page, sample) {
+  await openSample(page, 390, 844)
+  const tools = page.locator('.mobile-keyboard')
+  const quality = qualityGroup(tools)
+  const m7 = button(quality, 'm7')
+  const maj7 = button(quality, 'maj7')
+  const menu = button(page, 'Editor menu')
+  const selectFirstSlot = (score) => score.locator('.slot-hit-area').first().tap()
+  const selectedText = async () => (await page.locator('#chart-area .slot-group--selected .chord-symbol').textContent()).trim()
+
+  const score = page.getByRole('img', { name: 'Chord chart: Autumn Leaves' })
+  await selectFirstSlot(score)
+  assert.equal(await selectedText(), 'Cm7')
+  await assertQualityButtonsEnabled(tools, true)
+  assert.equal(await m7.getAttribute('aria-pressed'), 'true')
+  await m7.tap()
+  await menu.tap()
+  assert.equal(await button(page, 'Undo').isDisabled(), true, 'Tapping the current quality created an undo entry')
+  await menu.tap()
+
+  await button(tools, 'D').tap()
+  await button(tools, 'b').tap()
+  await button(tools, '9').last().tap() // The second 9 belongs to Extensions.
+  await maj7.tap()
+  assert.equal(await selectedText(), 'Dbmaj7b9')
+  await m7.tap()
+  assert.equal(await selectedText(), 'Dbm7b9')
+  assert.equal(await m7.getAttribute('aria-pressed'), 'true')
+  await m7.tap()
+  await menu.tap()
+  await button(page, 'Undo').tap()
+  await menu.tap()
+  assert.equal(await selectedText(), 'Dbmaj7b9')
+  assert.equal(await maj7.getAttribute('aria-pressed'), 'true')
+
+  // A draft for one slot must not unlock quality for another slot.
+  await button(tools, 'D').tap()
+  await button(tools, 'Next beat').tap()
+  await tools.getByText('Inherited: Dbmaj7b9', { exact: true }).waitFor()
+  await assertQualityButtonsEnabled(tools, false)
+  await button(tools, 'N.C.').tap()
+  await assertQualityButtonsEnabled(tools, false)
+  await button(tools, 'E').tap()
+  await assertQualityButtonsEnabled(tools, true)
+  await m7.tap()
+  assert.equal(await selectedText(), 'Em7')
+
+  // Inspect a real JSON export so flags hidden by the score formatter are covered.
+  const fixture = structuredClone(sample)
+  fixture.meta.title = 'Quality flags audition'
+  const slot = fixture.sections[0].measures[0].beats[0].slots[0]
+  slot.chord = { root: 'Db', quality: 'maj7', extensions: ['b9'], bass: 'Ab', bassOnly: true }
+  slot.nashvilleChord = { degree: '4', quality: '7', extensions: ['#9'] }
+  slot.slash = { articulation: 'accent', tied: true, rest: false, stem: true, stemDirection: 'down' }
+  await menu.tap()
+  const chooser = page.waitForEvent('filechooser')
+  await button(page, 'Import').tap()
+  await (await chooser).setFiles({ name: 'quality-flags.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture)) })
+  const imported = page.getByRole('img', { name: 'Chord chart: Quality flags audition' })
+  await imported.waitFor()
+  await menu.tap()
+  await selectFirstSlot(imported)
+  assert.equal(await maj7.getAttribute('aria-pressed'), 'true')
+  await m7.tap()
+  await menu.tap()
+  const download = page.waitForEvent('download')
+  await button(page, 'Export JSON').tap()
+  const file = join(proof, 'mobile-quality-flags.json')
+  await (await download).saveAs(file)
+  const exported = JSON.parse(await readFile(file, 'utf8'))
+  assert.deepEqual(exported.sections[0].measures[0].beats[0].slots[0], {
+    ...slot,
+    chord: { ...slot.chord, quality: 'min7' },
+  })
+  return {
+    viewport: [390, 844],
+    sequence: ['Dbmaj7b9', 'Dbm7b9', 'Dbm7b9 (same quality)', 'Dbmaj7b9 (one Undo)'],
+    guards: 'Empty, inherited and N.C. slots require their own root. A rooted entry replaces N.C.',
+    noOp: 'A tap on the active quality on clean history leaves Undo disabled',
+    flags: file,
   }
 }
 
