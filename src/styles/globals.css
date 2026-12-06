@@ -212,6 +212,13 @@
   color: hsl(var(--primary-foreground));
 }
 
+/* Keep the menu reachable on short screens without resetting the tool sheet. */
+@media (width < 48rem) {
+  .chord-chart-editor:has(.toolbar-mobile-toggle[aria-expanded="true"]) .mobile-keyboard {
+    display: none;
+  }
+}
+
 /* ── Reduced motion ─────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
