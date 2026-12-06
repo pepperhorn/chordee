@@ -22,7 +22,6 @@ import { BARLINE_TYPES, DYNAMICS, SECTION_PRESETS, TIME_SIGNATURES, NAVIGATION_T
 import { formatChord } from "@/lib/utils"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { TouchControls } from "./TouchControls"
-import type { Division } from "@/lib/schema"
 
 export function PropertiesPanel() {
   const [collapsed, setCollapsed] = useState(() =>
@@ -939,23 +938,23 @@ export function SelectionProperties({
               <div role="group" aria-labelledby={`${fieldId}-division-btns-label`} className="division-btns flex flex-wrap gap-1">
                 {(
                   [
-                    ["6", "whole"],
-                    ["5", "half"],
-                    ["4", "quarter"],
-                    ["3", "eighth"],
-                    ["2", "sixteenth"],
-                    ["1", "thirtySecond"],
+                    ["6", "whole", "Whole note"],
+                    ["5", "half", "Half note"],
+                    ["4", "quarter", "Quarter note"],
+                    ["3", "eighth", "Eighth note"],
+                    ["2", "sixteenth", "Sixteenth note"],
+                    ["1", "thirtySecond", "Thirty-second note"],
                   ] as const
-                ).map(([key, div]) => (
+                ).map(([key, div, label]) => (
                   <Button
                     key={div}
                     variant={beat.division === div ? "default" : "outline"}
                     size="sm"
                     className="division-btn h-7 w-9 text-xs"
-                    aria-label={div}
+                    aria-label={label}
                     aria-pressed={beat.division === div}
-                    onClick={() => setBeatDivision(section.id, measure.id, beat.id, div as Division)}
-                    title={`${div} (key: ${key})`}
+                    onClick={() => setBeatDivision(section.id, measure.id, beat.id, div)}
+                    title={`${label} (key: ${key})`}
                   >
                     {key}
                   </Button>

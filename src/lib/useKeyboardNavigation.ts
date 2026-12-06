@@ -142,6 +142,9 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
       // Don't handle other navigation/shortcut keys while typing in a field
       if (isFormField) return
 
+      if (e.key.startsWith("Arrow") && target instanceof Element &&
+          target.closest("button, [role=button], [role=combobox], [role=menuitem], [role=tab]")) return
+
       const entries = getEntries()
       if (entries.length === 0) return
 

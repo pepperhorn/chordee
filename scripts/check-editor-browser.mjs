@@ -158,6 +158,11 @@ async function checkEditor() {
     for (const label of ['Name', 'Rehearsal Mark', 'Navigation', 'Start Barline', 'End Barline', 'Dynamics', 'Lyrics']) {
       await panel.getByLabel(label, { exact: true }).waitFor()
     }
+    const divisions = panel.getByRole('group', { name: 'Division', exact: true })
+    for (const name of ['Whole note', 'Half note', 'Quarter note', 'Eighth note', 'Sixteenth note', 'Thirty-second note']) {
+      await button(divisions, name).waitFor()
+    }
+    assert.equal(await button(divisions, 'Quarter note').getAttribute('aria-pressed'), 'true')
     await score.locator('.section-rehearsal-label').first().click()
     await panel.getByLabel('Time Signature', { exact: true }).waitFor()
     await slots.first().click()
@@ -178,6 +183,10 @@ async function checkEditor() {
     await count(bars, 17, page)
     await page.keyboard.press('Tab')
     await isFocused(removeA)
+    const selectedSlot = await score.locator('.slot-group--selected').getAttribute('data-slot-id')
+    await page.keyboard.press('ArrowLeft')
+    await isFocused(removeA)
+    assert.equal(await score.locator('.slot-group--selected').getAttribute('data-slot-id'), selectedSlot)
     await page.keyboard.press('Space')
     await count(bars, 16, page)
     await page.keyboard.press('Tab')
@@ -191,7 +200,7 @@ async function checkEditor() {
     await isFocused(removeB)
     await page.keyboard.press('Space')
     await count(bars, 16, page)
-    evidence.keyboard = 'Canvas next/previous and exit at both boundaries; A/B actions Tab, Shift+Tab, Enter and Space; 16 → 17 → 16 in each section'
+    evidence.keyboard = 'Canvas next/previous and exit at both boundaries; A/B actions Tab, Shift+Tab, Enter and Space; ArrowLeft respects control focus; named divisions; 16 → 17 → 16 in each section'
 
     const jsonEvent = page.waitForEvent('download')
     await button(page, 'Export JSON').click()
