@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import type { BeatSlot, ChordChart } from "./schema"
-import { findEffectiveChord, getInheritedChord } from "./utils"
+import { createEmptyChart, findEffectiveChord, getInheritedChord } from "./utils"
 
 function slot(id: string, updates: Partial<BeatSlot> = {}): BeatSlot {
   return {
@@ -105,5 +105,33 @@ describe("effective chord traversal", () => {
       "beat",
       "missing"
     )).toBeNull()
+  })
+})
+
+describe("empty chart ID", () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it("uses the native UUID generator when available", () => {
+    const id = "cba43277-5bc7-4cad-b934-c226c69f8ce1"
+    const randomUUID = vi.spyOn(crypto, "randomUUID").mockReturnValue(id)
+    expect(createEmptyChart().meta.id).toBe(id)
+    expect(randomUUID).toHaveBeenCalledOnce()
+  })
+
+  it("uses secure random bytes for a v4 UUID without randomUUID", () => {
+    const getRandomValues = vi.fn(crypto.getRandomValues.bind(crypto))
+    vi.stubGlobal("crypto", { getRandomValues })
+
+    const first = createEmptyChart().meta.id
+    const second = createEmptyChart().meta.id
+    const v4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    expect(first).toMatch(v4)
+    expect(second).toMatch(v4)
+    expect(first).not.toBe(second)
+    expect(getRandomValues).toHaveBeenCalledTimes(2)
+    expect(getRandomValues.mock.calls[0][0]).toHaveLength(16)
   })
 })
