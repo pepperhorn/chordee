@@ -3,10 +3,9 @@ import { Library as LibraryIcon, Loader2, Search, X, Lock, Sparkles } from "luci
 import { Input } from "@/components/ui/input"
 import { useChartStore } from "@/lib/store"
 import { useAuthContext } from "@/lib/auth/AuthContext"
-import { listLibraryPlugins } from "@/lib/library/registry"
+import { getLibraryPlugin, listLibraryPlugins } from "@/lib/library/registry"
 import type { LibraryCollection, LibraryItem, LibraryAction } from "@/lib/library/librarySchema"
 import { ACTION_KINDS } from "@/lib/library/librarySchema"
-import { forkChart } from "@/lib/cloudShare"
 
 interface LibraryProps {
   isOpen: boolean
@@ -138,8 +137,11 @@ function LibraryImpl({ isOpen, onClose }: LibraryProps) {
   const showToast = useChartStore((s) => s.showToast)
   const [sources, setSources] = useState<SourceState[]>([])
   const [query, setQuery] = useState("")
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
-  const refresh = useCallback(async () => {
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
     const plugins = listLibraryPlugins()
     setSources(
       plugins.map((p) => ({
@@ -150,30 +152,24 @@ function LibraryImpl({ isOpen, onClose }: LibraryProps) {
         error: null,
       })),
     )
-    await Promise.all(
-      plugins.map(async (p) => {
-        try {
-          const cols = await p.fetchCollections({ auth })
-          setSources((prev) =>
-            prev.map((s) => (s.pluginId === p.id ? { ...s, collections: cols, loading: false } : s)),
-          )
-        } catch (e) {
-          setSources((prev) =>
-            prev.map((s) =>
-              s.pluginId === p.id ? { ...s, loading: false, error: (e as Error).message } : s,
-            ),
-          )
-        }
-      }),
-    )
-  }, [auth])
+    for (const plugin of plugins) {
+      const updateSource = (collections: LibraryCollection[], error: string | null) => {
+        if (cancelled) return
+        setSources((prev) => prev.map((source) =>
+          source.pluginId === plugin.id ? { ...source, collections, loading: false, error } : source,
+        ))
+      }
+      void plugin.fetchCollections({ auth }).then(
+        (collections) => updateSource(collections, null),
+        (error: unknown) => updateSource([], error instanceof Error && error.message ? error.message : "Unavailable"),
+      )
+    }
+    return () => { cancelled = true }
+  }, [isOpen, auth, refreshVersion])
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery("")
-      void refresh()
-    }
-  }, [isOpen, refresh])
+    if (isOpen) setQuery("")
+  }, [isOpen])
 
   // Filter items by query (matches title/subtitle).
   const filterCollections = useCallback(
@@ -197,58 +193,23 @@ function LibraryImpl({ isOpen, onClose }: LibraryProps) {
   const userSource = useMemo(() => sources.find((s) => s.pluginId === "user"), [sources])
   const browseSources = useMemo(() => sources.filter((s) => s.pluginId !== "user"), [sources])
 
-  const handleActivate = useCallback(
-    async (item: LibraryItem) => {
-      const plugins = listLibraryPlugins()
-      const plugin = plugins.find((p) => p.id === item.pluginId)
-      if (!plugin) return
-      try {
-        await plugin.onActivate(item, undefined, {
-          auth,
-          setChart: openLocalDocument,
-          showToast,
-        })
-        onClose()
-      } catch (e) {
-        showToast?.((e as Error).message || "Couldn't open that item.", "error")
-      }
-    },
-    [auth, openLocalDocument, showToast, onClose],
-  )
-
   const handleAction = useCallback(
-    async (item: LibraryItem, action: LibraryAction) => {
-      const plugins = listLibraryPlugins()
-      const plugin = plugins.find((p) => p.id === item.pluginId)
+    async (item: LibraryItem, action?: LibraryAction) => {
+      const plugin = getLibraryPlugin(item.pluginId)
       if (!plugin) return
       try {
-        if (action.kind === ACTION_KINDS.FORK_INTO_LIBRARY) {
-          if (!auth.user || !auth.token) {
-            showToast?.("Sign in to fork.", "warning")
-            return
-          }
-          // First load the source payload, then fork.
-          await plugin.onActivate(item, action, {
-            auth,
-            setChart: openLocalDocument,
-            showToast,
-          })
-          // Read the freshly loaded chart from the store.
-          const current = useChartStore.getState().chart
-          const fresh = await forkChart(current, auth.user.id, auth.token)
-          openLocalDocument(fresh)
-          showToast?.(`Forked as "${fresh.meta.title}"`, "info")
-          onClose()
-          return
-        }
         await plugin.onActivate(item, action, {
           auth,
           setChart: openLocalDocument,
           showToast,
         })
-        onClose()
+        if (action?.kind === ACTION_KINDS.MAKE_PRIVATE) {
+          setRefreshVersion((version) => version + 1)
+        } else {
+          onClose()
+        }
       } catch (e) {
-        showToast?.((e as Error).message || "Action failed.", "error")
+        showToast(e instanceof Error && e.message ? e.message : "Library action failed.", "error")
       }
     },
     [auth, openLocalDocument, showToast, onClose],
@@ -319,7 +280,7 @@ function LibraryImpl({ isOpen, onClose }: LibraryProps) {
                   <CollectionGroup
                     key={c.id}
                     collection={c}
-                    onActivate={handleActivate}
+                    onActivate={handleAction}
                     onAction={handleAction}
                   />
                 ))
@@ -333,29 +294,36 @@ function LibraryImpl({ isOpen, onClose }: LibraryProps) {
                 Browse Library
               </h3>
               <div className="library-browse-columns columns-1 gap-6 md:columns-2 lg:columns-3">
-                {browseSources.map((source) => (
-                  <div key={source.pluginId} className="library-browse-source mb-2 break-inside-avoid">
-                    {source.loading ? (
-                      <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                        Loading {source.pluginLabel}…
-                      </div>
-                    ) : source.error ? (
-                      <p className="px-1 text-xs text-muted-foreground/70">
-                        {source.pluginLabel}: unavailable
-                      </p>
-                    ) : (
-                      filterCollections(source.collections).map((c) => (
-                        <CollectionGroup
-                          key={c.id}
-                          collection={c}
-                          onActivate={handleActivate}
-                          onAction={handleAction}
-                        />
-                      ))
-                    )}
-                  </div>
-                ))}
+                {browseSources.map((source) => {
+                  const collections = filterCollections(source.collections)
+                  return (
+                    <div key={source.pluginId} className="library-browse-source mb-2 break-inside-avoid">
+                      {source.loading ? (
+                        <div className="flex items-center gap-2 px-1 text-xs text-muted-foreground">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          Loading {source.pluginLabel}…
+                        </div>
+                      ) : source.error ? (
+                        <p className="px-1 text-xs text-muted-foreground/70">
+                          {source.pluginLabel}: unavailable
+                        </p>
+                      ) : collections.every((collection) => collection.items.length === 0) ? (
+                        <p className="px-1 text-xs text-muted-foreground">
+                          {query.trim() ? "No matching charts." : `No charts in ${source.pluginLabel} yet.`}
+                        </p>
+                      ) : (
+                        collections.map((c) => (
+                          <CollectionGroup
+                            key={c.id}
+                            collection={c}
+                            onActivate={handleAction}
+                            onAction={handleAction}
+                          />
+                        ))
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </section>
           </div>
