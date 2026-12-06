@@ -1,5 +1,6 @@
+import { forkChart } from "../cloudShare"
 import { ChordChartSchema } from "../schema"
-import { ACTION_KINDS, createCardView, gradientFor } from "./librarySchema"
+import { ACTION_KINDS, createCardView, getFieldValue, gradientFor } from "./librarySchema"
 import type { LibraryCollection, LibraryItem } from "./librarySchema"
 import type { LibraryPlugin } from "./registry"
 
@@ -12,17 +13,13 @@ interface PublicSave {
   name: string
   date_updated: string
   forked_from: string | null
-  app_user: { first_name?: string | null; last_name?: string | null; email?: string } | string | null
+  app_user: { first_name?: string | null; last_name?: string | null } | string | null
 }
 
 function ownerLabel(row: PublicSave): string {
   const u = row.app_user
-  if (!u) return ""
-  if (typeof u === "string") return ""
-  const first = u.first_name?.trim()
-  const last = u.last_name?.trim()
-  if (first || last) return [first, last].filter(Boolean).join(" ")
-  return u.email ?? ""
+  if (!u || typeof u === "string") return "Community member"
+  return [u.first_name?.trim(), u.last_name?.trim()].filter(Boolean).join(" ") || "Community member"
 }
 
 export const publicLibraryPlugin: LibraryPlugin = {
@@ -37,26 +34,23 @@ export const publicLibraryPlugin: LibraryPlugin = {
       "filter[visibility][_eq]": "public",
       "filter[status][_eq]": "published",
       sort: "-date_updated",
-      fields: "id,external_id,name,date_updated,forked_from,app_user.first_name,app_user.last_name,app_user.email",
+      fields: "id,external_id,name,date_updated,forked_from,app_user.first_name,app_user.last_name",
       limit: "50",
     })
     const headers: HeadersInit = ctx.auth.token
       ? { Authorization: `Bearer ${ctx.auth.token}` }
       : {}
     const res = await fetch(`${SAVES_BASE}?${params}`, { headers })
-    if (!res.ok) {
-      // Public read may be ungranted — return an empty collection so the
-      // host shows a friendly empty state rather than a hard error.
-      return []
-    }
+    if (!res.ok) throw new Error(`Couldn't load Community charts (${res.status}).`)
     const json = await res.json()
-    const rows: PublicSave[] = json?.data ?? []
+    if (!Array.isArray(json?.data)) throw new Error("Couldn't read the Community catalogue.")
+    const rows: PublicSave[] = json.data
     if (rows.length === 0) return []
 
     const items: LibraryItem[] = rows.map((row) => {
       const owner = ownerLabel(row)
       return {
-        id: `${PLUGIN_ID}/${row.external_id}`,
+        id: `${PLUGIN_ID}/${row.id}`,
         pluginId: PLUGIN_ID,
         collectionId: "public-charts",
         kind: "chart",
@@ -67,9 +61,9 @@ export const publicLibraryPlugin: LibraryPlugin = {
         ],
         card: createCardView({
           title: row.name,
-          subtitle: owner ? `by ${owner}` : "Public",
+          subtitle: `by ${owner}`,
           cover: gradientFor(row.name),
-          meta: [owner || "Public", `Updated ${new Date(row.date_updated).toLocaleDateString()}`],
+          meta: [`Updated ${new Date(row.date_updated).toLocaleDateString()}`],
           badges: row.forked_from ? ["Public", "Fork"] : ["Public"],
         }),
         actions: [
@@ -91,36 +85,47 @@ export const publicLibraryPlugin: LibraryPlugin = {
   },
 
   async onActivate(item, action, ctx) {
-    const externalId = (item.fields.find((f) => f.id === "external_id")?.value ?? "") as string
-    if (!externalId) return
-    // Public charts are readable by anyone (when permissions allow); fetch
-    // directly without owner-scoping.
-    const params = new URLSearchParams({
-      "filter[app_slug][_eq]": "chordee",
-      "filter[kind][_eq]": "chart",
-      "filter[external_id][_eq]": externalId,
-      "filter[visibility][_eq]": "public",
-      limit: "1",
-      fields: "payload",
-    })
-    const headers: HeadersInit = ctx.auth.token
-      ? { Authorization: `Bearer ${ctx.auth.token}` }
-      : {}
-    const res = await fetch(`${SAVES_BASE}?${params}`, { headers })
-    if (!res.ok) {
-      ctx.showToast?.("Couldn't open that public chart.", "warning")
+    const { auth, setChart, showToast } = ctx
+    if (action?.kind === ACTION_KINDS.FORK_INTO_LIBRARY) {
+      if (!auth.isLoggedIn || !auth.user || !auth.token) {
+        throw new Error("Sign in to fork a Community chart.")
+      }
+      const chart = await loadPublicChart(item, auth.token)
+      const copy = await forkChart(chart, auth.user.id, auth.token)
+      setChart(copy)
+      showToast?.(`Forked as "${copy.meta.title}"`, "info")
       return
     }
-    const json = await res.json()
-    const payload = json?.data?.[0]?.payload
-    if (!payload) return
-    const chart = ChordChartSchema.parse(payload)
-    ctx.setChart(chart)
-    ctx.showToast?.(
-      action?.kind === "fork_into_library"
-        ? `Opened "${item.title}" — use the Fork button to save a copy.`
-        : `Opened "${item.title}"`,
-      "info",
-    )
+    setChart(await loadPublicChart(item, auth.token))
+    showToast?.(`Opened "${item.title}"`, "info")
   },
+}
+
+async function loadPublicChart(item: LibraryItem, token: string | null) {
+  const saveId = getFieldValue(item, "save_id", "")
+  const externalId = getFieldValue(item, "external_id", "")
+  if (!saveId || !externalId) throw new Error("This Community chart is unavailable.")
+  const params = new URLSearchParams({
+    "filter[id][_eq]": saveId,
+    "filter[app_slug][_eq]": "chordee",
+    "filter[kind][_eq]": "chart",
+    "filter[external_id][_eq]": externalId,
+    "filter[visibility][_eq]": "public",
+    "filter[status][_eq]": "published",
+    limit: "1",
+    fields: "id,external_id,payload",
+  })
+  const headers = token ? { Authorization: `Bearer ${token}` } : undefined
+  const res = await fetch(`${SAVES_BASE}?${params}`, { headers })
+  if (!res.ok) throw new Error(`Couldn't load the Community chart (${res.status}).`)
+  const json = await res.json().catch(() => null)
+  const row = Array.isArray(json?.data) ? json.data[0] : null
+  if (row?.id !== saveId || row.external_id !== externalId) {
+    throw new Error("This Community chart is unavailable.")
+  }
+  const chart = ChordChartSchema.safeParse(row.payload)
+  if (!chart.success || chart.data.meta.id !== externalId) {
+    throw new Error("This Community chart has invalid chart data.")
+  }
+  return chart.data
 }

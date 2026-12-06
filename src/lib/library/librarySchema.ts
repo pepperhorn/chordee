@@ -27,6 +27,8 @@ export const ACTION_KINDS = {
   OPEN_LINK: "open_link",
   /** Fork into the current user's account. */
   FORK_INTO_LIBRARY: "fork_into_library",
+  /** Revoke sharing on an owned chart without opening it. */
+  MAKE_PRIVATE: "make_private",
 } as const
 
 export type ActionKind = (typeof ACTION_KINDS)[keyof typeof ACTION_KINDS]

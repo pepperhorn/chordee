@@ -65,25 +65,35 @@ interface CreateOwnedShortcodeOpts {
  *  external_id. Visibility is also patched on the source save. */
 export async function createOwnedShortcode(opts: CreateOwnedShortcodeOpts): Promise<string> {
   const { chart, ownerId, token, visibility } = opts
-
-  // 1. Update visibility on the source save.
   await patchSaveVisibility(chart.meta.id, ownerId, token, visibility)
 
-  // 2. Reuse an existing shortcode for this chart if one already exists.
-  const existing = await findOwnedShortcode(chart.meta.id, ownerId, token)
+  try {
+    return await ensureOwnedShortcode(chart.meta.id, ownerId, token, visibility)
+  } catch (error) {
+    const detail = error instanceof Error ? ` ${error.message}` : ""
+    throw new Error(`Chart visibility was updated, but the share link couldn't be confirmed.${detail}`)
+  }
+}
+
+async function ensureOwnedShortcode(
+  externalId: string,
+  ownerId: string,
+  token: string,
+  visibility: Exclude<Visibility, "private">,
+): Promise<string> {
+  const existing = await findOwnedShortcode(externalId, ownerId, token)
   if (existing) {
     if (existing.visibility_at_create !== visibility) {
-      // Resnap the visibility flag (best-effort).
-      await fetch(`${SHORTCODER_BASE}/${existing.id}`, {
+      const res = await fetch(`${SHORTCODER_BASE}/${encodeURIComponent(existing.id)}`, {
         method: "PATCH",
         headers: authHeaders(token),
         body: JSON.stringify({ visibility_at_create: visibility }),
       })
+      if (!res.ok) throw new Error(`Shortcode update failed (${res.status}).`)
     }
     return existing.code
   }
 
-  // 3. Create a fresh shortcode, retrying on collision.
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = generateCode()
     const res = await fetch(SHORTCODER_BASE, {
@@ -93,7 +103,7 @@ export async function createOwnedShortcode(opts: CreateOwnedShortcodeOpts): Prom
         code,
         app_slug: APP_SLUG,
         kind: KIND,
-        chart_external_id: chart.meta.id,
+        chart_external_id: externalId,
         created_by: ownerId,
         visibility_at_create: visibility,
         view_count: 0,
@@ -137,7 +147,7 @@ async function findOwnedShortcode(
   externalId: string,
   ownerId: string,
   token: string,
-): Promise<ShortcodeRecord | null> {
+): Promise<Pick<ShortcodeRecord, "id" | "code" | "visibility_at_create"> | null> {
   const params = new URLSearchParams({
     "filter[app_slug][_eq]": APP_SLUG,
     "filter[kind][_eq]": KIND,
@@ -146,9 +156,19 @@ async function findOwnedShortcode(
     limit: "1",
   })
   const res = await fetch(`${SHORTCODER_BASE}?${params}`, { headers: authHeaders(token) })
-  if (!res.ok) return null
+  if (!res.ok) throw new Error(`Shortcode lookup failed (${res.status}).`)
   const json = await res.json()
-  return (json?.data?.[0] as ShortcodeRecord) ?? null
+  if (!Array.isArray(json?.data)) throw new Error("Couldn't read the shortcode lookup result.")
+  if (json.data.length === 0) return null
+  const record = json.data[0]
+  if (typeof record?.id !== "string" || !record.id || typeof record.code !== "string" || !record.code) {
+    throw new Error("Couldn't read the existing shortcode.")
+  }
+  return record
+}
+
+export function makeOwnedSavePrivate(externalId: string, ownerId: string, token: string): Promise<void> {
+  return patchSaveVisibility(externalId, ownerId, token, "private")
 }
 
 async function patchSaveVisibility(
@@ -163,18 +183,27 @@ async function patchSaveVisibility(
     "filter[kind][_eq]": KIND,
     "filter[external_id][_eq]": externalId,
     limit: "1",
-    fields: "id",
+    fields: "id,app_user,external_id",
   })
   const list = await fetch(`${SAVES_BASE}?${params}`, { headers: authHeaders(token) })
-  if (!list.ok) return
+  if (!list.ok) throw new Error(`Couldn't look up your saved chart (${list.status}).`)
   const json = await list.json()
-  const item = json?.data?.[0]
-  if (!item?.id) return
-  await fetch(`${SAVES_BASE}/${item.id}`, {
+  if (!Array.isArray(json?.data)) throw new Error("Couldn't read the saved chart lookup result.")
+  const item = json.data[0]
+  if (typeof item?.id !== "string" || !item.id || item.app_user !== ownerId || item.external_id !== externalId) {
+    throw new Error("Couldn't find this chart in your saved charts.")
+  }
+  const res = await fetch(`${SAVES_BASE}/${encodeURIComponent(item.id)}?fields=id,visibility`, {
     method: "PATCH",
     headers: authHeaders(token),
     body: JSON.stringify({ visibility }),
   })
+  if (!res.ok) throw new Error(`Couldn't update chart visibility (${res.status}).`)
+  const updated = await res.json().catch(() => null)
+  const data = updated?.data
+  if (data?.id !== item.id || data.visibility !== visibility) {
+    throw new Error("Couldn't confirm the chart visibility change.")
+  }
 }
 
 interface ResolveOpts {

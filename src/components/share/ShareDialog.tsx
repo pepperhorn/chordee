@@ -152,7 +152,7 @@ export function ShareDialog({ isOpen, onClose }: ShareDialogProps) {
             </div>
             <p className="share-hint text-xs text-muted-foreground">
               {auth.isLoggedIn
-                ? "Updates to this chart are visible at this link. To stop sharing, set visibility to Private from the Library."
+                ? "Updates to this chart are visible at this link. To stop sharing, choose Make private on the chart in Your Library."
                 : "This link contains a snapshot of the chart. Sign in to keep editing it under your account."}
             </p>
             <div className="flex justify-end">

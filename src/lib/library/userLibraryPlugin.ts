@@ -1,5 +1,6 @@
 import { listCharts, loadChart } from "../cloudSave"
-import { ACTION_KINDS, createCardView, gradientFor } from "./librarySchema"
+import { makeOwnedSavePrivate } from "../cloudShare"
+import { ACTION_KINDS, createCardView, getFieldValue, gradientFor } from "./librarySchema"
 import type { LibraryCollection, LibraryItem } from "./librarySchema"
 import type { LibraryPlugin } from "./registry"
 
@@ -52,6 +53,9 @@ export const userLibraryPlugin: LibraryPlugin = {
       }),
       actions: [
         { id: "load", label: "Open", kind: ACTION_KINDS.LOAD_CHART },
+        ...(row.visibility && row.visibility !== "private"
+          ? [{ id: "make-private", label: "Make private", kind: ACTION_KINDS.MAKE_PRIVATE }]
+          : []),
       ],
     }))
     return [
@@ -66,14 +70,22 @@ export const userLibraryPlugin: LibraryPlugin = {
     ]
   },
 
-  async onActivate(item, _action, ctx) {
-    if (!ctx.auth.user || !ctx.auth.token) return
-    const externalId = (item.fields.find((f) => f.id === "external_id")?.value ?? "") as string
+  async onActivate(item, action, ctx) {
+    const { auth, showToast, setChart } = ctx
+    const externalId = getFieldValue(item, "external_id", "")
+    if (action?.kind === ACTION_KINDS.MAKE_PRIVATE) {
+      if (!auth.isLoggedIn || !auth.user || !auth.token) throw new Error("Sign in to make a chart private.")
+      if (!externalId) throw new Error("Couldn't find this chart in your saved charts.")
+      await makeOwnedSavePrivate(externalId, auth.user.id, auth.token)
+      showToast?.(`Made "${item.title}" private.`, "info")
+      return
+    }
+    if (!auth.user || !auth.token) return
     if (!externalId) return
-    const chart = await loadChart(externalId, ctx.auth.user.id, ctx.auth.token)
+    const chart = await loadChart(externalId, auth.user.id, auth.token)
     if (chart) {
-      ctx.setChart(chart)
-      ctx.showToast?.(`Opened "${item.title}"`, "info")
+      setChart(chart)
+      showToast?.(`Opened "${item.title}"`, "info")
     }
   },
 }
