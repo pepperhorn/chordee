@@ -26,9 +26,20 @@ export function ChordInput({ layout }: ChordInputProps) {
   const [error, setError] = useState("")
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const containerRef = useRef<HTMLDivElement | null>(null)
 
   const isNashville = notationDisplay === "nashville"
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768
+  const committedValue = useChartStore((s) => {
+    const target = s.ui.selection
+    if (!target?.slotId) return ""
+    const section = s.chart.sections.find((sec) => sec.id === target.sectionId)
+    const measure = section?.measures.find((m) => m.id === target.measureId)
+    const beat = measure?.beats.find((b) => b.id === target.beatId)
+    const slot = beat?.slots.find((candidate) => candidate.id === target.slotId)
+    if (slot?.chord) return formatChord(slot.chord)
+    if (slot?.nashvilleChord) return formatNashville(slot.nashvilleChord)
+    return ""
+  })
 
   // Find the selected slot's position entry
   const selectedEntry = selection?.slotId
@@ -56,7 +67,6 @@ export function ChordInput({ layout }: ChordInputProps) {
       setPos(null)
       return
     }
-    containerRef.current = container as HTMLDivElement
 
     const slotRect = slotEl.getBoundingClientRect()
     const wrapperRect = zoomWrapper.getBoundingClientRect()
@@ -77,30 +87,21 @@ export function ChordInput({ layout }: ChordInputProps) {
     })
   }, [selectedEntry?.target.slotId, editMode, zoom, layout])
 
-  // Focus input when a slot is selected (chord mode only)
   useEffect(() => {
-    if (selectedEntry && inputRef.current && editMode === "chord") {
-      const chart = useChartStore.getState().chart
-      const section = chart.sections.find((s) => s.id === selection!.sectionId)
-      const measure = section?.measures.find((m) => m.id === selection!.measureId)
-      const beat = measure?.beats.find((b) => b.id === selection!.beatId)
-      const slot = beat?.slots.find((s) => s.id === selection!.slotId)
+    setValue(committedValue)
+    setError("")
+  }, [committedValue, selection?.slotId, editMode])
 
-      if (slot?.chord) {
-        setValue(formatChord(slot.chord))
-      } else if (slot?.nashvilleChord) {
-        setValue(formatNashville(slot.nashvilleChord))
-      } else {
-        setValue("")
-      }
-
-      setError("")
-      requestAnimationFrame(() => {
-        inputRef.current?.focus()
-        inputRef.current?.select()
-      })
-    }
-  }, [selectedEntry?.target.slotId, editMode, pos])
+  const inputVisible = !!selectedEntry && editMode === "chord" && !isMobile && !!pos
+  useEffect(() => {
+    if (!inputVisible) return
+    // Moving the overlay must not pull focus back from a toolbar control.
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus()
+      inputRef.current?.select()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [inputVisible, selection])
 
   const handleSubmit = useCallback(() => {
     if (!selection?.slotId || !selection.sectionId || !selection.measureId || !selection.beatId) return
@@ -163,9 +164,7 @@ export function ChordInput({ layout }: ChordInputProps) {
     [handleSubmit, layout, selection, setSelection]
   )
 
-  // Hide on mobile — the mobile control panel handles chord entry
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768
-  if (!selectedEntry || !selection?.slotId || editMode !== "chord" || isMobile || !pos) return null
+  if (!inputVisible || !pos || !selection?.slotId) return null
 
   const fontSize = Math.round(metrics.chordFontSize * chordScale)
 
@@ -200,7 +199,9 @@ export function ChordInput({ layout }: ChordInputProps) {
           setError("")
         }}
         onKeyDown={handleKeyDown}
-        onBlur={handleSubmit}
+        onBlur={() => {
+          if (value !== committedValue) handleSubmit()
+        }}
         placeholder={isNashville ? "4m7" : "Am7"}
         spellCheck={false}
         autoComplete="off"
