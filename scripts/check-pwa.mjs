@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createContext, runInContext, runInNewContext } from 'node:vm'
 
@@ -33,6 +33,23 @@ const worker = await read('sw.js')
 const workbox = worker.match(/\bimportScripts\(["'`]\.\/(workbox-[\w-]+\.js)["'`]\)/)?.[1]
 assert.ok(workbox, 'Expected the generated Workbox module reference')
 const workboxSource = await read(workbox)
+
+const pdfChunks = (await readdir(join(dist, '_astro')))
+  .filter((file) => /^PdfExportDialog\.[\w-]+\.js$/.test(file))
+assert.equal(pdfChunks.length, 1, 'Expected one on-demand PDF chunk')
+const precachedUrls = [...worker.matchAll(/\burl:\s*["'`]([^"'`]+)["'`]/g)]
+  .map(([, url]) => new URL(url, 'https://chordee.invalid/').pathname)
+const editorModules = [...html.matchAll(/\b(?:component|renderer)-url="([^"]+\.js)"/g)]
+  .map(([, url]) => url)
+assert.equal(editorModules.length, 2, 'Expected the editor component and renderer in index.html')
+for (const url of editorModules) {
+  assert.ok(precachedUrls.includes(url), `Expected the editor shell to precache ${url}`)
+}
+assert.ok(!precachedUrls.includes(`/_astro/${pdfChunks[0]}`), 'The first worker install must not fetch PDF code')
+for (const name of ['Petaluma', 'PetalumaScript', 'PetalumaText', 'Bravura', 'BravuraText']) {
+  const font = `/fonts/${name}.woff2`
+  assert.ok(!precachedUrls.includes(font), `The first worker install must not fetch ${font}`)
+}
 
 // Return the cache key's pathname so the real worker shows which page it would serve.
 const location = new URL('https://chordee.invalid/sw.js')
@@ -86,4 +103,4 @@ for (const path of bypassPaths) {
   assert.equal(await navigate(path), undefined, `Expected navigation to bypass the editor fallback: ${path}`)
 }
 
-console.log('PWA artifacts OK: one manifest, one root worker registration, chart fallback, and no editor fallback on docs misses')
+console.log('PWA artifacts OK: one manifest, one root worker registration, chart fallback, no editor fallback on docs misses, and no PDF code or notation font precache')

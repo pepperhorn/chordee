@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react"
+import { useState, useRef, useCallback, useEffect, type MouseEventHandler, type Ref } from "react"
 import {
   Undo2,
   Redo2,
@@ -25,7 +25,6 @@ import {
   Volume2,
   VolumeX,
   ChevronDown,
-  FileDown,
   FilePlus,
   Save,
   Cloud,
@@ -42,13 +41,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useChartStore } from "@/lib/store"
 import { downloadFile, uploadFile } from "@/lib/io"
 import { exportToMarkdown } from "@/lib/io"
 import { formatNashville } from "@/lib/nashville"
 import { formatChord } from "@/lib/utils"
 import { usePlaybackStore } from "@/lib/plugins/playback/playback-store"
-import { PdfExportDialog } from "@/components/export/PdfExportDialog"
 import { PdfIcon } from "@/components/icons/PdfIcon"
 import { NewScoreDialog } from "./NewScoreDialog"
 import { Library } from "@/components/library/Library"
@@ -59,6 +58,26 @@ import { AuthModal } from "@/components/auth/AuthModal"
 import { useAuthContext } from "@/lib/auth/AuthContext"
 import { saveChart } from "@/lib/cloudSave"
 import { forkChart } from "@/lib/cloudShare"
+
+const PDF_MODULE_KEY = "chordee-pdf-module"
+
+async function hasCachedPdfModule() {
+  try {
+    const [editor, pdf] = JSON.parse(localStorage.getItem(PDF_MODULE_KEY) ?? "[]")
+    if (editor !== import.meta.url || typeof pdf !== "string") return false
+    return !!await globalThis.caches?.match(pdf, { cacheName: "chordee-pdf" })
+  } catch {
+    return false
+  }
+}
+
+function rememberPdfModule(pdf: string) {
+  try {
+    localStorage.setItem(PDF_MODULE_KEY, JSON.stringify([import.meta.url, pdf]))
+  } catch {
+    // Export still works without local storage.
+  }
+}
 
 type NotationDisplay = "chords" | "both" | "nashville"
 
@@ -78,19 +97,22 @@ function ToolbarButton({
   disabled,
   active,
   className: extraClass,
+  buttonRef,
 }: {
   icon: React.ComponentType<{ className?: string }>
   label: string
   shortcut?: string
-  onClick: () => void
+  onClick: MouseEventHandler<HTMLButtonElement>
   disabled?: boolean
   active?: boolean
   className?: string
+  buttonRef?: Ref<HTMLButtonElement>
 }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
+          ref={buttonRef}
           variant={active ? "secondary" : "ghost"}
           size="icon"
           className={`toolbar-btn h-11 w-11 md:h-8 md:w-8 text-foreground md:text-white hover:bg-muted md:hover:bg-white/20 ${active ? "bg-muted md:bg-white/25" : ""} ${extraClass ?? ""}`}
@@ -227,7 +249,6 @@ export function Toolbar() {
     importJSON,
     updateMeta,
     applyRawChordEntry,
-    setSelection,
     toggleEditMode,
   } = store
 
@@ -296,7 +317,12 @@ export function Toolbar() {
   }
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileMenuButton = useRef<HTMLButtonElement>(null)
+  const pdfDesktopButton = useRef<HTMLButtonElement>(null)
+  const newScoreOrigin = useRef<HTMLElement | null>(null)
+  const [PdfDialog, setPdfDialog] = useState<typeof import("@/components/export/PdfExportDialog").PdfExportDialog>()
   const [pdfDialogOpen, setPdfDialogOpen] = useState(false)
+  const [pdfLoading, setPdfLoading] = useState(false)
   const [stylePanelOpen, setStylePanelOpen] = useState(false)
   const [newScoreOpen, setNewScoreOpen] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
@@ -311,6 +337,59 @@ export function Toolbar() {
   const activeShare = useChartStore((s) => s.ui.activeShare)
   const openLocalDocument = useChartStore((s) => s.openLocalDocument)
   const showToast = useChartStore((s) => s.showToast)
+
+  const openNewScore = useCallback((origin: HTMLElement | null) => {
+    newScoreOrigin.current = origin
+    setNewScoreOpen(true)
+  }, [])
+
+  const restoreNewScoreFocus = (event: Event) => {
+    if (document.activeElement !== document.body) return
+
+    const target = [newScoreOrigin.current, mobileMenuButton.current].find(
+      (element) => element && element !== document.body && element.getClientRects().length,
+    )
+    target?.focus({ preventScroll: true })
+    event.preventDefault()
+  }
+
+  const restorePdfFocus = (event: Event) => {
+    const target = [pdfDesktopButton.current, mobileMenuButton.current].find(
+      (button) => button && !button.disabled && button.getClientRects().length > 0,
+    )
+    if (!target) return
+    event.preventDefault()
+    target.focus({ preventScroll: true })
+  }
+
+  const openPdfDialog = async () => {
+    if (pdfLoading) return
+    if (!PdfDialog) {
+      setPdfLoading(true)
+      try {
+        // Avoid a failed dynamic import, which the browser can retain until reload.
+        // A cached chunk from another build is not enough to skip the network check.
+        if (!await hasCachedPdfModule()) {
+          const reachable = await fetch("/", { method: "HEAD", cache: "no-store" })
+            .then((response) => response.ok, () => false)
+          if (!reachable) {
+            showToast("PDF export needs a connection the first time. Reconnect and try again.", "warning")
+            return
+          }
+        }
+        const { PdfExportDialog, pdfModuleUrl } = await import("@/components/export/PdfExportDialog")
+        rememberPdfModule(pdfModuleUrl)
+        setPdfDialog(() => PdfExportDialog)
+      } catch {
+        showToast("Could not load PDF export. Reconnect and reload to try again.", "error")
+        return
+      } finally {
+        setPdfLoading(false)
+      }
+    }
+    setMobileMenuOpen(false)
+    setPdfDialogOpen(true)
+  }
 
   const handleCloudSave = useCallback(async () => {
     if (readOnly) return
@@ -361,7 +440,7 @@ export function Toolbar() {
       if (tag === "input" || tag === "textarea") return
       if (e.key === "n" || e.key === "N") {
         e.preventDefault()
-        setNewScoreOpen(true)
+        openNewScore(document.activeElement instanceof HTMLElement ? document.activeElement : null)
       } else if (e.key === "s" || e.key === "S") {
         e.preventDefault()
         handleCloudSave()
@@ -369,7 +448,7 @@ export function Toolbar() {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [handleCloudSave])
+  }, [handleCloudSave, openNewScore])
   const isMac = typeof navigator !== "undefined" && navigator.platform?.includes("Mac")
   const mod = isMac ? "⌘" : "Ctrl+"
 
@@ -377,7 +456,7 @@ export function Toolbar() {
     <TooltipProvider delayDuration={300}>
       <>
       {/* Mobile: minimal bar with logo + hamburger */}
-      <div className="toolbar-mobile md:hidden flex h-10 items-center justify-between border-b bg-background/95 px-2">
+      <div className="toolbar-mobile md:hidden flex h-12 shrink-0 items-center justify-between border-b bg-background/95 px-2">
         <img
           src="/CHORDEE.png"
           alt="chordee"
@@ -387,16 +466,23 @@ export function Toolbar() {
         <Button
           variant="ghost"
           size="icon"
-          className="toolbar-mobile-toggle h-8 w-8"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          ref={mobileMenuButton}
+          className="toolbar-mobile-toggle h-11 w-11"
+          aria-label="Editor menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="editor-mobile-menu"
+          onClick={() => setMobileMenuOpen((open) => !open)}
         >
           {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </Button>
       </div>
 
       {/* Mobile: expandable menu */}
-      {mobileMenuOpen && (
-        <div className="toolbar-mobile-menu md:hidden flex flex-wrap items-center gap-1 border-b bg-background/95 px-2 py-1.5">
+        <div
+          id="editor-mobile-menu"
+          hidden={!mobileMenuOpen}
+          className="toolbar-mobile-menu md:hidden flex flex-wrap items-center gap-1 border-b bg-background/95 px-2 py-1.5"
+        >
           <ToolbarButton icon={Undo2} label="Undo" onClick={undo} disabled={!canUndo()} className="btn-undo" />
           <ToolbarButton icon={Redo2} label="Redo" onClick={redo} disabled={!canRedo()} className="btn-redo" />
           <ToolbarButton icon={Plus} label="Add Section" onClick={() => addSection()} className="btn-add-section" />
@@ -448,7 +534,7 @@ export function Toolbar() {
           <ToolbarButton
             icon={FilePlus}
             label="New chart"
-            onClick={() => { setNewScoreOpen(true); setMobileMenuOpen(false) }}
+            onClick={() => { openNewScore(mobileMenuButton.current); setMobileMenuOpen(false) }}
             className="btn-new-score font-bold"
           />
           <ToolbarButton
@@ -466,7 +552,7 @@ export function Toolbar() {
           <ToolbarButton icon={Upload} label="Import" onClick={handleImport} className="btn-import" />
           <ToolbarButton icon={Download} label="Export JSON" onClick={handleExportJSON} className="btn-export-json" />
           <ToolbarButton icon={FileText} label="Export MD" onClick={handleExportMarkdown} className="btn-export-markdown" />
-          <ToolbarButton icon={PdfIcon} label="Export PDF" onClick={() => { setPdfDialogOpen(true); setMobileMenuOpen(false) }} className="btn-export-pdf" />
+          <ToolbarButton icon={PdfIcon} label="Export PDF" onClick={openPdfDialog} disabled={pdfLoading} className="btn-export-pdf" />
           <ToolbarButton icon={SlidersHorizontal} label="Style profiles" onClick={() => { setStylePanelOpen(true); setMobileMenuOpen(false) }} className="btn-style-profiles" />
 
           {/* Account / sign-in */}
@@ -508,13 +594,12 @@ export function Toolbar() {
             </div>
           </div>
         </div>
-      )}
 
-      {/* Desktop: full toolbar */}
+      {/* Desktop toolbar */}
       <div
         role="toolbar"
         aria-label="Chart editor toolbar"
-        className="toolbar hidden md:flex h-11 items-center gap-1 border-b bg-black px-3"
+        className="toolbar hidden md:flex min-h-11 shrink-0 flex-wrap items-center gap-1 border-b bg-black px-3"
       >
         {/* Logo */}
         <img
@@ -653,67 +738,6 @@ export function Toolbar() {
 
         <Separator orientation="vertical" className="toolbar-sep mx-1 h-5 bg-white/20" />
 
-        {/* Visibility group */}
-        <div className="toolbar-group-visibility flex items-center gap-0.5">
-          <ToolbarButton
-            icon={Music}
-            label="Slash Notation"
-            shortcut={ui.showSlashes ? "Visible — click to hide" : "Hidden — click to show"}
-            onClick={toggleShowSlashes}
-            active={ui.showSlashes}
-            className="btn-toggle-slashes"
-          />
-          <ToolbarButton
-            icon={Type}
-            label="Dynamics"
-            shortcut={ui.showDynamics ? "Visible — click to hide" : "Hidden — click to show"}
-            onClick={toggleShowDynamics}
-            active={ui.showDynamics}
-            className="btn-toggle-dynamics"
-          />
-          <ToolbarButton
-            icon={MessageSquare}
-            label="Lyrics"
-            shortcut={ui.showLyrics ? "Visible — click to hide" : "Hidden — click to show"}
-            onClick={toggleShowLyrics}
-            active={ui.showLyrics}
-            className="btn-toggle-lyrics"
-          />
-          <ToolbarButton
-            icon={Info}
-            label="Instructions"
-            shortcut={ui.showInstructions ? "Visible — click to hide" : "Hidden — click to show"}
-            onClick={toggleShowInstructions}
-            active={ui.showInstructions}
-            className="btn-toggle-instructions"
-          />
-        </div>
-
-        <Separator orientation="vertical" className="toolbar-sep mx-1 h-5 bg-white/20" />
-
-        {/* Zoom group */}
-        <div className="toolbar-group-zoom flex items-center gap-0.5">
-          <ToolbarButton
-            icon={ZoomOut}
-            label="Zoom Out"
-            shortcut={`${ui.zoom - 10}%`}
-            onClick={() => setZoom(ui.zoom - 10)}
-            className="btn-zoom-out"
-          />
-          <span className="zoom-level mx-1 min-w-[3rem] text-center text-xs text-white/70">
-            {ui.zoom}%
-          </span>
-          <ToolbarButton
-            icon={ZoomIn}
-            label="Zoom In"
-            shortcut={`${ui.zoom + 10}%`}
-            onClick={() => setZoom(ui.zoom + 10)}
-            className="btn-zoom-in"
-          />
-        </div>
-
-        <Separator orientation="vertical" className="toolbar-sep mx-1 h-5 bg-white/20" />
-
         {/* Theme */}
         <ToolbarButton
           icon={ui.theme === "dark" ? Moon : Sun}
@@ -723,52 +747,58 @@ export function Toolbar() {
           className="btn-theme-toggle"
         />
 
-        <Separator orientation="vertical" className="toolbar-sep mx-1 h-5 bg-white/20" />
-
-        {/* Paper texture dropdown */}
-        <div className="toolbar-group-texture relative flex items-center gap-0.5">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div className="toolbar-texture-wrapper relative">
-                <select
-                  className="toolbar-texture-select appearance-none bg-white/10 text-white text-xs font-medium rounded-md pl-7 pr-2 py-1.5 cursor-pointer hover:bg-white/20 transition-colors outline-none border-none"
-                  value={ui.paperTexture}
-                  onChange={(e) => store.setPaperTexture(e.target.value as "none" | "subtle" | "crumpled")}
-                >
-                  <option value="none" className="text-black">None</option>
-                  <option value="subtle" className="text-black">Subtle</option>
-                  <option value="crumpled" className="text-black">Crumpled</option>
-                </select>
-                <Image className="toolbar-texture-icon absolute left-1.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 pointer-events-none" />
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 text-xs text-white hover:bg-white/20">
+              <SlidersHorizontal className="h-4 w-4" />
+              View options
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" aria-label="View options" className="space-y-3 p-3">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span>Zoom</span>
+              <div className="flex items-center gap-1">
+                <Button variant="outline" size="icon" className="btn-zoom-out h-8 w-8" aria-label="Zoom Out" onClick={() => setZoom(ui.zoom - 10)}>
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <span className="min-w-12 text-center tabular-nums">{ui.zoom}%</span>
+                <Button variant="outline" size="icon" className="btn-zoom-in h-8 w-8" aria-label="Zoom In" onClick={() => setZoom(ui.zoom + 10)}>
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
               </div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="toolbar-tooltip">
-              <p className="toolbar-tooltip-label">Paper texture</p>
-            </TooltipContent>
-          </Tooltip>
-
-          {/* Background color picker */}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <label className="toolbar-bg-color relative flex items-center gap-1 cursor-pointer rounded-md px-1.5 py-1.5 hover:bg-white/20 transition-colors">
-                <Palette className="h-3.5 w-3.5 text-white" />
-                <div
-                  className="toolbar-bg-swatch h-4 w-4 rounded border border-white/40"
-                  style={{ backgroundColor: ui.bgColor }}
-                />
-                <input
-                  type="color"
-                  className="sr-only"
-                  value={ui.bgColor}
-                  onChange={(e) => store.setBgColor(e.target.value)}
-                />
-              </label>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="toolbar-tooltip">
-              <p className="toolbar-tooltip-label">Background color</p>
-            </TooltipContent>
-          </Tooltip>
-        </div>
+            </div>
+            <Separator />
+            <div className="grid grid-cols-2 gap-1">
+              {([
+                ["Slash notation", ui.showSlashes, toggleShowSlashes],
+                ["Dynamics", ui.showDynamics, toggleShowDynamics],
+                ["Lyrics", ui.showLyrics, toggleShowLyrics],
+                ["Instructions", ui.showInstructions, toggleShowInstructions],
+              ] as const).map(([label, active, toggle]) => (
+                <Button key={label} variant={active ? "secondary" : "ghost"} size="sm" aria-pressed={active} onClick={toggle}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <Separator />
+            <label className="flex items-center justify-between gap-2 text-sm">
+              Paper texture
+              <select
+                className="rounded-md border bg-background px-2 py-1 text-foreground"
+                value={ui.paperTexture}
+                onChange={(e) => store.setPaperTexture(e.target.value as typeof ui.paperTexture)}
+              >
+                <option value="none">None</option>
+                <option value="subtle">Subtle</option>
+                <option value="crumpled">Crumpled</option>
+              </select>
+            </label>
+            <label className="flex items-center justify-between gap-2 text-sm">
+              Background color
+              <input type="color" value={ui.bgColor} onChange={(e) => store.setBgColor(e.target.value)} />
+            </label>
+          </PopoverContent>
+        </Popover>
 
         <div className="toolbar-spacer flex-1" />
 
@@ -778,7 +808,7 @@ export function Toolbar() {
             icon={FilePlus}
             label="New chart"
             shortcut={`${mod}N — start a fresh chart`}
-            onClick={() => setNewScoreOpen(true)}
+            onClick={(event) => openNewScore(event.currentTarget)}
             className="btn-new-score font-bold"
           />
           <ToolbarButton
@@ -840,7 +870,9 @@ export function Toolbar() {
             icon={PdfIcon}
             label="Export PDF"
             shortcut="Open PDF export dialog"
-            onClick={() => setPdfDialogOpen(true)}
+            buttonRef={pdfDesktopButton}
+            onClick={openPdfDialog}
+            disabled={pdfLoading}
             className="btn-export-pdf"
           />
           <ToolbarButton
@@ -865,8 +897,14 @@ export function Toolbar() {
         </div>
       </div>
 
-      <PdfExportDialog open={pdfDialogOpen} onOpenChange={setPdfDialogOpen} />
-      <NewScoreDialog isOpen={newScoreOpen} onClose={() => setNewScoreOpen(false)} />
+      {PdfDialog && (
+        <PdfDialog open={pdfDialogOpen} onOpenChange={setPdfDialogOpen} onCloseAutoFocus={restorePdfFocus} />
+      )}
+      <NewScoreDialog
+        isOpen={newScoreOpen}
+        onClose={() => setNewScoreOpen(false)}
+        onCloseAutoFocus={restoreNewScoreFocus}
+      />
       <Library isOpen={libraryOpen} onClose={() => setLibraryOpen(false)} />
       <ShareDialog isOpen={shareOpen} onClose={() => setShareOpen(false)} />
       <StyleProfileDialog open={stylePanelOpen} onOpenChange={setStylePanelOpen} />

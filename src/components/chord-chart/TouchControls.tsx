@@ -47,12 +47,22 @@ interface TouchControlsProps {
   compact?: boolean
 }
 
+type ChordDraft = {
+  slotId: string
+  root: string
+  accidental: string
+  extensions: string[]
+}
+
 export function TouchControls({ compact = false }: TouchControlsProps) {
-  const [chordRoot, setChordRoot] = useState("")
-  const [chordAcc, setChordAcc] = useState("")
-  const [chordExts, setChordExts] = useState<string[]>([])
+  const [rootDraft, setRootDraft] = useState<ChordDraft | null>(null)
 
   const selection = useChartStore((s) => s.ui.selection)
+  const readOnly = useChartStore((s) => s.ui.readOnly)
+  const draft = rootDraft?.slotId === selection?.slotId ? rootDraft : null
+  const chordRoot = draft?.root ?? ""
+  const chordAcc = draft?.accidental ?? ""
+  const chordExts = draft?.extensions ?? []
   const editMode = useChartStore((s) => s.ui.editMode)
   const setBeatDivision = useChartStore((s) => s.setBeatDivision)
   const updateSlot = useChartStore((s) => s.updateSlot)
@@ -79,7 +89,9 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const isTied = currentSlot?.slash.tied ?? false
   const stemDir = currentSlot?.slash.stemDirection ?? "up"
   const isNC = currentSlot?.noChord ?? false
-  const currentChordText = isNC ? "N.C." : currentSlot?.chord ? formatChord(currentSlot.chord) : ""
+  const writtenChord = isNC ? null : currentSlot?.chord
+  const currentChordText = isNC ? "N.C." : writtenChord ? formatChord(writtenChord) : ""
+  const canSelectQuality = !readOnly && !!currentSlot && !!(draft || writtenChord)
 
   const inheritedChord = (!currentSlot?.chord && !isNC && selection?.slotId)
     ? getInheritedChord(chart, selection.sectionId, selection.measureId!, selection.beatId!, selection.slotId)
@@ -133,25 +145,30 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   }
 
   const handleChordSelect = (quality: string) => {
-    if (!chordRoot || !selection?.slotId || !selection.sectionId || !selection.measureId || !selection.beatId) return
-    setSlotChord(selection.sectionId, selection.measureId, selection.beatId, selection.slotId, {
-      root: chordRoot + chordAcc,
+    if (!canSelectQuality || !selection?.slotId || !selection.sectionId || !selection.measureId || !selection.beatId) return
+    const { sectionId, measureId, beatId, slotId } = selection
+
+    if (!draft) {
+      if (!writtenChord || writtenChord.quality === quality) return
+      setSlotChord(sectionId, measureId, beatId, slotId, { ...writtenChord, quality })
+      return
+    }
+
+    const chord = {
+      root: draft.root + draft.accidental,
       quality,
-      extensions: chordExts.length > 0 ? chordExts : undefined,
-    })
-    const extStr = chordExts.length > 0 ? chordExts.join("") : ""
-    showToast(`${chordRoot}${chordAcc}${quality === "maj" ? "" : quality}${extStr}`, "info")
-    setChordRoot("")
-    setChordAcc("")
-    setChordExts([])
+      extensions: draft.extensions.length ? draft.extensions : undefined,
+    }
+    if (isNC) updateSlot(sectionId, measureId, beatId, slotId, { chord, noChord: false })
+    else setSlotChord(sectionId, measureId, beatId, slotId, chord)
+    showToast(formatChord(chord), "info")
+    setRootDraft(null)
   }
 
   const handleClearChord = () => {
     if (!selection?.slotId || !selection.sectionId || !selection.measureId || !selection.beatId) return
     setSlotChord(selection.sectionId, selection.measureId, selection.beatId, selection.slotId, null)
-    setChordRoot("")
-    setChordAcc("")
-    setChordExts([])
+    setRootDraft(null)
     showToast("Chord cleared", "info")
   }
 
@@ -260,7 +277,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                     : "Select root..."}
             </span>
             {chordRoot && (
-              <button className="ml-auto text-xs text-muted-foreground" onClick={() => { setChordRoot(""); setChordAcc("") }}>
+              <button className="ml-auto text-xs text-muted-foreground" onClick={() => setRootDraft(null)}>
                 Clear
               </button>
             )}
@@ -276,7 +293,9 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                 <button
                   key={r}
                   className={isBuilding || isCurrent ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`}
-                  onClick={() => { setChordRoot(r); setChordAcc(""); setChordExts([]) }}
+                  onClick={() => {
+                    if (currentSlot) setRootDraft({ slotId: currentSlot.id, root: r, accidental: "", extensions: [] })
+                  }}
                 >
                   {r}
                 </button>
@@ -293,7 +312,9 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                 <button
                   key={acc || "nat"}
                   className={isBuilding || isCurrent ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`}
-                  onClick={() => setChordAcc(acc)}
+                  onClick={() => {
+                    if (draft) setRootDraft({ ...draft, accidental: acc })
+                  }}
                   disabled={!chordRoot}
                 >
                   {label}
@@ -306,15 +327,16 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
 
           {/* Quality */}
           <div className={`touch-ctrl-section-label px-1 ${compact ? "text-[8px]" : "text-[9px]"} font-semibold uppercase tracking-wider text-muted-foreground`}>Quality</div>
-          <div className={`touch-ctrl-row grid ${compact ? "grid-cols-4" : "grid-cols-6"} gap-1`}>
+          <div role="group" aria-label="Quality" className={`touch-ctrl-row grid ${compact ? "grid-cols-4" : "grid-cols-6"} gap-1`}>
             {QUALITIES.map((q) => {
-              const isCurrent = currentSlot?.chord?.quality === q.value
+              const isCurrent = !draft && writtenChord?.quality === q.value
               return (
                 <button
                   key={q.value}
-                  className={isCurrent && !chordRoot ? `${btnActiveClass} ${btnHSm} ${textSm}` : `${btnClass} ${btnHSm} ${textSm}`}
+                  className={isCurrent ? `${btnActiveClass} ${btnHSm} ${textSm}` : `${btnClass} ${btnHSm} ${textSm}`}
                   onClick={() => handleChordSelect(q.value)}
-                  disabled={!chordRoot}
+                  disabled={!canSelectQuality}
+                  aria-pressed={isCurrent}
                 >
                   {q.label}
                 </button>
@@ -330,9 +352,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
           </div>
           <div className={`touch-ctrl-row grid ${compact ? "grid-cols-4" : "grid-cols-6"} gap-1`}>
             {EXT_CYCLES.map((cycle) => {
-              const isBuilding = !!chordRoot
-              const slotExts = currentSlot?.chord?.extensions ?? []
-              const sourceExts = isBuilding ? chordExts : slotExts
+              const sourceExts = draft?.extensions ?? currentSlot?.chord?.extensions ?? []
               const activeVariant = sourceExts.find(e => cycle.variants.includes(e))
               const display = activeVariant || cycle.label
               const isActive = !!activeVariant
@@ -350,8 +370,8 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                       ? [...cleaned, variants[currentIdx + 1]]
                       : cleaned
 
-                    if (isBuilding) {
-                      setChordExts(newExts)
+                    if (draft) {
+                      setRootDraft({ ...draft, extensions: newExts })
                     } else if (currentSlot?.chord && selection?.slotId && selection.sectionId && selection.measureId && selection.beatId) {
                       setSlotChord(selection.sectionId, selection.measureId, selection.beatId, selection.slotId, {
                         ...currentSlot.chord,

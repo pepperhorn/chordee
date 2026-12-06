@@ -1,0 +1,44 @@
+# 0009 — Fix the editor UI audit findings
+
+Status: approved by the operator's request to apply fixes and retest.
+
+## Goal
+
+Make the existing editor usable at the audited sizes without replacing its
+lead-sheet design. Measure the fixes on a local production build of the PR head.
+
+## Acceptance criteria
+
+1. At 1280×800, 1366×768, and 1440×900, neither the document nor the toolbar
+   overflows horizontally. Sign in and playback settings remain reachable.
+   Any actions moved out of the toolbar remain discoverable and usable.
+2. At 390×844, select a beat on the populated sample and reach the root and
+   quality controls without first scrolling past properties. Enter Cmaj7,
+   then undo. The selected beat's properties remain reachable.
+3. The narrow toolbar menu has an accessible name, exposes its expanded state,
+   and has a target of at least 44×44 CSS px. Key, Tempo, Title, and Composer
+   have associated labels. Open New Chart through the menu, dismiss it with
+   Escape, and check that focus returns to a visible, usable control. Confirm
+   Continue without saving still opens an Untitled score.
+4. Active Piano and Bass text reaches at least 4.5:1 contrast in light and
+   dark themes. New Chart and PDF dialogs follow the editor theme, including
+   when rendered in a portal. The score's paper appearance stays independent.
+5. Last-bar Add/Remove controls are fully within the 390px viewport. Use them
+   on the sample and observe the expected bar count.
+6. The PDF implementation is absent from the cold editor load. Report initial
+   JS bytes from the built output and measured load, and verify that PDF
+   preview and unsigned local download still work on demand.
+
+## Out of scope
+
+Production or staging release, credentials, live account and Directus writes,
+dependency upgrades, playback rewrites, and unrelated Library changes. This is
+a browser regression check, not full WCAG or physical device certification.
+
+## Baseline
+
+At main `8407a25`, toolbar content measured 1,406px and clipped Sign in at
+1280/1366. At 390px, chord entry sat below about 1,194px of inner scroll and
+bar controls extended to x=401. New Chart returned focus to BODY and ignored
+dark mode. The white-on-red active state was 4.29:1. The initial editor chunk
+was 969,504 minified bytes and 350,123 encoded bytes. GBrain: `projects/chordee`.

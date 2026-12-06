@@ -142,6 +142,9 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
       // Don't handle other navigation/shortcut keys while typing in a field
       if (isFormField) return
 
+      if (e.key.startsWith("Arrow") && target instanceof Element &&
+          target.closest("button, [role=button], [role=combobox], [role=menuitem], [role=tab]")) return
+
       const entries = getEntries()
       if (entries.length === 0) return
 
@@ -293,32 +296,19 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
         return
       }
 
-      // Tab — next/previous measure
+      // Tab moves between measures only from the editor canvas. At either
+      // end it resumes the normal page tab order.
       if (e.key === "Tab") {
-        e.preventDefault()
-        if (currentIdx < 0) return
-        const current = entries[currentIdx]
-        const direction = e.shiftKey ? -1 : 1
-
-        if (direction === 1) {
-          for (let i = currentIdx + 1; i < entries.length; i++) {
-            if (entries[i].target.measureId !== current.target.measureId) {
-              selectByIndex(i)
-              return
-            }
-          }
-        } else {
-          for (let i = currentIdx - 1; i >= 0; i--) {
-            if (entries[i].target.measureId !== current.target.measureId) {
-              const prevMeasureId = entries[i].target.measureId
-              let firstIdx = i
-              while (firstIdx > 0 && entries[firstIdx - 1].target.measureId === prevMeasureId) {
-                firstIdx--
-              }
-              selectByIndex(firstIdx)
-              return
-            }
-          }
+        if (target.id !== "chart-area" || currentIdx < 0) return
+        const measureId = entries[currentIdx].target.measureId
+        const step = e.shiftKey ? -1 : 1
+        for (let i = currentIdx + step; i >= 0 && i < entries.length; i += step) {
+          const nextId = entries[i].target.measureId
+          if (nextId === measureId) continue
+          const first = entries.findIndex((entry) => entry.target.measureId === nextId)
+          e.preventDefault()
+          selectByIndex(first)
+          break
         }
         return
       }

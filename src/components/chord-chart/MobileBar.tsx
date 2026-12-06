@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
 import { useChartStore } from "@/lib/store"
 import { formatChord, getInheritedChord } from "@/lib/utils"
 import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
@@ -12,6 +12,8 @@ interface MobileBarProps {
 
 export function MobileBar({ layout }: MobileBarProps) {
   const [expanded, setExpanded] = useState(false)
+  const [showProperties, setShowProperties] = useState(false)
+  const toolsRef = useRef<HTMLDivElement>(null)
 
   const selection = useChartStore((s) => s.ui.selection)
   const setSelection = useChartStore((s) => s.setSelection)
@@ -33,9 +35,14 @@ export function MobileBar({ layout }: MobileBarProps) {
   useEffect(() => {
     if (selection?.slotId && selection.slotId !== prevSlotId.current) {
       setExpanded(true)
+      setShowProperties(false)
     }
     prevSlotId.current = selection?.slotId
   }, [selection?.slotId])
+
+  useLayoutEffect(() => {
+    if (!showProperties && toolsRef.current) toolsRef.current.scrollTop = 0
+  }, [selection?.slotId, showProperties])
 
   // Current chord display for nav bar
   const currentSlot = (() => {
@@ -87,7 +94,7 @@ export function MobileBar({ layout }: MobileBarProps) {
   }
 
   return (
-    <div className="mobile-keyboard hidden max-md:block fixed bottom-0 left-0 right-0 z-50 border-t bg-background shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
+    <div className="mobile-keyboard hidden max-md:block shrink-0 z-50 border-t bg-background shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
       {/* Nav + close row */}
       <div className="mobile-kb-nav flex items-center border-b px-2 py-1">
         <button
@@ -112,39 +119,53 @@ export function MobileBar({ layout }: MobileBarProps) {
         >
           <ChevronRight className="h-6 w-6" />
         </button>
+        {selection && (
+          <button
+            type="button"
+            className="ml-1 min-h-11 rounded px-2 text-xs font-medium text-foreground aria-expanded:bg-muted"
+            aria-expanded={showProperties}
+            aria-controls="mobile-selection-properties"
+            onClick={() => setShowProperties((shown) => !shown)}
+          >
+            Properties
+          </button>
+        )}
         <button
           className="mobile-kb-close ml-1 flex h-11 w-11 items-center justify-center rounded text-muted-foreground active:text-foreground"
-          onClick={() => setExpanded(false)}
+          onClick={() => { setExpanded(false); setShowProperties(false) }}
           aria-label="Close tools"
         >
           <ChevronDown className="h-6 w-6" />
         </button>
       </div>
 
-      {/* Scrollable Tools area — Selection properties (including delete-bar)
-          stacked above the TouchControls keyboard. Capped like an on-screen
-          keyboard (~1/3 of the viewport) so the chart stays visible; content
-          scrolls within. The nav row above adds ~6vh, keeping the whole sheet
-          near a third of the screen. */}
-      <div className="mobile-kb-tools max-h-[27vh] overflow-y-auto overscroll-contain">
-        {selection && (
-          <div className="mobile-kb-selection border-b px-3 py-2">
-            <SelectionProperties
-              selection={selection}
-              chart={chart}
-              updateSection={updateSection}
-              setSectionTimeSignature={setSectionTimeSignature}
-              deleteSection={deleteSection}
-              addSection={addSection}
-              updateMeasure={updateMeasure}
-              updateBeat={updateBeat}
-              setBeatDivision={setBeatDivision}
-              addMeasure={addMeasure}
-              deleteMeasure={deleteMeasure}
-            />
-          </div>
-        )}
+      <div
+        ref={toolsRef}
+        className="mobile-kb-tools max-h-[36dvh] overflow-y-auto overscroll-contain"
+        hidden={!!selection && showProperties}
+      >
         <TouchControls />
+      </div>
+      <div
+        id="mobile-selection-properties"
+        className="mobile-kb-selection max-h-[36dvh] overflow-y-auto overscroll-contain px-3 py-2"
+        hidden={!selection || !showProperties}
+      >
+        {selection && showProperties && (
+          <SelectionProperties
+            selection={selection}
+            chart={chart}
+            updateSection={updateSection}
+            setSectionTimeSignature={setSectionTimeSignature}
+            deleteSection={deleteSection}
+            addSection={addSection}
+            updateMeasure={updateMeasure}
+            updateBeat={updateBeat}
+            setBeatDivision={setBeatDivision}
+            addMeasure={addMeasure}
+            deleteMeasure={deleteMeasure}
+          />
+        )}
       </div>
     </div>
   )

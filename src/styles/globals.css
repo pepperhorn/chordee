@@ -51,7 +51,8 @@
 }
 
 @layer base {
-  :root {
+  :root,
+  [data-theme="light"] {
     /* Monochrome ink-on-paper: neutral greys only (no blue tint). */
     --background: 0 0% 100%;
     --foreground: 0 0% 9%;
@@ -75,7 +76,7 @@
     --radius: 0.5rem;
 
     /* Brand red — the lone accent. */
-    --brand: 0 80% 55%;
+    --brand: 0 80% 50%;
     --brand-foreground: 0 0% 100%;
 
     /* Chart-specific (selection/ring use the brand red) */
@@ -109,9 +110,6 @@
     --border: 0 0% 18%;
     --input: 0 0% 18%;
     --ring: 0 80% 55%;
-
-    --brand: 0 80% 57%;
-    --brand-foreground: 0 0% 100%;
 
     --chart-background: 0 0% 7%;
     --chart-foreground: 0 0% 96%;
@@ -214,6 +212,13 @@
   color: hsl(var(--primary-foreground));
 }
 
+/* Keep the menu reachable on short screens without resetting the tool sheet. */
+@media (width < 48rem) {
+  .chord-chart-editor:has(.toolbar-mobile-toggle[aria-expanded="true"]) .mobile-keyboard {
+    display: none;
+  }
+}
+
 /* ── Reduced motion ─────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,9 +232,41 @@
   }
 }
 
+.section-bar-actions {
+  position: absolute;
+  right: 0;
+  display: flex;
+  gap: 4px;
+  padding-inline: 8px;
+  color: #334155;
+  transform-origin: right top;
+}
+
+.section-bar-actions button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  background: #fff;
+  touch-action: manipulation;
+}
+
+.section-bar-actions button:hover {
+  background: #f1f5f9;
+}
+
+.section-bar-actions button:focus-visible,
+.chart-container > .chart-zoom-wrapper > .chart-svg:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -3px;
+}
+
 /* ── Print ──────────────────────────────────────────────────────────── */
 
 @media print {
+  .section-bar-actions,
   [role="toolbar"],
   [role="complementary"] {
     display: none !important;

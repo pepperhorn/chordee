@@ -16,10 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ChartSVG } from "@/components/chord-chart/ChartSVG"
+import { ChartSVG, chartHeaderMetrics } from "@/components/chord-chart/ChartSVG"
 import { useChartLayout } from "@/lib/useChartLayout"
 import { useChartStore } from "@/lib/store"
-import { RELATIVE_SIZE_SCALE, type RelativeSize } from "@/lib/fonts"
 import {
   exportChartToPdf,
   paperDimsPt,
@@ -39,9 +38,12 @@ import {
 } from "@/lib/cloudShare"
 import { Lock, Eye, Globe } from "lucide-react"
 
+export const pdfModuleUrl = import.meta.url
+
 interface PdfExportDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  onCloseAutoFocus: (event: Event) => void
 }
 
 type BplOption = "auto" | number
@@ -138,7 +140,8 @@ function PreviewPage({
 
   return (
     <div
-      className="preview-page relative bg-white shadow-md"
+      className="preview-page relative bg-white text-foreground shadow-md"
+      data-theme="light"
       style={{ width: pageW, height: pageH, flexShrink: 0 }}
     >
       {/* Chart zone — clips chart-line content to the actual paginated area
@@ -276,19 +279,14 @@ function PreviewPage({
   )
 }
 
-export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
+export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExportDialogProps) {
   const auth = useAuthContext()
   const chart = useChartStore((s) => s.chart)
   const meta = useChartStore((s) => s.chart.meta)
   const storeBpl = useChartStore((s) => s.chart.meta.measuresPerLine)
   const storeBplMode = useChartStore((s) => s.ui.measuresPerLineMode)
   const storeJustification = useChartStore((s) => s.ui.justificationStrategy)
-  const baseChordSize = useChartStore((s) => s.ui.fontConfig.chordSize)
-  const baseLyricSize = useChartStore((s) => s.ui.fontConfig.lyricSize)
-  const baseDynamicSize = useChartStore((s) => s.ui.fontConfig.dynamicSize)
-  const baseHeadingSize = useChartStore((s) => s.ui.fontConfig.headingSize)
-  const baseSubtitleSize = useChartStore((s) => s.ui.fontConfig.subtitleSize)
-  const baseBodySize = useChartStore((s) => s.ui.fontConfig.bodySize)
+  const fontConfig = useChartStore((s) => s.ui.fontConfig)
 
   const [paperSize, setPaperSize] = useState<PaperSize>(() => detectDefaultPaper())
   const [orientation, setOrientation] = useState<Orientation>("portrait")
@@ -329,12 +327,8 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
   // Font-scale override derived from bpl. Empty object for auto/<=4 bars.
   const fontConfigOverride = useMemo(
     () =>
-      computeFontScaleOverride(bpl, {
-        chordSize: baseChordSize as SizeTier,
-        lyricSize: baseLyricSize as SizeTier,
-        dynamicSize: baseDynamicSize as SizeTier,
-      }),
-    [bpl, baseChordSize, baseLyricSize, baseDynamicSize],
+      computeFontScaleOverride(bpl, fontConfig),
+    [bpl, fontConfig],
   )
 
   // Compute layout with paper-derived width + user overrides
@@ -345,20 +339,7 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
     fontConfigOverride,
   })
 
-  // Chart title header height — must mirror the formula in ChartSVG.tsx.
-  const chartHeaderHeight = useMemo(() => {
-    if (!meta.title) return 0
-    const headingScale = RELATIVE_SIZE_SCALE[baseHeadingSize as RelativeSize] ?? 1
-    const subtitleScale = RELATIVE_SIZE_SCALE[baseSubtitleSize as RelativeSize] ?? 1
-    const bodyScaleLocal = RELATIVE_SIZE_SCALE[baseBodySize as RelativeSize] ?? 1
-    const titleFontSize = Math.round(24 * headingScale)
-    const subtitleFontSize = Math.round(14 * subtitleScale)
-    const infoFontSize = Math.round(13 * bodyScaleLocal)
-    const hasSubtitle = !!meta.subtitle
-    return Math.round(
-      40 + titleFontSize + (hasSubtitle ? subtitleFontSize + 4 : 0) + infoFontSize,
-    )
-  }, [meta.title, meta.subtitle, baseHeadingSize, baseSubtitleSize, baseBodySize])
+  const { headerH } = chartHeaderMetrics(meta, { ...fontConfig, ...fontConfigOverride })
 
   const geometry = useMemo(
     () =>
@@ -366,10 +347,10 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
         paperSize,
         orientation,
         marginPt,
-        chartHeaderHeight,
+        headerH,
         !!copyright.trim(),
       ),
-    [paperSize, orientation, marginPt, chartHeaderHeight, copyright],
+    [paperSize, orientation, marginPt, headerH, copyright],
   )
 
   const pages: PageSpec[] = useMemo(() => {
@@ -416,7 +397,7 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
         qrUrl = shareUrl(code)
         qrCaption = "Scan to view chart"
       }
-      const { bytes, pageCount } = await exportChartToPdf({
+      const { bytes } = await exportChartToPdf({
         sourceSvg,
         layout,
         chartHeaderHeight,
@@ -435,7 +416,6 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
       })
       const filename = `${(meta.title || "chart").replace(/[^\w\s-]/g, "_")}.pdf`
       downloadFile(bytes, filename, "application/pdf")
-      void pageCount
       onOpenChange(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -475,7 +455,11 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="pdf-export-dialog flex max-w-6xl flex-col" style={{ height: "92vh", maxHeight: "92vh" }}>
+      <DialogContent
+        className="pdf-export-dialog flex max-w-6xl flex-col"
+        style={{ height: "92vh", maxHeight: "92vh" }}
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader className="shrink-0">
           <DialogTitle>Export PDF</DialogTitle>
           <DialogDescription>
@@ -488,9 +472,9 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
           {/* ── Form ──────────────────────────────── */}
           <div className="pdf-export-form space-y-4 overflow-y-auto pr-2">
             <div className="field-group space-y-1.5">
-              <Label className="text-xs">Paper size</Label>
+              <Label htmlFor="pdf-paper-size" className="text-xs">Paper size</Label>
               <Select value={paperSize} onValueChange={(v) => setPaperSize(v as PaperSize)}>
-                <SelectTrigger className="h-8">
+                <SelectTrigger id="pdf-paper-size" className="h-8">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -521,8 +505,9 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
             </div>
 
             <div className="field-group space-y-1.5">
-              <Label className="text-xs">Margin (inches)</Label>
+              <Label htmlFor="pdf-margin" className="text-xs">Margin (inches)</Label>
               <Input
+                id="pdf-margin"
                 type="number"
                 min={0}
                 max={2}
@@ -608,8 +593,9 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
             )}
 
             <div className="field-group space-y-1.5">
-              <Label className="text-xs">Copyright (optional)</Label>
+              <Label htmlFor="pdf-copyright" className="text-xs">Copyright (optional)</Label>
               <Input
+                id="pdf-copyright"
                 type="text"
                 className="h-8 text-xs"
                 placeholder="© 2026 Your Name"
@@ -622,7 +608,7 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
             </div>
 
             {error && (
-              <p className="text-xs text-destructive">{error}</p>
+              <p role="alert" className="text-xs text-destructive">{error}</p>
             )}
           </div>
 
@@ -651,7 +637,8 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
                   source for per-page cropped previews via CSS. */}
               <div
                 ref={hiddenSvgHostRef}
-                className="preview-svg-host-hidden"
+                className="preview-svg-host-hidden text-foreground"
+                data-theme="light"
                 style={{
                   position: "absolute",
                   left: "-99999px",
@@ -683,7 +670,7 @@ export function PdfExportDialog({ open, onOpenChange }: PdfExportDialogProps) {
                       page={page}
                       totalPages={pages.length}
                       layout={layout}
-                      chartHeaderHeight={chartHeaderHeight}
+                      chartHeaderHeight={headerH}
                       paperWPt={paperWPt}
                       paperHPt={paperHPt}
                       marginPt={marginPt}
