@@ -1,0 +1,160 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { parseChord } from "../../chordParser"
+import type { Chord } from "../../schema"
+import { ensureLoaded, playChord } from "./audio-engine"
+
+const instruments = {
+  piano: "acoustic_grand_piano",
+  guitar: "electric_guitar_jazz",
+  bass: "acoustic_bass",
+} as const
+
+const played: { instrument: string; note: number }[] = []
+
+vi.mock("smplr", () => ({
+  Soundfont: class {
+    load = Promise.resolve(this)
+
+    constructor(_context: AudioContext, private options: { instrument: string }) {}
+
+    start({ note }: { note: number }) {
+      played.push({ instrument: this.options.instrument, note })
+    }
+  },
+}))
+
+beforeAll(async () => {
+  vi.stubGlobal("AudioContext", class {
+    state = "running"
+    currentTime = 0
+  })
+  await ensureLoaded(() => {}, () => {})
+})
+
+beforeEach(() => {
+  played.length = 0
+})
+
+afterAll(() => vi.unstubAllGlobals())
+
+function chordFor(symbol: string): Chord {
+  const { chord } = parseChord(symbol)
+  if (!chord) throw new Error(`Invalid test chord: ${symbol}`)
+  return chord
+}
+
+function notesOn(instrument: keyof typeof instruments): number[] {
+  return played.filter((entry) => entry.instrument === instruments[instrument]).map((entry) => entry.note)
+}
+
+describe("MIDI sent by playChord", () => {
+  it.each(["piano", "guitar"] as const)("plays Ebmaj7b9 with Fb5 on %s", async (instrument) => {
+    await playChord(chordFor("Ebmaj7b9"), 0, instrument)
+
+    expect(notesOn(instrument)).toEqual([63, 67, 70, 74, 76])
+    expect(notesOn("bass")).toEqual([39])
+  })
+
+  it.each([
+    ["C11#11", [60, 64, 67, 70, 74, 78]],
+    ["C9b9#9", [60, 64, 67, 70, 73, 75]],
+    ["C9add2", [60, 62, 64, 67, 70, 74]],
+    ["C13", [60, 64, 67, 70, 74, 81]],
+    ["C13b13", [60, 64, 67, 70, 74, 80]],
+    ["C13#13", [60, 64, 67, 70, 74, 82]],
+    ["C11b11", [60, 64, 67, 70, 74, 76]],
+    ["Cm7b5#5no3", [60, 68, 70]],
+    ["Caug7b5no5", [60, 64, 70]],
+    ["Cm7#9no3", [60, 67, 70, 75]],
+    ["C7add4add11add13", [60, 64, 65, 67, 70, 77, 81]],
+    ["Cadd2", [60, 62, 64, 67]],
+    ["Cadd9", [60, 64, 67, 74]],
+    ["C6/9", [60, 64, 67, 69, 74]],
+    ["C7add2", [60, 62, 64, 67, 70]],
+    ["C76/9", [60, 64, 67, 69, 70, 74]],
+    ["Csus9", [60, 65, 67, 74]],
+    ["C9", [60, 64, 67, 70, 74]],
+    ["Cmaj9", [60, 64, 67, 71, 74]],
+    ["Cm9", [60, 63, 67, 70, 74]],
+    ["C11", [60, 64, 67, 70, 74, 77]],
+  ] as const)("plays %s in the written register on piano", async (symbol, midi) => {
+    await playChord(chordFor(symbol), 0, "piano")
+
+    expect(notesOn("piano")).toEqual(midi)
+  })
+
+  it.each(["piano", "guitar"] as const)("retains extensions across repeats on %s", async (instrument) => {
+    const cases = [
+      { symbol: "Ebmaj7b9", tensions: [1], forbidden: [2] },
+      { symbol: "C11b9#9#11", tensions: [1, 3, 6], forbidden: [2, 5] },
+      { symbol: "C13b13no5", tensions: [2, 8], forbidden: [7, 9] },
+      { symbol: "C7no3no5", tensions: [], forbidden: [4, 7] },
+      { symbol: "Cmaj9", tensions: [2], forbidden: [] },
+      { symbol: "C13", tensions: [2, 9], forbidden: [] },
+      { symbol: "C13add2add4add11b5#5", tensions: [2, 5, 6, 8], forbidden: [7] },
+    ]
+    for (const { symbol, tensions, forbidden } of cases) {
+      const chord = chordFor(symbol)
+      const root = chord.root === "Eb" ? 3 : 0
+      const labels = new Set<string>()
+      for (let index = 0; index < 12; index++) {
+        played.length = 0
+        const { voicingLabel } = await playChord(chord, index, instrument)
+        expect(voicingLabel, symbol).toBeTruthy()
+        labels.add(voicingLabel)
+        const midi = notesOn(instrument)
+        const intervals = midi.map((note) => (note - root) % 12)
+        for (const tension of tensions) expect(intervals, symbol).toContain(tension)
+        for (const extra of forbidden) expect(intervals, symbol).not.toContain(extra)
+        if (symbol === "Ebmaj7b9") expect(midi, symbol).toContain(76)
+        if (instrument === "guitar") {
+          expect(midi.length).toBeLessThanOrEqual(5)
+          expect(midi.every((note) => note >= 40 && note <= 76), symbol).toBe(true)
+        }
+      }
+      expect(labels.size, symbol).toBeGreaterThan(1)
+    }
+  })
+
+  it.each(["piano", "guitar"] as const)("keeps the compound ninth in a compatible %s preset", async (instrument) => {
+    await expect(playChord(chordFor("Cmaj9"), 1, instrument))
+      .resolves.toEqual({ voicingLabel: "Rootless Type A" })
+
+    expect(notesOn(instrument)).toEqual([52, 55, 59, 62])
+  })
+
+  it("fits high compound tones in the guitar range by lowering the voicing", async () => {
+    await playChord(chordFor("B13#13"), 0, "guitar")
+
+    expect(notesOn("guitar")).toEqual([47, 51, 57, 61, 69])
+  })
+
+  it("trims the implied ninth before any explicit tension on guitar", async () => {
+    await playChord(chordFor("C13add2add4add11b5"), 0, "guitar")
+
+    expect(notesOn("guitar")).toEqual([50, 53, 54, 65, 69])
+  })
+
+  it("does not repeat the low C in a fitted C13 guitar chord with Bass off", async () => {
+    await playChord(chordFor("C13"), 0, "guitar", false)
+
+    expect(notesOn("guitar")).toEqual([48, 52, 58, 62, 69])
+    expect(notesOn("bass")).toEqual([])
+  })
+
+  it("keeps basic default and library voicings, including slash bass", async () => {
+    await playChord(chordFor("C"), 0, "piano")
+    expect(notesOn("piano")).toEqual([60, 64, 67])
+    played.length = 0
+
+    await playChord(chordFor("Dm7/A"), 0, "guitar")
+    expect(notesOn("guitar")).toEqual([60, 62, 65, 69])
+    expect(notesOn("bass")).toEqual([45])
+    played.length = 0
+
+    await expect(playChord(chordFor("Dm7/A"), 1, "piano", false))
+      .resolves.toEqual({ voicingLabel: "Shell" })
+    expect(notesOn("piano")).toEqual([57, 50, 60])
+    expect(notesOn("bass")).toEqual([])
+  })
+})
