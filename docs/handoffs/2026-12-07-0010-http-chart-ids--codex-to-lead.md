@@ -5,7 +5,7 @@
 - **Ledger:** 0010 · [Spec](../specs/0010-http-chart-ids.md) · [Plan](../plans/0010-http-chart-ids.md)
 - **Dispatch:** [Lead handoff](2026-12-07-0010-http-chart-ids--lead-to-codex.md)
 - **Branch:** `orch/0010-http-chart-ids` · **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-558fe109-62140e2b436afcc3`
-- **PR:** Draft against `main` after verification
+- **PR:** [#12 (draft)](https://github.com/pepperhorn/chordee/pull/12) against `main`
 - **Application base:** `4a7cbf8b150033b3e83fdec253adeea0841b89e3`
 - **Planning base:** `e158cd313962f178415f7f0d6874ed553d88ebc7`
 - **Port:** 5300, disposable local static preview
