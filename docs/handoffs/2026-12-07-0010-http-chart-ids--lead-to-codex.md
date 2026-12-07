@@ -20,4 +20,10 @@ release. The lead reviews and owns the ledger.
 
 ## Receiver ack
 
-Pending.
+Accepted on `orch/0010-http-chart-ids` from planning commit `e158cd3`.
+I will move the existing generator unchanged into a leaf module for New
+Chart, the missing-ID schema default, and built-in sample copies. I will test
+the fallback and ID preservation, then exercise sample opening and local
+import in an unsigned plain-HTTP build. No live services, deployment, or
+changes to the existing dev server. I will open a draft PR and return the
+evidence without merging or pushing main. No open questions.
