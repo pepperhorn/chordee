@@ -1,6 +1,6 @@
 # 0010 — Open Library samples and import charts on plain HTTP
 
-Status: approved for implementation.
+Status: closed. [PR #12](https://github.com/pepperhorn/chordee/pull/12) merged after exact-head review and operator approval.
 
 The New Chart flow already handles browsers with Web Crypto random bytes but
 no native UUID function. Opening a built-in Library sample or parsing a chart

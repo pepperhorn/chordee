@@ -5,7 +5,7 @@
 - **Application base:** `4a7cbf8b150033b3e83fdec253adeea0841b89e3`
 - **Branch:** `orch/0010-http-chart-ids` · **Worktree:** T3
 - **Preview port:** 5300
-- **Status:** open
+- **Status:** closed
 
 Implement the spec in an isolated checkout. Keep the existing chart format
 and secure UUID path. The current helper in utils works on Tailscale HTTP,

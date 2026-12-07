@@ -5,7 +5,7 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0010
+Next ID: 0011
 
 ## Active
 
@@ -16,6 +16,7 @@ Next ID: 0010
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0010 | HTTP-safe Library and imported chart IDs | [#12](https://github.com/pepperhorn/chordee/pull/12) | `35c1d77dd343bac0fe54ce275f5f872e15953f49` | Exact head `e3fc234` independently approved and CI green. Plain-HTTP browser replay verified editable sample copies and missing-ID import. Fresh merged-main verification passed all 49 tests. |
 | 0009 | Editor UI audit fixes | [#11](https://github.com/pepperhorn/chordee/pull/11) | `59a1be239344fe450378cd744062c6656b39ed43` | Final head `5e0a006` independently approved and green. Same-rubric editor retest 19/20, including six viewport sizes, in-place touch quality edits, HTTP New Chart, and offline PDF. Fresh merged-main verification passed all 43 tests. |
 | 0008 | Publish Chordee workflow setup | [#10](https://github.com/pepperhorn/chordee/pull/10) | `14dc23932f43a6e740baf25ea3190bfe1a4b3801` | Exact head `5698e61` independently approved and hosted verify green. Docs and agent configuration only. |
 | 0006 | Reliable Library sharing and forks | [#9](https://github.com/pepperhorn/chordee/pull/9) | `8062515415ca1dd8bff797068e5253a2690dad40` | Exact head `8c7c8fc` independently approved and hosted verify green. Clean merged-main build and 41 Vitest tests passed. Live Directus grants/response and browser UX unverified. |
@@ -40,11 +41,13 @@ Next ID: 0010
 | S06 | Correctness | Suppress repeat Library actions while a save or fork is in progress. | `src/components/library/Library.tsx` action handler; #9 review | S | Prevent a double-click from creating two copies | PR #9 review | new |
 | S07 | Test coverage | Add component coverage for the unavailable and empty states and the post-revoke refresh. | `src/components/library/Library.tsx`; #9 fixture tests cover the plugins, not rendered behavior | M | Verify what an owner actually sees | PR #9 review | new |
 | S08 | Rendering | Remove reserved editor bar-action spacing from browser print layout. | PR #11 review reproduced a gap after each section in Ctrl+P; PDF export is unaffected. | S/M | Keeps browser print as compact as exported PDF | PR #11 review | new |
-| S09 | Compatibility | Share the HTTP-safe chart UUID helper with factory Library and missing-ID parsing. | `src/lib/library/factoryLibraryPlugin.ts` and `src/lib/schema.ts` still use the secure-context UUID API. | S | Avoids the same failure in other plain HTTP preview journeys | PR #11 review | new |
+| S09 | Compatibility | Share the HTTP-safe chart UUID helper with factory Library and missing-ID parsing. | `src/lib/library/factoryLibraryPlugin.ts` and `src/lib/schema.ts` still use the secure-context UUID API. | S | Avoids the same failure in other plain HTTP preview journeys | PR #11 review | done → 0010 |
 
 Last health scan: never
 
 ## Log
+
+- 2026-12-07 0010 merged → closed — independently reviewed `e3fc234` landed as `35c1d77`. The merged tree matches the tested PR.
 
 - 2026-12-07 0009 merged → closed — independently reviewed and verified `5e0a006` landed as `59a1be2`. Exact tree matched the approved build.
 

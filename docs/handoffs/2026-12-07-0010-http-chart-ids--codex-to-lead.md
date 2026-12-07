@@ -9,7 +9,7 @@
 - **Application base:** `4a7cbf8b150033b3e83fdec253adeea0841b89e3`
 - **Planning base:** `e158cd313962f178415f7f0d6874ed553d88ebc7`
 - **Port:** 5300, disposable local static preview
-- **Status:** open for review
+- **Status:** closed
 
 ## Goal and scope
 
