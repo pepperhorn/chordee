@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { UseAuthReturn } from "../auth/useAuth"
 import { resolveShortcode, type Visibility } from "../cloudShare"
+import { SAMPLE_CHART } from "../sampleChart"
 import type { ChordChart } from "../schema"
 import { useChartStore } from "../store"
 import { createEmptyChart } from "../utils"
@@ -277,5 +278,31 @@ describe("ordinary Library opens", () => {
     expect(setChart).toHaveBeenCalledTimes(3)
     expect(useChartStore.getState().chart.meta.id).not.toBe(sample.payload?.meta.id)
     expect(writeMethods()).toEqual([])
+  })
+
+  it("opens distinct editable sample copies without native UUIDs or network requests", async () => {
+    const seedId = SAMPLE_CHART.meta.id
+    vi.stubGlobal("crypto", { getRandomValues: crypto.getRandomValues.bind(crypto) })
+    const localCtx = { ...ctx, auth: signedOut }
+    const [samples] = await factoryLibraryPlugin.fetchCollections(localCtx)
+    const sample = samples.items[0]
+    const open = () => factoryLibraryPlugin.onActivate(sample, sample.actions[0], localCtx)
+
+    await open()
+    const first = useChartStore.getState().chart.meta.id
+    expect(useChartStore.getState().ui).toMatchObject({ readOnly: false, activeShare: null })
+    useChartStore.getState().updateMeta({ title: "Edited copy" })
+    expect(useChartStore.getState().chart.meta.title).toBe("Edited copy")
+
+    await open()
+    const second = useChartStore.getState().chart.meta.id
+    const v4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    expect(first).toMatch(v4)
+    expect(second).toMatch(v4)
+    expect(new Set([seedId, first, second]).size).toBe(3)
+    expect(SAMPLE_CHART.meta.id).toBe(seedId)
+    expect(sample.payload?.meta.id).toBe(seedId)
+    expect(useChartStore.getState().chart.meta.title).toBe(SAMPLE_CHART.meta.title)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })
