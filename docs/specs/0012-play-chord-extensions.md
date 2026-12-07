@@ -1,6 +1,6 @@
 # 0012 — Respect upper extensions during chord playback
 
-Status: approved for implementation on user report.
+Status: closed. [PR #13](https://github.com/pepperhorn/chordee/pull/13) merged after operator approval and exact-head verification.
 
 The editor stores chord extensions. The playback resolver reads only root
 and quality, and library presets can skip pitches encoded in an upper

@@ -4,7 +4,7 @@
 - **Branch:** `orch/0012-play-chord-extensions` · **Preview port:** 5320
 - **Spec:** [Playback extensions](../specs/0012-play-chord-extensions.md)
 - **Plan:** [Task 0012](../plans/0012-play-chord-extensions.md)
-- **Status:** open
+- **Status:** closed
 
 The score displays Ebmaj7b9, but audio-engine currently passes only root and
 quality to chordToPitchClasses. Library variants and guitar trimming can

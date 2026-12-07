@@ -5,7 +5,7 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0011
+Next ID: 0013
 
 ## Active
 
@@ -16,6 +16,8 @@ Next ID: 0011
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0012 | Include upper extensions in chord playback | [#13](https://github.com/pepperhorn/chordee/pull/13) | `46b9a41e6a5f5853b568e9234e42163a330e91e9` | Exact head `29e7e64` approved and green. Verified written tensions on piano and guitar and removed the duplicate Bass-off note in fitted voicings. Fresh merged-main checks passed all 80 tests. |
+| 0011 | Edit root and accidentals of a written chord | [#14](https://github.com/pepperhorn/chordee/pull/14) | `63bc77bc6eee7abd1ea18bdf9c2c2536b9c90520` | Exact head `5ceca07` approved and green. Mobile root and accidental edits preserve other chord data and are undoable. |
 | 0010 | HTTP-safe Library and imported chart IDs | [#12](https://github.com/pepperhorn/chordee/pull/12) | `35c1d77dd343bac0fe54ce275f5f872e15953f49` | Exact head `e3fc234` independently approved and CI green. Plain-HTTP browser replay verified editable sample copies and missing-ID import. Fresh merged-main verification passed all 49 tests. |
 | 0009 | Editor UI audit fixes | [#11](https://github.com/pepperhorn/chordee/pull/11) | `59a1be239344fe450378cd744062c6656b39ed43` | Final head `5e0a006` independently approved and green. Same-rubric editor retest 19/20, including six viewport sizes, in-place touch quality edits, HTTP New Chart, and offline PDF. Fresh merged-main verification passed all 43 tests. |
 | 0008 | Publish Chordee workflow setup | [#10](https://github.com/pepperhorn/chordee/pull/10) | `14dc23932f43a6e740baf25ea3190bfe1a4b3801` | Exact head `5698e61` independently approved and hosted verify green. Docs and agent configuration only. |
@@ -42,10 +44,16 @@ Next ID: 0011
 | S07 | Test coverage | Add component coverage for the unavailable and empty states and the post-revoke refresh. | `src/components/library/Library.tsx`; #9 fixture tests cover the plugins, not rendered behavior | M | Verify what an owner actually sees | PR #9 review | new |
 | S08 | Rendering | Remove reserved editor bar-action spacing from browser print layout. | PR #11 review reproduced a gap after each section in Ctrl+P; PDF export is unaffected. | S/M | Keeps browser print as compact as exported PDF | PR #11 review | new |
 | S09 | Compatibility | Share the HTTP-safe chart UUID helper with factory Library and missing-ID parsing. | `src/lib/library/factoryLibraryPlugin.ts` and `src/lib/schema.ts` still use the secure-context UUID API. | S | Avoids the same failure in other plain HTTP preview journeys | PR #11 review | done → 0010 |
+| S10 | Playback | Prevent the extra low root from retriggering a fitted guitar note with Bass off. | PR #13 fixes the duplicate MIDI 48 on C13 and adds a sampler regression. | S | Removes a duplicate bass attack in written voicings | Browser audit | done → 0012 |
+| S11 | Playback | Resolve B-sharp as the proper C pitch in the note resolver. | Browser keypad can write B# but sends no sampler notes. The same issue exists before PR #13. | S | Play valid enharmonic spellings | Browser audit | new |
+| S12 | Rendering | Keep the opening meter inside the narrow chart. | On a fresh 390px score, the 4/4 glyph bounds start at x=-1.30 CSS px in an unscrolled chart. | S/M | Avoids left-edge clipping | Browser audit | new |
 
 Last health scan: never
 
 ## Log
+
+- 2026-12-07 0012 merged → closed — exact reviewed `29e7e64` landed as `46b9a41` after correcting the duplicate guitar bass note.
+- 2026-12-07 0011 merged → closed — exact reviewed `5ceca07` landed as `63bc77b` with the same tree.
 
 - 2026-12-07 0010 merged → closed — independently reviewed `e3fc234` landed as `35c1d77`. The merged tree matches the tested PR.
 

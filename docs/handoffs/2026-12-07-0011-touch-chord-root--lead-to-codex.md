@@ -4,7 +4,7 @@
 - **Branch:** `orch/0011-touch-chord-root` · **Preview port:** 5310
 - **Spec:** [Touch chord root](../specs/0011-touch-chord-root.md)
 - **Plan:** [Task 0011](../plans/0011-touch-chord-root.md)
-- **Status:** open
+- **Status:** closed
 
 The operator tapped G on Ebmaj7b9. TouchControls only set a root draft, so
 the score still showed Ebmaj7b9 and the change was never played. Fix only the

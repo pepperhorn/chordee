@@ -1,6 +1,6 @@
 # 0011 — Edit an entered chord's root on the touch keypad
 
-Status: approved for implementation on user report.
+Status: closed. [PR #14](https://github.com/pepperhorn/chordee/pull/14) merged after operator approval and exact-head verification.
 
 A tap on G while Ebmaj7b9 is selected highlights G but does not update the
 written chord. The displayed chord, mobile keypad header and playback should

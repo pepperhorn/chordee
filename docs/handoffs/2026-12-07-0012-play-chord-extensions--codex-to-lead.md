@@ -1,6 +1,6 @@
 # Handoff: 0012 — Play written chord extensions (Codex → lead)
 
-- **Date:** 2026-12-07 · **Type:** return · **Status:** open for review
+- **Date:** 2026-12-07 · **Type:** return · **Status:** closed
 - **Spec:** [Playback extensions](../specs/0012-play-chord-extensions.md) · **Plan:** [Task 0012](../plans/0012-play-chord-extensions.md)
 - **Dispatch and ack:** [Lead to Codex](2026-12-07-0012-play-chord-extensions--lead-to-codex.md)
 - **Branch:** `orch/0012-play-chord-extensions` · **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-da7d85e8-1421696c6efe917f`
@@ -37,3 +37,9 @@ npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
 ## Open questions
 
 None for implementation. No merge or deployment was performed.
+
+## Landing follow-up
+
+Final reviewed head `29e7e64` includes the Bass-off duplicate-note correction
+and its regression. It passed all 80 tests, including guitar C13 dispatching
+48, 52, 58, 62, and 69 once each with no separate bass.

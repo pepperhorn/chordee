@@ -1,7 +1,7 @@
 # Handoff — 0011 touch chord root (Codex → lead)
 
 - **Date** 2026-12-07
-- **Type** return · **Outcome** done, awaiting hosted checks and independent review
+- **Type** return · **Outcome** closed. PR #14 merged as `63bc77b` after exact-head review and green CI.
 - **Spec** [Touch chord root](../specs/0011-touch-chord-root.md) · **Plan** [Task 0011](../plans/0011-touch-chord-root.md) · **Dispatch** [Lead handoff](2026-12-07-0011-touch-chord-root--lead-to-codex.md)
 - **Branch** `orch/0011-touch-chord-root` · **PR** [Draft #14](https://github.com/pepperhorn/chordee/pull/14)
 - **Worktree** `/home/shaun/.t3/worktrees/chordee/t3-2fc9c03a-7dfe9f041d31126a`
