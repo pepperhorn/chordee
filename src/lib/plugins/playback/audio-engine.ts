@@ -140,22 +140,26 @@ export async function playChord(
   const chordMidiNotes = instrument === "guitar" ? adaptForGuitar(midiNotes, priorities) : midiNotes
 
   // Play bass note on bass instrument or add root to chord instrument
+  let chordBassMidi: number | null = null
   if (bassMidi != null) {
     if (useBass) {
       bass.start({ note: bassMidi, velocity: 90, duration: 2.5 })
     } else {
       // Play root on the chord instrument in a lower octave
-      const rootMidi = noteToMidi(`${bassRoot}3`)
-      if (rootMidi != null) {
-        chordInstrument.start({ note: rootMidi, velocity: 85, duration: 2.5 })
+      chordBassMidi = noteToMidi(`${bassRoot}3`)
+      if (chordBassMidi != null) {
+        chordInstrument.start({ note: chordBassMidi, velocity: 85, duration: 2.5 })
       }
     }
   }
 
-  // Arpeggiate chord notes with stagger
+  // A written voicing can already contain the Bass-off note after octave fitting.
+  const arpeggioNotes = priorities && chordBassMidi != null
+    ? chordMidiNotes.filter((midi) => midi !== chordBassMidi)
+    : chordMidiNotes
   const now = audioContext.currentTime
   const bassDelay = 0.05 // offset chord notes slightly after bass
-  chordMidiNotes.forEach((midi, i) => {
+  arpeggioNotes.forEach((midi, i) => {
     chordInstrument.start({
       note: midi,
       velocity: 70,

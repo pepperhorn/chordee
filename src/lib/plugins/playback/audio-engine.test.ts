@@ -135,6 +135,13 @@ describe("MIDI sent by playChord", () => {
     expect(notesOn("guitar")).toEqual([50, 53, 54, 65, 69])
   })
 
+  it("does not repeat the low C in a fitted C13 guitar chord with Bass off", async () => {
+    await playChord(chordFor("C13"), 0, "guitar", false)
+
+    expect(notesOn("guitar")).toEqual([48, 52, 58, 62, 69])
+    expect(notesOn("bass")).toEqual([])
+  })
+
   it("keeps basic default and library voicings, including slash bass", async () => {
     await playChord(chordFor("C"), 0, "piano")
     expect(notesOn("piano")).toEqual([60, 64, 67])
