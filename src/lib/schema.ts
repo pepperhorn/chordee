@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { createChartId } from "./chartId"
 
 // ── Beat Slot ──────────────────────────────────────────────────────────
 
@@ -172,7 +173,7 @@ export const ChartMetaSchema = z.preprocess(
   },
   z.object({
     /** Stable client-side id, used as `external_id` for cloud saves. */
-    id: z.string().uuid().default(() => crypto.randomUUID()),
+    id: z.string().uuid().default(createChartId),
     title: z.string().default("Untitled"),
     subtitle: z.string().default(""),
     composer: z.string().default(""),

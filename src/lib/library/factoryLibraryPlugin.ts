@@ -1,3 +1,4 @@
+import { createChartId } from "../chartId"
 import { SAMPLE_CHART } from "../sampleChart"
 import { ACTION_KINDS, createCardView, gradientFor } from "./librarySchema"
 import type { LibraryCollection, LibraryItem } from "./librarySchema"
@@ -83,7 +84,7 @@ export const factoryLibraryPlugin: LibraryPlugin = {
     // overwrite the factory seed identity.
     const fresh: ChordChart = {
       ...payload,
-      meta: { ...payload.meta, id: crypto.randomUUID() },
+      meta: { ...payload.meta, id: createChartId() },
     }
     ctx.setChart(fresh)
     ctx.showToast?.(`Opened "${item.title}" — save it to keep your edits.`, "info")
