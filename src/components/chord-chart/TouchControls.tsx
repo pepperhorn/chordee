@@ -59,10 +59,6 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
 
   const selection = useChartStore((s) => s.ui.selection)
   const readOnly = useChartStore((s) => s.ui.readOnly)
-  const draft = rootDraft?.slotId === selection?.slotId ? rootDraft : null
-  const chordRoot = draft?.root ?? ""
-  const chordAcc = draft?.accidental ?? ""
-  const chordExts = draft?.extensions ?? []
   const editMode = useChartStore((s) => s.ui.editMode)
   const setBeatDivision = useChartStore((s) => s.setBeatDivision)
   const updateSlot = useChartStore((s) => s.updateSlot)
@@ -90,6 +86,13 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const stemDir = currentSlot?.slash.stemDirection ?? "up"
   const isNC = currentSlot?.noChord ?? false
   const writtenChord = isNC ? null : currentSlot?.chord
+  const draft = !readOnly && !writtenChord && rootDraft?.slotId === currentSlot?.id ? rootDraft : null
+  if (rootDraft && !draft) setRootDraft(null)
+  const chordRoot = draft?.root ?? ""
+  const chordAcc = draft?.accidental ?? ""
+  const chordExts = draft?.extensions ?? []
+  const activeRoot = draft?.root ?? writtenChord?.root[0]
+  const activeAccidental = draft?.accidental ?? writtenChord?.root.slice(1)
   const currentChordText = isNC ? "N.C." : writtenChord ? formatChord(writtenChord) : ""
   const canSelectQuality = !readOnly && !!currentSlot && !!(draft || writtenChord)
 
@@ -142,6 +145,28 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
         slash: { ...slot.slash, stemDirection: newDir },
       })
     }
+  }
+
+  const changeWrittenRoot = (root: string) => {
+    if (!writtenChord || writtenChord.root === root) return
+    if (!selection?.slotId || !selection.measureId || !selection.beatId) return
+    const { sectionId, measureId, beatId, slotId } = selection
+    setSlotChord(sectionId, measureId, beatId, slotId, { ...writtenChord, root })
+  }
+
+  const handleRoot = (root: string) => {
+    if (readOnly || !currentSlot) return
+    if (writtenChord) {
+      if (root !== activeRoot) changeWrittenRoot(root)
+      return
+    }
+    setRootDraft({ slotId: currentSlot.id, root, accidental: "", extensions: [] })
+  }
+
+  const handleAccidental = (accidental: string) => {
+    if (readOnly) return
+    if (writtenChord && activeRoot) changeWrittenRoot(activeRoot + accidental)
+    else if (draft) setRootDraft({ ...draft, accidental })
   }
 
   const handleChordSelect = (quality: string) => {
@@ -286,36 +311,26 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
           {/* Root */}
           <div className={`touch-ctrl-section-label px-1 ${compact ? "text-[8px]" : "text-[9px]"} font-semibold uppercase tracking-wider text-muted-foreground`}>Root</div>
           <div className={`touch-ctrl-row grid ${compact ? "grid-cols-5" : "grid-cols-7"} gap-1`}>
-            {CHORD_ROOTS.map((r) => {
-              const isBuilding = chordRoot === r
-              const isCurrent = !chordRoot && currentSlot?.chord?.root?.startsWith(r)
-              return (
-                <button
-                  key={r}
-                  className={isBuilding || isCurrent ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`}
-                  onClick={() => {
-                    if (currentSlot) setRootDraft({ slotId: currentSlot.id, root: r, accidental: "", extensions: [] })
-                  }}
-                >
-                  {r}
-                </button>
-              )
-            })}
+            {CHORD_ROOTS.map((root) => (
+              <button
+                key={root}
+                className={`${root === activeRoot ? btnActiveClass : btnClass} ${btnH}`}
+                onClick={() => handleRoot(root)}
+                disabled={readOnly || !currentSlot}
+                aria-pressed={root === activeRoot}
+              >
+                {root}
+              </button>
+            ))}
             {(["", "#", "b"] as const).map((acc) => {
               const label = acc === "" ? "♮" : acc
-              const isBuilding = chordRoot && chordAcc === acc
-              const isCurrent = !chordRoot && currentSlot?.chord?.root && (
-                acc === "" ? !currentSlot.chord.root.includes("#") && !currentSlot.chord.root.includes("b") :
-                currentSlot.chord.root.includes(acc)
-              )
               return (
                 <button
                   key={acc || "nat"}
-                  className={isBuilding || isCurrent ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`}
-                  onClick={() => {
-                    if (draft) setRootDraft({ ...draft, accidental: acc })
-                  }}
-                  disabled={!chordRoot}
+                  className={`${acc === activeAccidental ? btnActiveClass : btnClass} ${btnH}`}
+                  onClick={() => handleAccidental(acc)}
+                  disabled={readOnly || !activeRoot}
+                  aria-pressed={acc === activeAccidental}
                 >
                   {label}
                 </button>
