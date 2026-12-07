@@ -389,8 +389,17 @@ async function checkEditor() {
     assert.equal(await removeIntro.count(), 0)
     await isFocused(button(mobile, 'Add bar to section Intro'))
     await mobile.locator('#chart-area .slot-hit-area').first().tap()
-    await assertQualityButtonsEnabled(mobile.locator('.mobile-keyboard'), false)
+    await assertQualityButtonsEnabled(tools, false)
+    assert.equal(await button(tools, 'b').isDisabled(), true)
+    await root.tap()
+    await button(tools, '#').tap()
+    await tools.getByText('C# → quality', { exact: true }).waitFor()
+    assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
+    await button(tools, 'Next beat').tap()
+    await assertQualityButtonsEnabled(tools, false)
+    assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
     evidence.mobileQuality = await checkMobileQuality(mobile, importedJson)
+    evidence.mobileRoot = await checkMobileRoot(mobile, importedJson)
 
     const reader = await browser.newContext({ bypassCSP: true, serviceWorkers: 'block' })
     reader.setDefaultTimeout(8000)
@@ -406,10 +415,12 @@ async function checkEditor() {
     await sharedScore.locator('.slot-hit-area').first().click()
     const sharedTools = shared.locator('.mobile-keyboard')
     await assertQualityButtonsEnabled(sharedTools, false)
-    await button(sharedTools, 'D').click()
-    await assertQualityButtonsEnabled(sharedTools, false)
+    for (const name of [...'CDEFGAB', '♮', '#', 'b']) {
+      assert.equal(await button(sharedTools, name).isDisabled(), true)
+    }
+    await sharedTools.getByText('Current: Cm7', { exact: true }).waitFor()
     assert.equal((await sharedScore.locator('.chord-symbol').first().textContent()).trim(), 'Cm7')
-    evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; quality disabled on a selected chord even after tapping a root'
+    evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; root, accidental and quality controls disabled on Cm7'
     evidence.plainHttp = await checkHttpNewChart(browser)
     await writeFile(join(proof, 'browser-evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
     console.log(JSON.stringify(evidence, null, 2))
@@ -467,14 +478,21 @@ async function checkMobileQuality(page, sample) {
   assert.equal(await selectedText(), 'Dbmaj7b9')
   assert.equal(await maj7.getAttribute('aria-pressed'), 'true')
 
-  // A draft for one slot must not unlock quality for another slot.
-  await button(tools, 'D').tap()
   await button(tools, 'Next beat').tap()
+  await tools.getByText('Inherited: Dbmaj7b9', { exact: true }).waitFor()
+  await assertQualityButtonsEnabled(tools, false)
+  await button(tools, 'G').tap()
+  await tools.getByText('G → quality', { exact: true }).waitFor()
+  assert.equal(await page.locator('#chart-area .slot-group--selected .chord-symbol').count(), 0)
+  await button(tools, 'Next beat').tap()
+  await tools.getByText('Current: F7', { exact: true }).waitFor()
+  await button(tools, 'Previous beat').tap()
   await tools.getByText('Inherited: Dbmaj7b9', { exact: true }).waitFor()
   await assertQualityButtonsEnabled(tools, false)
   await button(tools, 'N.C.').tap()
   await assertQualityButtonsEnabled(tools, false)
   await button(tools, 'E').tap()
+  assert.equal(await selectedText(), 'N.C.')
   await assertQualityButtonsEnabled(tools, true)
   await m7.tap()
   assert.equal(await selectedText(), 'Em7')
@@ -486,22 +504,12 @@ async function checkMobileQuality(page, sample) {
   slot.chord = { root: 'Db', quality: 'maj7', extensions: ['b9'], bass: 'Ab', bassOnly: true }
   slot.nashvilleChord = { degree: '4', quality: '7', extensions: ['#9'] }
   slot.slash = { articulation: 'accent', tied: true, rest: false, stem: true, stemDirection: 'down' }
-  await menu.tap()
-  const chooser = page.waitForEvent('filechooser')
-  await button(page, 'Import').tap()
-  await (await chooser).setFiles({ name: 'quality-flags.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture)) })
-  const imported = page.getByRole('img', { name: 'Chord chart: Quality flags audition' })
-  await imported.waitFor()
-  await menu.tap()
+  const imported = await importMobileChart(page, fixture, 'quality-flags.json')
   await selectFirstSlot(imported)
   assert.equal(await maj7.getAttribute('aria-pressed'), 'true')
   await m7.tap()
-  await menu.tap()
-  const download = page.waitForEvent('download')
-  await button(page, 'Export JSON').tap()
   const file = join(proof, 'mobile-quality-flags.json')
-  await (await download).saveAs(file)
-  const exported = JSON.parse(await readFile(file, 'utf8'))
+  const exported = await exportMobileChart(page, file)
   assert.deepEqual(exported.sections[0].measures[0].beats[0].slots[0], {
     ...slot,
     chord: { ...slot.chord, quality: 'min7' },
@@ -513,6 +521,114 @@ async function checkMobileQuality(page, sample) {
     noOp: 'A tap on the active quality on clean history leaves Undo disabled',
     flags: file,
   }
+}
+
+async function checkMobileRoot(page, sample) {
+  await openSample(page, 390, 844)
+  const fixture = structuredClone(sample)
+  fixture.meta.title = 'Root edits audition'
+  const beats = fixture.sections[0].measures[0].beats
+  beats[0].slots[0].chord = { root: 'Eb', quality: 'maj7', extensions: ['b9'] }
+  const flagged = beats[2].slots[0]
+  flagged.chord = { ...beats[0].slots[0].chord, bass: 'Ab', bassOnly: true }
+  flagged.nashvilleChord = { degree: '4', quality: '7', extensions: ['#9'] }
+  flagged.slash = { articulation: 'accent', tied: true, rest: false, stem: true, stemDirection: 'down' }
+
+  const score = await importMobileChart(page, fixture, 'root-edits.json')
+  const tools = page.locator('.mobile-keyboard')
+  const key = (name) => button(tools, name)
+  const menu = button(page, 'Editor menu')
+  const editorMenu = page.locator('#editor-mobile-menu')
+  const editorUndo = button(editorMenu, 'Undo')
+  const chord = score.locator('.slot-group--selected .chord-symbol')
+  const assertChord = async (expected, root, accidental) => {
+    assert.equal((await chord.textContent()).trim(), expected)
+    assert.equal((await tools.locator('.mobile-kb-nav-info').textContent()).trim(), expected)
+    await tools.getByText(`Current: ${expected}`, { exact: true }).waitFor()
+    assert.equal(await key(root).getAttribute('aria-pressed'), 'true')
+    assert.equal(await key(accidental).getAttribute('aria-pressed'), 'true')
+    assert.equal(await button(qualityGroup(tools), 'maj7').getAttribute('aria-pressed'), 'true')
+  }
+  const undo = async () => {
+    await menu.tap()
+    await editorUndo.tap()
+    await menu.tap()
+  }
+
+  await score.locator('.slot-hit-area').first().tap()
+  await assertChord('Ebmaj7b9', 'E', 'b')
+  await key('E').tap()
+  await key('b').tap()
+  await menu.tap()
+  await editorUndo.tap()
+  await page.getByRole('img', { name: 'Chord chart: Autumn Leaves' }).waitFor()
+  assert.equal(await editorUndo.isDisabled(), true)
+  await button(editorMenu, 'Redo').tap()
+  await score.waitFor()
+  await menu.tap()
+
+  await key('G').tap()
+  await assertChord('Gmaj7b9', 'G', '♮')
+  await key('G').tap()
+  await key('♮').tap()
+  await undo()
+  await assertChord('Ebmaj7b9', 'E', 'b')
+  await key('G').tap()
+
+  for (const [label, spelling] of [['#', 'G#'], ['b', 'Gb']]) {
+    await key(label).tap()
+    await assertChord(`${spelling}maj7b9`, 'G', label)
+    await key(label).tap()
+    await key('G').tap()
+    await undo()
+    await assertChord('Gmaj7b9', 'G', '♮')
+  }
+  await key('b').tap()
+  await key('♮').tap()
+  await assertChord('Gmaj7b9', 'G', '♮')
+  await key('♮').tap()
+  await undo()
+  await assertChord('Gbmaj7b9', 'G', 'b')
+
+  await score.locator('.slot-hit-area').nth(2).tap()
+  await key('A').tap()
+  await key('#').tap()
+  const file = join(proof, 'mobile-root-flags.json')
+  const exported = await exportMobileChart(page, file)
+  const exportedSlots = exported.sections[0].measures[0].beats.map((beat) => beat.slots[0])
+  assert.deepEqual(exportedSlots, beats.map(({ slots: [slot] }, index) => {
+    if (index === 0) return { ...slot, chord: { ...slot.chord, root: 'Gb' } }
+    if (index === 2) return { ...slot, chord: { ...slot.chord, root: 'A#' } }
+    return slot
+  }))
+  return {
+    viewport: [390, 844],
+    root: 'Ebmaj7b9 → Gmaj7b9 on G → Ebmaj7b9 on one Undo',
+    accidentals: 'G → G# → Undo to G; G → Gb → Undo to G; Gb → G → Undo to Gb',
+    noOp: 'Repeated active letters and accidentals leave Undo unchanged',
+    draft: 'Empty and inherited slots stay unwritten after root taps; changing selection clears a draft. N.C. stays until a quality tap.',
+    flags: file,
+  }
+}
+
+async function importMobileChart(page, chart, name) {
+  const menu = button(page, 'Editor menu')
+  await menu.tap()
+  const chooser = page.waitForEvent('filechooser')
+  await button(page, 'Import').tap()
+  await (await chooser).setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(chart)) })
+  const score = page.getByRole('img', { name: `Chord chart: ${chart.meta.title}` })
+  await score.waitFor()
+  await menu.tap()
+  return score
+}
+
+async function exportMobileChart(page, file) {
+  await button(page, 'Editor menu').tap()
+  const download = page.waitForEvent('download')
+  await button(page, 'Export JSON').tap()
+  await (await download).saveAs(file)
+  return JSON.parse(await readFile(file, 'utf8'))
 }
 
 async function checkHttpNewChart(browser) {
