@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useChartLayout } from "@/lib/useChartLayout"
 import { useKeyboardNavigation } from "@/lib/useKeyboardNavigation"
 import { ChartSVG, chartHeaderMetrics } from "./ChartSVG"
@@ -113,6 +113,25 @@ export function ChartContainer() {
   )
   const layout = editorLayout?.layout ?? scoreLayout
   const { headerH } = chartHeaderMetrics(chart.meta, fontConfig)
+
+  // The dock can resize the score after selection (auto-open, disclosures, menu).
+  useLayoutEffect(() => {
+    const container = containerRef.current
+    if (!container || !selection?.slotId) return
+    const revealSelection = () => {
+      if (!window.matchMedia("(width < 48rem)").matches) return
+      const selected = container.querySelector(".slot-group--selected .slot-hit-area")
+      if (!selected) return
+      const hit = selected.getBoundingClientRect()
+      const frame = container.getBoundingClientRect()
+      if (hit.top < frame.top) container.scrollTop += hit.top - frame.top
+      else if (hit.bottom > frame.bottom) container.scrollTop += hit.bottom - frame.bottom
+    }
+    revealSelection()
+    const observer = new ResizeObserver(revealSelection)
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [layout, selection?.slotId])
 
   // Keyboard navigation operates on the position map
   useKeyboardNavigation(layout)

@@ -32,3 +32,24 @@ The New Chart replay also uses an actual non-loopback HTTP origin where Chromium
 has `getRandomValues` but no `randomUUID`. It uses the machine’s first non-loopback
 IPv4 address by default. Set `CHORDEE_HTTP_HOST` to use a particular local
 interface, or pass `--http-only` to run just this replay on a separate build.
+
+Use `--mobile-entry-only` on a candidate build to replay the mobile chord
+editor at 320×568, 375×667 and 390×844 (touch, DPR 2). The replay checks the
+populated score and all primary key rectangles before and after Next, captures
+screenshots, and exports the typed and keypad results as JSON. The default
+suite also runs this replay alongside desktop, read-only and offline checks.
+
+For 0014's broken baseline, build commit
+`152179dc9420e7a2aeb9663c7fcee35f2bdb5234` separately and point
+`CHORDEE_DIST` to its `dist`. Run this version of the runner with
+`--mobile-entry-baseline`. It verifies the editable score loaded and records
+the expected failure of the same mobile-field and slash-bass presence
+assertion used for the candidate.
+
+Use `--mobile-review-fixes` to replay the two PR #16 review fixes at 320×568:
+edits after a bass walk, and edits of a Nashville-only slot in Chords display.
+For the broken comparison, build `ece2e6c8c353b454f4b46d79b9219ec4a0bcb0b0`
+separately, set `CHORDEE_DIST` to that build, and run
+`--mobile-review-fixes-baseline`. It checks that both old symptoms are
+reproduced. The default suite includes the fixed replay and compact desktop
+parity.

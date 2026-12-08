@@ -212,10 +212,138 @@
   color: hsl(var(--primary-foreground));
 }
 
-/* Keep the menu reachable on short screens without resetting the tool sheet. */
 @media (width < 48rem) {
+  .chord-chart-editor {
+    height: 100dvh;
+  }
+
+  /* Keep the menu reachable on short screens without resetting the tool sheet. */
   .chord-chart-editor:has(.toolbar-mobile-toggle[aria-expanded="true"]) .mobile-keyboard {
     display: none;
+  }
+
+  .mobile-kb-nav,
+  .mobile-kb-modes {
+    @apply grid items-center gap-1 border-b border-border px-2 py-1;
+  }
+
+  .mobile-kb-nav {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .mobile-kb-nav-btn,
+  .mobile-kb-next,
+  .mobile-kb-modes button {
+    @apply flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium;
+  }
+
+  .mobile-kb-next {
+    @apply bg-primary px-4 text-primary-foreground;
+  }
+
+  .mobile-kb-entry {
+    @apply grid min-w-0 rounded-md border border-border bg-muted px-2 pt-0.5;
+  }
+
+  .mobile-kb-entry:focus-within {
+    @apply border-brand;
+  }
+
+  .mobile-kb-entry span {
+    @apply text-[11px] leading-4 text-muted-foreground;
+  }
+
+  .mobile-kb-entry input {
+    @apply min-w-0 bg-transparent text-base leading-7 outline-none placeholder:text-muted-foreground;
+  }
+
+  .mobile-kb-entry:has([aria-invalid="true"]) {
+    @apply border-destructive;
+  }
+
+  #mobile-chord-error {
+    @apply col-start-2 col-end-4 break-words text-xs text-destructive;
+  }
+
+  .mobile-kb-modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 44px;
+    padding-block: 0;
+  }
+
+  .mobile-kb-modes button[aria-pressed="true"] {
+    @apply bg-muted text-foreground;
+  }
+
+  .mobile-kb-modes button[aria-pressed="false"] {
+    @apply text-muted-foreground;
+  }
+
+  .mobile-keyboard button:disabled,
+  .mobile-keyboard select:disabled {
+    opacity: 0.5;
+  }
+
+  .mobile-kb-tools {
+    max-height: 45dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-chord-keys {
+    display: grid;
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .mobile-chord-roots,
+  .mobile-chord-options,
+  .mobile-chord-actions {
+    display: grid;
+    gap: 1px;
+  }
+
+  .mobile-chord-roots {
+    grid-template-columns: repeat(7, minmax(44px, 1fr));
+  }
+
+  .mobile-chord-options {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mobile-chord-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .mobile-chord-draft {
+    @apply col-span-2 grid place-content-center text-center text-xs text-muted-foreground;
+  }
+
+  .mobile-chord-keys summary {
+    @apply flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-2 text-sm font-medium;
+  }
+
+  .mobile-chord-keys summary::before {
+    content: "▸";
+  }
+
+  .mobile-chord-keys details[open] > summary::before {
+    content: "▾";
+  }
+
+  .mobile-chord-modifiers {
+    @apply ml-auto truncate rounded bg-muted px-2 text-xs;
+  }
+
+  .mobile-chord-label {
+    @apply px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground;
+  }
+
+  .mobile-chord-bass {
+    @apply flex min-h-11 items-center justify-between gap-2 px-2 text-sm;
+  }
+
+  .mobile-chord-bass select {
+    @apply min-h-11 max-w-full rounded-md border border-border bg-background px-2 text-base;
   }
 }
 
