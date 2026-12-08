@@ -16,3 +16,5 @@ The linked plan names exact file ownership and baseline and candidate checks. Re
 ## Receiver ack
 
 Codex acknowledges dispatch at `7a8aacb449b561cc800faade7c00fd3d1648900b`. I will integrate explicit typed chord entry and keypad bass/tensions into the real mobile dock, preserve the shared parser/store and desktop path, and check AC1–AC4 against local built-app fixtures and the pinned broken baseline. I will push only the feature branch and open a draft PR. No open questions.
+
+I also acknowledge the revised AC2/AC3 at `9ebba074b60b105cb8fa2f984ea68784d68f4006`. The primary row builds shapes with six keys, and one disclosure contains the remaining types, tensions, and slash bass.
