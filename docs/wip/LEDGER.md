@@ -5,12 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0013
+Next ID: 0014
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0013 | [quick] Match keypad accidentals to the Petaluma score | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | — | T3 | — | — | — | [Dispatch](../handoffs/2026-12-08-0013-petaluma-keypad-accidentals--lead-to-codex.md) | 2026-12-08 |
 
 ## Done / closed
 
@@ -51,6 +52,8 @@ Next ID: 0013
 Last health scan: never
 
 ## Log
+
+- 2026-12-08 0013 dispatched — use the score's Petaluma accidental glyphs in the chord keypad. Implementation route codex/gpt-6.2-sol (high).
 
 - 2026-12-07 0012 merged → closed — exact reviewed `29e7e64` landed as `46b9a41` after correcting the duplicate guitar bass note.
 - 2026-12-07 0011 merged → closed — exact reviewed `5ceca07` landed as `63bc77b` with the same tree.
