@@ -59,10 +59,13 @@ Next ID: 0016
 | S19 | Chord entry | Accept numeric text edits when Chords view is already showing a number-only chord. | `MobileChordEntry.tsx`; PR #16 review found displayed `4m7` can be edited to `4m9` via keypad but not by typing. | S/M | Text and keypad agree across notation modes | PR #16 review | new |
 | S20 | Notation | Define whether re-entry from N.C. preserves the hidden notation representation. | PR #16 review saw A minor re-entered in Chords as `6m` on a formerly numeric beat. Harmony and Undo are correct. | S/M | Keeps visible spelling predictable | PR #16 review | new |
 | S21 | Test tooling | Split mobile browser fixtures into their own module. | `scripts/check-editor-browser.mjs` reached 1497 lines on PR #16. | M | Makes browser coverage easier to maintain without weakening it | PR #16 review | new |
+| S22 | Notation | Preserve harmony when ambiguous panel chord spellings are retyped. | PR #17 review notes `F` with `#9` formats as `F#9` and parses as F♯ ninth; see `src/lib/utils.ts:117-124`. Predates #17. | M | Avoids a chord change when editing the displayed text | PR #17 review | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0015 changes requested — [review of `8854ec2a`](https://github.com/pepperhorn/chordee/pull/17#pullrequestreview-6250686607) reproduced dropped add2 across quality edits and loss of selected styling on disabled keys. Fix both on #17 and re-review.
 
 - 2026-12-09 0015 in-review — draft #17 at `8854ec2ae104ff83749034754fdfa4ea01e4811e`, hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
