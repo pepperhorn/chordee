@@ -11,7 +11,7 @@ Next ID: 0014
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0013 | [quick] Match keypad accidentals to the Petaluma score | dispatched | child node:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1 | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | — | T3 | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-08-0013-petaluma-keypad-accidentals--lead-to-codex.md) | 2026-12-08 |
+| 0013 | [quick] Match keypad accidentals to the Petaluma score | in-review | review node:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-review-df3db2f-r1 | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | [#15](https://github.com/pepperhorn/chordee/pull/15) | `t3-dfb2c779-cab4a7ebfb166ca1` | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Return](../handoffs/2026-12-08-0013-petaluma-keypad-accidentals--codex-to-lead.md) | 2026-12-08 |
 
 ## Done / closed
 
@@ -52,6 +52,8 @@ Next ID: 0014
 Last health scan: never
 
 ## Log
+
+- 2026-12-08 0013 in-review — draft #15 at `df3db2f2111f978d808ee5b8d775759d7f6ea33a`, hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
 - 2026-12-08 0013 dispatched — use the score's Petaluma accidental glyphs in the chord keypad. Implementation delegated in a T3 worktree to codex/gpt-6.2-sol (high).
 
