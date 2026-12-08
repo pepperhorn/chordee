@@ -14,3 +14,5 @@ The operator approved pushing the demonstrated mobile editor concept as a real i
 The linked plan names exact file ownership and baseline and candidate checks. Return independent evidence per AC, including real schema/JSON and viewport outcomes. No new API, cloud writes, desktop redesign, merge or deployment. The only push of app code is your draft feature PR.
 
 ## Receiver ack
+
+Codex acknowledges dispatch at `7a8aacb449b561cc800faade7c00fd3d1648900b`. I will integrate explicit typed chord entry and keypad bass/tensions into the real mobile dock, preserve the shared parser/store and desktop path, and check AC1–AC4 against local built-app fixtures and the pinned broken baseline. I will push only the feature branch and open a draft PR. No open questions.
