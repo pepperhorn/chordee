@@ -11,12 +11,12 @@ Next ID: 0014
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0013 | [quick] Match keypad accidentals to the Petaluma score | ready | human: approve merge of PR #15 (exceeds the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | [#15](https://github.com/pepperhorn/chordee/pull/15) | `t3-dfb2c779-cab4a7ebfb166ca1` | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/df3db2f2111f978d808ee5b8d775759d7f6ea33a/docs/handoffs/2026-12-08-0013-petaluma-keypad-accidentals--codex-to-lead.md) | 2026-12-08 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0013 | Petaluma keypad accidentals | [#15](https://github.com/pepperhorn/chordee/pull/15) | `9ef21db73fda9fcadec33502b4592a989ea100f4` | Reviewed `df3db2f` and hosted verify green. The mobile and compact keypad share the score’s glyphs. Merged application and tester files match the reviewed head. Fresh Node 22 install, typecheck, docs, PWA, and all 80 tests passed. |
 | 0012 | Include upper extensions in chord playback | [#13](https://github.com/pepperhorn/chordee/pull/13) | `46b9a41e6a5f5853b568e9234e42163a330e91e9` | Exact head `29e7e64` approved and green. Verified written tensions on piano and guitar and removed the duplicate Bass-off note in fitted voicings. Fresh merged-main checks passed all 80 tests. |
 | 0011 | Edit root and accidentals of a written chord | [#14](https://github.com/pepperhorn/chordee/pull/14) | `63bc77bc6eee7abd1ea18bdf9c2c2536b9c90520` | Exact head `5ceca07` approved and green. Mobile root and accidental edits preserve other chord data and are undoable. |
 | 0010 | HTTP-safe Library and imported chart IDs | [#12](https://github.com/pepperhorn/chordee/pull/12) | `35c1d77dd343bac0fe54ce275f5f872e15953f49` | Exact head `e3fc234` independently approved and CI green. Plain-HTTP browser replay verified editable sample copies and missing-ID import. Fresh merged-main verification passed all 49 tests. |
@@ -56,6 +56,8 @@ Next ID: 0014
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0013 merged → closed — operator approved PR #15. Squash merge `9ef21db` preserves the reviewed app and tests. Fresh merged-main checks all passed.
 
 - 2026-12-08 0013 ready — Sonnet approved exact head `df3db2f2111f978d808ee5b8d775759d7f6ea33a` with [no blockers](https://github.com/pepperhorn/chordee/pull/15#pullrequestreview-6237608041). Hosted verify and the independent browser suite passed. Waiting for approval to merge above the auto-merge limit.
 

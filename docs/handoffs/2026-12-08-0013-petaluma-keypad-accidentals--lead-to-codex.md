@@ -4,7 +4,7 @@
 - **Type:** quick · **Ledger:** 0013
 - **Branch:** `orch/0013-petaluma-keypad-accidentals` · **Worktree:** created by T3
 - **Base commit:** `1cf77238455823b1ccee414ff614e772980e3ed8`
-- **Port:** 5330 · **Status:** open
+- **Port:** 5330 · **Status:** closed
 
 ## Goal
 
