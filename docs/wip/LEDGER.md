@@ -11,7 +11,7 @@ Next ID: 0015
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0014 | Type or tap chords in the mobile editor | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | — | T3 | — | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Dispatch](../handoffs/2026-12-09-0014-mobile-chord-editor--lead-to-codex.md) | 2026-12-09 |
+| 0014 | Type or tap chords in the mobile editor | dispatched | child node:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1 | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | — | T3 | `thread:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1` | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Dispatch](../handoffs/2026-12-09-0014-mobile-chord-editor--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
 
