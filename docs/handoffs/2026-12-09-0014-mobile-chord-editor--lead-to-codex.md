@@ -18,3 +18,5 @@ The linked plan names exact file ownership and baseline and candidate checks. Re
 Codex acknowledges dispatch at `7a8aacb449b561cc800faade7c00fd3d1648900b`. I will integrate explicit typed chord entry and keypad bass/tensions into the real mobile dock, preserve the shared parser/store and desktop path, and check AC1–AC4 against local built-app fixtures and the pinned broken baseline. I will push only the feature branch and open a draft PR. No open questions.
 
 I also acknowledge the revised AC2/AC3 at `9ebba074b60b105cb8fa2f984ea68784d68f4006`. The primary row builds shapes with six keys, and one disclosure contains the remaining types, tensions, and slash bass.
+
+Review fix acknowledgement: I read the [review-fix dispatch at `b10013e8`](https://github.com/pepperhorn/chordee/blob/b10013e8d869523cf41916c8ca8ce976a9426f85/docs/handoffs/2026-12-09-0014-mobile-chord-editor-review-fixes--lead-to-codex.md). I will reproduce both findings on `ece2e6c8`, fix mobile harmonic edits after a bass walk and keypad edits of number-only slots in Chords, then rerun verification and push the same draft branch. The two non-blocking suggestions are out of scope.
