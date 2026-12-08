@@ -26,3 +26,5 @@ Node 22.23.5, plain `npm ci`, then `npm run check && npm run check:docs && node 
 ## Receiver ack
 
 Accepted the revised spec and plan at `f16bfd292fdc039e832c5e2112ad18dcc3e63911`. I will keep the tap-first editor, make the six primary keys distinct, remove unsupported hints, and consolidate advanced options. I will enforce compatible partials at mobile edit and submit boundaries, keeping old charts, desktop entry and shared chord services unchanged. I will record before/after local proof and send a draft PR for review. No open questions.
+
+Review round accepted from `19bb365942b8bba0bdfae276be4fe743d82bb538`. I will keep keypad add2 across drafts and supported quality changes, including imported add2 quality, and retain selected styling on disabled keys. I will reproduce both blockers on `8854ec2a` and verify them on the existing draft PR branch.
