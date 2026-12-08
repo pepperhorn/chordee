@@ -11,7 +11,7 @@ Next ID: 0016
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0015 | Clarify mobile quality keys and compatible chord partials | dispatched | child node:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-impl-r1 | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | — | T3 | `thread:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-impl-r1` | [Spec](../specs/0015-mobile-quality-keys.md) | [Plan](../plans/0015-mobile-quality-keys.md) | [Dispatch](../handoffs/2026-12-09-0015-mobile-quality-keys--lead-to-codex.md) | 2026-12-09 |
+| 0015 | Clarify mobile quality keys and compatible chord partials | in-review | review node:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-review-8854ec2a-r1 | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | [#17](https://github.com/pepperhorn/chordee/pull/17) | `t3-d71eeabc-98bf54ef98285ddf` | `thread:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-impl-r1` | [Spec](../specs/0015-mobile-quality-keys.md) | [Plan](../plans/0015-mobile-quality-keys.md) | [Return](https://github.com/pepperhorn/chordee/blob/8854ec2ae104ff83749034754fdfa4ea01e4811e/docs/handoffs/2026-12-09-0015-mobile-quality-keys--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -63,6 +63,8 @@ Next ID: 0016
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0015 in-review — draft #17 at `8854ec2ae104ff83749034754fdfa4ea01e4811e`, hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
 - 2026-12-09 0015 expanded before dispatch — consolidate advanced controls and enforce ninth, 6/9, omission and add rules based on the operator's phone replay.
 
