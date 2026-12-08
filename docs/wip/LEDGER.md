@@ -11,7 +11,7 @@ Next ID: 0014
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0013 | [quick] Match keypad accidentals to the Petaluma score | in-review | review node:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-review-df3db2f-r1 | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | [#15](https://github.com/pepperhorn/chordee/pull/15) | `t3-dfb2c779-cab4a7ebfb166ca1` | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Return](../handoffs/2026-12-08-0013-petaluma-keypad-accidentals--codex-to-lead.md) | 2026-12-08 |
+| 0013 | [quick] Match keypad accidentals to the Petaluma score | in-review | review node:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-review-df3db2f-r1 | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | [#15](https://github.com/pepperhorn/chordee/pull/15) | `t3-dfb2c779-cab4a7ebfb166ca1` | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/df3db2f2111f978d808ee5b8d775759d7f6ea33a/docs/handoffs/2026-12-08-0013-petaluma-keypad-accidentals--codex-to-lead.md) | 2026-12-08 |
 
 ## Done / closed
 
@@ -48,8 +48,12 @@ Next ID: 0014
 | S10 | Playback | Prevent the extra low root from retriggering a fitted guitar note with Bass off. | PR #13 fixes the duplicate MIDI 48 on C13 and adds a sampler regression. | S | Removes a duplicate bass attack in written voicings | Browser audit | done → 0012 |
 | S11 | Playback | Resolve B-sharp as the proper C pitch in the note resolver. | Browser keypad can write B# but sends no sampler notes. The same issue exists before PR #13. | S | Play valid enharmonic spellings | Browser audit | new |
 | S12 | Rendering | Keep the opening meter inside the narrow chart. | On a fresh 390px score, the 4/4 glyph bounds start at x=-1.30 CSS px in an unscrolled chart. | S/M | Avoids left-edge clipping | Browser audit | new |
+| S13 | Test coverage | Add a small, credential-free mobile editor browser smoke job to PR CI. | `.github/workflows/ci.yml:21-25` omits the manual browser runner in `scripts/check-editor-browser.md`. | M | Catches visual and interaction regressions before merge | Scan 2026-12-08 | new |
+| S14 | Compatibility | Consider using the shared chart ID generator for Cloud and Community forks. | `src/lib/cloudShare.ts:316` still calls `crypto.randomUUID()` before the request. `src/lib/chartId.ts` already supports plain HTTP previews. | S | Lets signed-in testers exercise fork paths on HTTP | Scan 2026-12-08 | new |
+| S15 | Dependencies | Confirm the runtime layout does not use Pretext before updating docs or dropping it. | `package.json:19` and `astro.config.mjs:62` include Pretext, while `src/lib/layout/cache.ts:35` measures text with Canvas. | S/M | Keeps layout documentation and dependencies accurate | Scan 2026-12-08 | new |
+| S16 | Rendering | Test whether a late notation font leaves stale layout widths. | `src/lib/useChartLayout.ts` can run before fonts load, and `src/lib/layout/cache.ts:23-38` caches the first measured widths. No browser reproduction yet. | M | Prevents unreliable wrapping on cold or slow loads if reproduced | Scan 2026-12-08 | new |
 
-Last health scan: never
+Last health scan: 2026-12-08
 
 ## Log
 
