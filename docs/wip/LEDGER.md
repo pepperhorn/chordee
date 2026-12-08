@@ -11,7 +11,7 @@ Next ID: 0016
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0015 | [quick] Simplify and distinguish mobile chord quality keys | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | — | T3 | — | — | — | [Dispatch](../handoffs/2026-12-09-0015-mobile-quality-keys--lead-to-codex.md) | 2026-12-09 |
+| 0015 | Clarify mobile quality keys and compatible chord partials | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | — | T3 | — | [Spec](../specs/0015-mobile-quality-keys.md) | [Plan](../plans/0015-mobile-quality-keys.md) | [Dispatch](../handoffs/2026-12-09-0015-mobile-quality-keys--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -63,6 +63,8 @@ Next ID: 0016
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0015 expanded before dispatch — consolidate advanced controls and enforce ninth, 6/9, omission and add rules based on the operator's phone replay.
 
 - 2026-12-09 0015 dispatched — operator phone feedback: grey out unavailable quality keys without showing a warning, and visually separate the quality row from roots and accidentals.
 

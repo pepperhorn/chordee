@@ -1,0 +1,13 @@
+# 0015 — Simplify mobile chord keys and enforce compatible partials
+
+- **Status:** approved · **Ledger:** 0015 · **Plan:** [Implementation](../plans/0015-mobile-quality-keys.md)
+- **Date:** 2026-12-09
+
+The mobile keypad currently repeats add2 and 6/9 and permits a pileup such as `F9add13#9#116/9no3no5add2add4add11`. The operator wants the panels to guide valid choices without explaining every disabled key.
+
+1. **Visual hierarchy.** Remove visible unavailable notices and tooltips; leave unsupported keys grey and natively disabled. Keep the root-draft cue. Give the six primary quality/degree keys a visually distinct slate-blue treatment in light and dark, with stronger selected surfaces and non-colour pressed affordance. Keep red roots and accidentals, 44px hit targets, focus outlines, foreground contrast, high-contrast theme and Undo position.
+2. **One place for advanced options.** Fold unique options from “Other chord types” into the Extensions & bass choices. No separate “Other chord types” section or duplicated add2 or 6/9 button. Keep unique shapes, tensions, omissions, adds and slash bass accessible without typing; keep chart actions separate.
+3. **Ninths.** Choosing ♯9 or ♭9 over an explicit natural ninth replaces it, e.g. `F9 → F7♯9`, with corresponding major/minor and suspended mappings. If no unambiguous representation exists, grey out the combination. Choosing the main 9 on a chord with an altered ninth removes the alterations. Keep intended ♭9 and ♯9 together as the existing combined token, and don't downshift 11 or 13 just because its implied ninth is altered.
+4. **6/9.** One standalone 6/9 quality, not a stackable partial. No 7/9 or other tension/omission/add partials on that shape. Grey conflicting choices instead of silently deleting other modifiers. Let a player leave 6/9 by picking a different quality. Root, accidental and slash bass remain independent.
+5. **Exclusivity.** The latest tap replaces the previous choice in each of two groups: no3/no5, and add2/add4/add9/add11/add13. Tap the active one to turn it off. Account for add2/add9 quality IDs as well as extension tokens; don't create new spellings the existing model cannot represent. Maintain existing fifth alteration constraints, unrelated partials, root and bass.
+6. **Single write and no hidden changes.** Each real panel edit updates score, field and JSON, with one Undo. Don't rewrite legacy charts on load or selection. Reject attempted new mobile typed conflicts on explicit submit with succinct feedback and no history; don't change the shared parser/store or desktop compact keypad.
