@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react"
 import { ChevronLeft } from "lucide-react"
+import { resolveChordEntry } from "@/lib/chordParser"
+import { mobilePartialError } from "@/lib/mobileChordPartials"
 import { chordToNashville, formatNashville } from "@/lib/nashville"
 import type { Chord } from "@/lib/schema"
 import { useChartStore, type ChartState } from "@/lib/store"
@@ -57,6 +59,16 @@ export function MobileChordEntry({ previous, next }: {
     const live = useChartStore.getState()
     if (live.ui.selection !== selection || live.chart !== chart || live.ui.editMode !== "chord") return
     if (!live.ui.readOnly && edited && hasEdit && sectionId && measureId && beatId && slotId) {
+      if (isNashville || !text.startsWith("/")) {
+        const resolved = resolveChordEntry(text, null, isNashville)
+        const error = resolved.kind === "chord" ? mobilePartialError(resolved.chord)
+          : resolved.kind === "nashville" ? mobilePartialError(resolved.nashvilleChord)
+          : resolved.kind === "invalid" ? resolved.error : undefined
+        if (error) {
+          setDraft({ ...edited, error })
+          return
+        }
+      }
       const result = live.applyRawChordEntry(sectionId, measureId, beatId, slotId, text, isNashville)
       if (result.kind === "invalid") {
         setDraft({ ...edited, error: result.error })

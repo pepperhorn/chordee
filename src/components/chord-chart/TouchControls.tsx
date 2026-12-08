@@ -4,6 +4,9 @@ import { CHORD_QUALITIES, CHORD_ROOTS as CHORD_SPELLINGS } from "@/lib/constants
 import { useChartStore, type ChartState } from "@/lib/store"
 import { chordToNashville, nashvilleToChord } from "@/lib/nashville"
 import { isBuilderQuality, mobileChordBuilder } from "@/lib/mobileChordBuilder"
+import {
+  changeMobileExtension, changeMobileQuality, isAddQuality, mobileExtensionPressed, mobileNinthToRestore,
+} from "@/lib/mobileChordPartials"
 import { formatChord, getInheritedChord, getQualitySymbol } from "@/lib/utils"
 import type { Chord, Division } from "@/lib/schema"
 
@@ -53,30 +56,16 @@ const QUALITIES = [
   { value: "9", label: "9" },
 ]
 
-const OTHER_QUALITIES = CHORD_QUALITIES.filter((quality) => !isBuilderQuality(quality)).map((quality) => ({
-  value: quality,
-  label: quality === "hdim7" ? "m7♭5" : getQualitySymbol(quality),
-}))
-
 const prettyAccidentals = (text: string) => text.replaceAll("b", "♭").replaceAll("#", "♯")
 
-function hasExtension(extensions: string[], token: string) {
-  return extensions.includes(token) ||
-    ((token === "b9" || token === "#9") && extensions.includes("b9#9"))
-}
-
-function toggleExtension(extensions: string[], token: string, variants: string[]) {
-  if (token === "b9" || token === "#9") {
-    const other = token === "b9" ? "#9" : "b9"
-    const rest = extensions.filter((ext) => !variants.includes(ext))
-    if (hasExtension(extensions, token)) return hasExtension(extensions, other) ? [...rest, other] : rest
-    return [...rest, hasExtension(extensions, other) ? "b9#9" : token]
-  }
-
-  if (extensions.includes(token)) return extensions.filter((ext) => ext !== token)
-  const conflicts = token === "no5" ? ["b5", "#5"] : token === "b5" || token === "#5" ? ["no5"] : []
-  return [...extensions.filter((ext) => !variants.includes(ext) && !conflicts.includes(ext)), token]
-}
+const ADVANCED_KEYS: { token: string; label: string; variants?: string[] }[] = [
+  ...EXT_CYCLES.flatMap(({ variants }) => variants
+    .filter((token) => token !== "b9#9" && token !== "6/9")
+    .map((token) => ({ token, variants, label: prettyAccidentals(token) }))),
+  { token: "add9", variants: ["add9"], label: "add9" },
+  ...CHORD_QUALITIES.filter((quality) => !isBuilderQuality(quality) && !isAddQuality(quality))
+    .map((token) => ({ token, label: prettyAccidentals(getQualitySymbol(token)) })),
+]
 
 interface TouchControlsProps {
   compact?: boolean
@@ -239,13 +228,16 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
     else if (draft) setRootDraft({ ...draft, accidental })
   }
 
-  const handleChordSelect = (quality: string) => {
+  const handleChordSelect = (quality: string, partials?: { extensions?: string[] }) => {
     if (!isLiveChordSelection() || !canSelectQuality || !selection?.slotId || !selection.sectionId || !selection.measureId || !selection.beatId) return
     const { sectionId, measureId, beatId, slotId } = selection
 
     if (!draft) {
-      if (!writtenChord || writtenChord.quality === quality) return
-      editWrittenChord((chord) => ({ ...chord, quality }))
+      if (!writtenChord) return
+      const sameExtensions = !partials ||
+        JSON.stringify(partials.extensions ?? []) === JSON.stringify(writtenChord.extensions ?? [])
+      if (writtenChord.quality === quality && sameExtensions) return
+      editWrittenChord((chord) => ({ ...chord, quality, ...partials }))
       return
     }
 
@@ -254,6 +246,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
       quality,
       extensions: draft.extensions.length ? draft.extensions : undefined,
       ...(draft.bass && { bass: draft.bass }),
+      ...partials,
     }
     if (numericSource) {
       updateSlot(sectionId, measureId, beatId, slotId, { nashvilleChord: chordToNashville(chord, chart.meta.key), noChord: false })
@@ -286,11 +279,10 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   }
 
   const activeExtensions = draft?.extensions ?? writtenChord?.extensions ?? []
-  const changeExtension = (token: string, variants: string[]) => {
-    if (!isLiveChordSelection()) return
-    const extensions = toggleExtension(activeExtensions, token, variants)
-    if (draft) setRootDraft({ ...draft, extensions })
-    else editWrittenChord((chord) => ({ ...chord, extensions: extensions.length ? extensions : undefined }))
+  const changePartials = (next: { quality?: string; extensions?: string[] }) => {
+    const extensions = next.extensions?.length ? next.extensions : undefined
+    if (next.quality) handleChordSelect(next.quality, { extensions })
+    else if (draft && isLiveChordSelection()) setRootDraft({ ...draft, extensions: extensions ?? [] })
   }
 
   const bass = draft?.bass ?? writtenChord?.bass ?? ""
@@ -374,77 +366,78 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   })
 
   if (!compact && editMode === "chord") {
-    const { keys, hint } = mobileChordBuilder(writtenChord?.quality)
+    const quality = writtenChord?.quality
+    const partials = { quality, extensions: activeExtensions }
+    const keys = mobileChordBuilder(quality)
+    const naturalNinth = mobileNinthToRestore(quality, activeExtensions)
     const modifiers = [...activeExtensions, ...(bass ? [`/${bass}`] : [])]
     return (
       <div className="touch-controls mobile-chord-keys">
         <div className="mobile-chord-roots" role="group" aria-label="Roots and accidentals">
           {rootKeys}
-          <span id="mobile-builder-hint" className="mobile-chord-draft" role="status">
-            {chordRoot ? `${chordRoot}${chordAcc} → quality` : hint}
+          <span className="mobile-chord-draft" role="status">
+            {chordRoot && `${prettyAccidentals(chordRoot + chordAcc)} → quality`}
           </span>
           <button type="button" className={`${btnClass} ${btnH} col-span-2`} onClick={undo} disabled={!canUndo}>Undo</button>
         </div>
-        <div className="mobile-chord-options" role="group" aria-label="Chord builder" aria-describedby="mobile-builder-hint">
-          {keys.map(({ key, pressed, next, reason }) => (
-            <button
-              key={key}
-              type="button"
-              className={`${pressed ? btnActiveClass : btnClass} ${btnH}`}
-              aria-pressed={pressed}
-              disabled={!canSelectQuality || !next}
-              title={reason}
-              onClick={() => { if (next) handleChordSelect(next) }}
-            >
-              {key}
-            </button>
-          ))}
+        <div className="mobile-chord-options mobile-chord-quality" role="group" aria-label="Chord builder">
+          {keys.map(({ key, pressed, next }) => {
+            const restore = key === "9" ? naturalNinth : null
+            const target = restore ?? next
+            const change = target ? changeMobileQuality(partials, target, !!restore) : null
+            return (
+              <button
+                key={key}
+                type="button"
+                className={`touch-ctrl-btn rounded-md ${btnH} ${textBase} font-medium transition-colors`}
+                aria-pressed={pressed}
+                disabled={!canSelectQuality || !change}
+                onClick={() => { if (change) changePartials(change) }}
+              >
+                {key}
+              </button>
+            )
+          })}
         </div>
         <details>
           <summary>
             <span>Extensions &amp; bass</span>
             {modifiers.length > 0 && <span className="mobile-chord-modifiers">{modifiers.map(prettyAccidentals).join(" ")}</span>}
           </summary>
-          <p className="mobile-chord-label" id="mobile-tensions-label">Tensions and alterations</p>
-          <div className="mobile-chord-options" role="group" aria-labelledby="mobile-tensions-label">
-            {EXT_CYCLES.flatMap(({ variants }) =>
-              variants.filter((token) => token !== "b9#9").map((token) => {
-                const active = hasExtension(activeExtensions, token)
-                return (
-                  <button
-                    key={token}
-                    type="button"
-                    className={`${active ? btnActiveClass : btnClass} ${btnH}`}
-                    aria-pressed={active}
-                    disabled={!canSelectQuality}
-                    onClick={() => changeExtension(token, variants)}
-                  >
-                    {prettyAccidentals(token)}
-                  </button>
-                )
-              })
-            )}
-          </div>
-          <div className="mobile-chord-bass">
-            <div>
+          <div className="mobile-chord-options mobile-chord-advanced" role="group" aria-label="Extensions and bass options">
+            {ADVANCED_KEYS.map(({ token, label, variants }) => {
+              const active = quality === token || mobileExtensionPressed(activeExtensions, token === "69" ? "6/9" : token)
+              const change = variants
+                ? changeMobileExtension(partials, token, variants)
+                : changeMobileQuality(partials, token)
+              return (
+                <button
+                  key={token}
+                  type="button"
+                  className={`${active ? btnActiveClass : btnClass} ${btnH}`}
+                  aria-pressed={active}
+                  disabled={!canSelectQuality || !change}
+                  onClick={() => { if (change) changePartials(change) }}
+                >
+                  {label}
+                </button>
+              )
+            })}
+            <div className="mobile-chord-bass">
               <label htmlFor="mobile-slash-bass">Slash bass</label>
-              {bassUnavailable && <p id="mobile-bass-note" className="text-xs text-muted-foreground">Not used in Nashville numbers</p>}
+              {bassUnavailable && <span id="mobile-bass-note" className="sr-only">Not used in Nashville numbers</span>}
+              <select
+                id="mobile-slash-bass"
+                value={bass}
+                onChange={(event) => changeBass(event.target.value)}
+                disabled={readOnly || bassUnavailable || (!canSelectQuality && !inheritedChord)}
+                aria-describedby={bassUnavailable ? "mobile-bass-note" : undefined}
+              >
+                <option value="">No slash bass</option>
+                {bass && !CHORD_SPELLINGS.some((pitch) => pitch === bass) && <option value={bass}>{prettyAccidentals(bass)}</option>}
+                {CHORD_SPELLINGS.map((pitch) => <option key={pitch} value={pitch}>{prettyAccidentals(pitch)}</option>)}
+              </select>
             </div>
-            <select
-              id="mobile-slash-bass"
-              value={bass}
-              onChange={(event) => changeBass(event.target.value)}
-              disabled={readOnly || bassUnavailable || (!canSelectQuality && !inheritedChord)}
-              aria-describedby={bassUnavailable ? "mobile-bass-note" : undefined}
-            >
-              <option value="">No slash bass</option>
-              {bass && !CHORD_SPELLINGS.some((pitch) => pitch === bass) && <option value={bass}>{prettyAccidentals(bass)}</option>}
-              {CHORD_SPELLINGS.map((pitch) => <option key={pitch} value={pitch}>{prettyAccidentals(pitch)}</option>)}
-            </select>
-          </div>
-          <p className="mobile-chord-label" id="mobile-types-label">Other chord types</p>
-          <div className="mobile-chord-options" role="group" aria-labelledby="mobile-types-label">
-            {qualityKeys(OTHER_QUALITIES)}
           </div>
         </details>
         <details>

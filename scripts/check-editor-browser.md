@@ -53,3 +53,18 @@ separately, set `CHORDEE_DIST` to that build, and run
 `--mobile-review-fixes-baseline`. It checks that both old symptoms are
 reproduced. The default suite includes the fixed replay and compact desktop
 parity.
+
+Use `--mobile-partials-only` for the 0015 replay. It checks the populated
+320×568 and 390×844 dock in light, dark and high contrast, then replays the
+advanced options, typed-conflict and Undo journeys. It saves the computed
+colours, screenshots and exported chords to the proof directory. For the
+before comparison, set `CHORDEE_DIST` to a build of
+`f16bfd292fdc039e832c5e2112ad18dcc3e63911` and pass
+`--mobile-partials-baseline`. The default suite includes the candidate replay.
+
+Use `--mobile-partials-review` to replay add2 tap order, staged draft entry, and
+imported add2 quality. It also compares pressed and unpressed disabled keys on
+a local read-only share fixture and an imported 6/9 chord. Set `CHORDEE_DIST`
+to the build of `8854ec2ae104ff83749034754fdfa4ea01e4811e` and pass
+`--mobile-partials-review-baseline` to reproduce both review findings. The
+candidate replay is included in the default suite.
