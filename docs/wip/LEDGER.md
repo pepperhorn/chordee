@@ -53,10 +53,14 @@ Next ID: 0015
 | S14 | Compatibility | Consider using the shared chart ID generator for Cloud and Community forks. | `src/lib/cloudShare.ts:316` still calls `crypto.randomUUID()` before the request. `src/lib/chartId.ts` already supports plain HTTP previews. | S | Lets signed-in testers exercise fork paths on HTTP | Scan 2026-12-08 | new |
 | S15 | Dependencies | Confirm the runtime layout does not use Pretext before updating docs or dropping it. | `package.json:19` and `astro.config.mjs:62` include Pretext, while `src/lib/layout/cache.ts:35` measures text with Canvas. | S/M | Keeps layout documentation and dependencies accurate | Scan 2026-12-08 | new |
 | S16 | Rendering | Test whether a late notation font leaves stale layout widths. | `src/lib/useChartLayout.ts` can run before fonts load, and `src/lib/layout/cache.ts:23-38` caches the first measured widths. No browser reproduction yet. | M | Prevents unreliable wrapping on cold or slow loads if reproduced | Scan 2026-12-08 | new |
+| S17 | Chord entry | Avoid an extra Undo step when typed aliases resolve to the same chord. | PR #16 review notes `Cmin` over `Cm` in `applyRawChordEntry`. Code-read only. | S/M | Keeps history meaningful across text-entry surfaces | PR #16 review | new |
+| S18 | Notation | Preserve the written Nashville degree's accidental when projecting keypad state. | PR #16 review notes `#4` in C can light G + flat because of `nashvilleToChord` key preference. | M | Pressed keys match written enharmonic spelling | PR #16 review | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0014 changes requested — [review of `ece2e6c8`](https://github.com/pepperhorn/chordee/pull/16#pullrequestreview-6249525222) reproduced hidden bass-only harmonic edits and number-only slots treated as blank in Chords display. Same implementation task to fix both before re-review.
 
 - 2026-12-09 0014 in-review — draft #16 at `ece2e6c8c353b454f4b46d79b9219ec4a0bcb0b0`, hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
