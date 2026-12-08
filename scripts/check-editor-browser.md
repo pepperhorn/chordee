@@ -61,3 +61,10 @@ colours, screenshots and exported chords to the proof directory. For the
 before comparison, set `CHORDEE_DIST` to a build of
 `f16bfd292fdc039e832c5e2112ad18dcc3e63911` and pass
 `--mobile-partials-baseline`. The default suite includes the candidate replay.
+
+Use `--mobile-partials-review` to replay add2 tap order, staged draft entry, and
+imported add2 quality. It also compares pressed and unpressed disabled keys on
+a local read-only share fixture and an imported 6/9 chord. Set `CHORDEE_DIST`
+to the build of `8854ec2ae104ff83749034754fdfa4ea01e4811e` and pass
+`--mobile-partials-review-baseline` to reproduce both review findings. The
+candidate replay is included in the default suite.

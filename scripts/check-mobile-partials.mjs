@@ -216,7 +216,7 @@ export async function checkMobilePartials(browser, {
     assert.equal(await advanced('6/9').isDisabled(), true)
     await advanced('add2').tap()
     await expectChord('Fadd2/A')
-    await expectExport('add-quality', { quality: 'add2', bass: 'A' })
+    await expectExport('add-replaced', { quality: 'maj', extensions: ['add2'], bass: 'A' })
     await undo.tap()
     await expectChord('Fadd9/A')
     await showDrawer()

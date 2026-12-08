@@ -342,14 +342,15 @@
     color: var(--key-selected-ink);
   }
 
-  .mobile-chord-quality button[aria-pressed="true"] {
+  .mobile-chord-quality button[aria-pressed="true"],
+  .mobile-chord-advanced button[aria-pressed="true"] {
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
 
-  .mobile-chord-quality button:disabled,
-  .mobile-chord-advanced button:disabled {
+  .mobile-chord-quality button:disabled:not([aria-pressed="true"]),
+  .mobile-chord-advanced button:disabled:not([aria-pressed="true"]) {
     background: hsl(var(--muted));
     color: hsl(var(--muted-foreground));
   }

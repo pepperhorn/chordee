@@ -62,6 +62,28 @@ describe("mobile chord partials", () => {
     expect(changeMobileExtension({ quality: "maj", extensions: ["#9"] }, "add9", ["add9"])).toBeNull()
   })
 
+  it("stages keypad add2 and keeps it independent of the order of the quality tap", () => {
+    const draft = changeMobileExtension({}, "add2", ["add2"])!
+    expect(draft).toEqual({ quality: undefined, extensions: ["add2"] })
+
+    const before = changeMobileExtension({ quality: "maj" }, "add2", ["add2"])!
+    const after = changeMobileExtension({ quality: "min" }, "add2", ["add2"])
+    expect(before).toEqual({ quality: "maj", extensions: ["add2"] })
+    expect(after).toEqual({ quality: "min", extensions: ["add2"] })
+    expect(changeMobileQuality(before, "min")).toEqual(after)
+    expect(changeMobileQuality(draft, "min")).toEqual(after)
+    expect(changeMobileQuality(before, "69")).toBeNull()
+  })
+
+  it("carries an imported add2 quality into compatible shapes without losing other extensions", () => {
+    const imported = { quality: "add2", extensions: ["#11"] }
+    expect(changeMobileQuality(imported, "maj")).toEqual(imported)
+    expect(changeMobileQuality(imported, "dom7")).toEqual({ quality: "dom7", extensions: ["add2", "#11"] })
+    expect(changeMobileQuality(imported, "9")).toEqual({ quality: "9", extensions: ["add2", "#11"] })
+    expect(changeMobileQuality(imported, "69")).toBeNull()
+    expect(changeMobileQuality({ quality: "add2", extensions: ["add4"] }, "min")).toBeNull()
+  })
+
   it.each([
     ["F9#9", false, "Choose a natural or altered ninth."],
     ["4m9b9", true, "Choose a natural or altered ninth."],

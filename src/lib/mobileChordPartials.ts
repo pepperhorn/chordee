@@ -33,6 +33,12 @@ export function changeMobileQuality({ quality, extensions }: Partials, next: str
     return null
   }
 
+  if (quality === "add2") {
+    if (next === "maj") return { quality, extensions }
+    if (extensions?.some((token) => token !== "add2" && ADDS.includes(token))) return null
+    extensions = ["add2", ...(extensions ?? []).filter((token) => token !== "add2")]
+  }
+
   return {
     quality: next,
     extensions: restoreNinth || NINTH_BASES.has(next) ? extensions?.filter((token) => !isAlteredNinth(token)) : extensions,
@@ -53,11 +59,12 @@ export function changeMobileExtension(
       quality: quality === token ? base : quality,
       extensions: extensions.filter((ext) => ext !== token),
     }
-    // add9 is a major-triad quality, not an extension that can coexist with other ninths.
-    const canUseAddQuality = !base || base === "maj"
-    if (token === "add9" && (!canUseAddQuality || extensions.some(isAlteredNinth))) return null
     const rest = extensions.filter((ext) => !ADDS.includes(ext))
-    if (canUseAddQuality && isAddQuality(token)) return { quality: token, extensions: rest }
+    // The shared model has no add9 extension.
+    if (token === "add9") {
+      if ((base && base !== "maj") || extensions.some(isAlteredNinth)) return null
+      return { quality: "add9", extensions: rest }
+    }
     return { quality: base, extensions: [...rest, token] }
   }
 

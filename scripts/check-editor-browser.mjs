@@ -9,6 +9,7 @@ import { networkInterfaces } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { checkMobilePartials } from './check-mobile-partials.mjs'
+import { checkMobilePartialsReview } from './check-mobile-partials-review.mjs'
 
 const dist = resolve(process.env.CHORDEE_DIST ?? 'dist')
 const proof = resolve(process.env.CHORDEE_BROWSER_PROOF ?? '/tmp/chordee-editor-browser')
@@ -76,8 +77,15 @@ async function checkEditor() {
   await mkdir(proof, { recursive: true })
   const browser = await chromium.launch()
   const evidence = { chromium: browser.version(), viewports: [] }
-  const partialsHarness = { proof, blockExternal, openSample, mobileDockGeometry, contrast, importMobileChart, exportMobileChart }
+  const partialsHarness = { origin, proof, blockExternal, openSample, mobileDockGeometry, contrast, importMobileChart, exportMobileChart }
   try {
+    const partialsReviewBaseline = process.argv.includes('--mobile-partials-review-baseline')
+    if (partialsReviewBaseline || process.argv.includes('--mobile-partials-review')) {
+      const review = await checkMobilePartialsReview(browser, partialsHarness, partialsReviewBaseline)
+      await writeFile(join(proof, 'mobile-partials-review.json'), JSON.stringify(review, null, 2) + '\n')
+      console.log(JSON.stringify(review, null, 2))
+      return
+    }
     const partialsBaseline = process.argv.includes('--mobile-partials-baseline')
     if (partialsBaseline || process.argv.includes('--mobile-partials-only')) {
       const partials = await checkMobilePartials(browser, partialsHarness, partialsBaseline)
@@ -464,6 +472,7 @@ async function checkEditor() {
     evidence.mobileEntry = await checkMobileEntry(browser)
     evidence.mobileReview = await checkMobileReviewFixes(browser)
     evidence.mobilePartials = await checkMobilePartials(browser, partialsHarness)
+    evidence.mobilePartialsReview = await checkMobilePartialsReview(browser, partialsHarness)
     evidence.plainHttp = await checkHttpNewChart(browser)
     await writeFile(join(proof, 'browser-evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
     console.log(JSON.stringify(evidence, null, 2))

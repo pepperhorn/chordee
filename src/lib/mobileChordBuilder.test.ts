@@ -11,6 +11,8 @@ describe("mobile chord builder", () => {
   it.each([
     [undefined, "7", "dom7"],
     ["maj", "7", "dom7"],
+    ["add2", "7", "dom7"],
+    ["add2", "9", "9"],
     ["dom7", "9", "9"],
     ["dom7", "maj", "maj7"],
     ["maj7", "maj", "dom7"],
@@ -49,7 +51,7 @@ describe("mobile chord builder", () => {
   it.each([
     [undefined, []], ["maj", ["maj"]], ["9", ["7", "9"]], ["maj9", ["maj", "7", "9"]],
     ["min7", ["min", "7"]], ["dim7", ["dim", "7"]], ["sus9", ["sus", "9"]],
-    ["aug", []], ["hdim7", []],
+    ["aug", []], ["hdim7", []], ["add2", ["maj"]],
   ])("derives the pressed buttons from %s", (quality, expected) => {
     expect(mobileChordBuilder(quality).filter(({ pressed }) => pressed).map(({ key }) => key)).toEqual(expected)
   })

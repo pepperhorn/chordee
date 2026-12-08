@@ -26,7 +26,8 @@ export function isBuilderQuality(quality: string) {
 }
 
 export function mobileChordBuilder(quality: string | undefined) {
-  const current = currentShape(quality)
+  const baseQuality = quality === "add2" ? "maj" : quality
+  const current = currentShape(baseQuality)
   const family = current?.family ?? "dominant"
   const degree = current?.degree ?? 0
   return BUILDER_KEYS.map((key) => {
@@ -41,8 +42,8 @@ export function mobileChordBuilder(quality: string | undefined) {
       else if (!pressed) target = 2
       else target = family === "sus" ? 0 : 1
       // An ordinary major triad has no explicit seventh family.
-      const targetFamily = quality === "maj" ? "dominant" : family
-      next = quality && !current ? null : FAMILIES[targetFamily][target] ?? (target === 0 ? "maj" : null)
+      const targetFamily = baseQuality === "maj" ? "dominant" : family
+      next = baseQuality && !current ? null : FAMILIES[targetFamily][target] ?? (target === 0 ? "maj" : null)
     } else {
       pressed = current?.family === key
       const targetFamily = pressed && degree > 0 && (key === "maj" || key === "min") ? "dominant" : key
