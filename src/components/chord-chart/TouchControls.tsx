@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { ACCIDENTAL_GLYPHS } from "@/lib/keySignature"
 import { useChartStore } from "@/lib/store"
 import { formatChord, getInheritedChord } from "@/lib/utils"
 import type { Division } from "@/lib/schema"
@@ -13,6 +14,12 @@ const DIVISIONS: { div: Division; label: string; symbol: string }[] = [
 ]
 
 const CHORD_ROOTS = ["C", "D", "E", "F", "G", "A", "B"]
+
+const ACCIDENTAL_KEYS = [
+  { value: "", label: "Natural", glyph: ACCIDENTAL_GLYPHS.natural },
+  { value: "#", label: "Sharp", glyph: ACCIDENTAL_GLYPHS.sharp },
+  { value: "b", label: "Flat", glyph: ACCIDENTAL_GLYPHS.flat },
+]
 
 const EXT_CYCLES: { label: string; variants: string[] }[] = [
   { label: "5", variants: ["b5", "#5"] },
@@ -322,20 +329,20 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                 {root}
               </button>
             ))}
-            {(["", "#", "b"] as const).map((acc) => {
-              const label = acc === "" ? "♮" : acc
-              return (
-                <button
-                  key={acc || "nat"}
-                  className={`${acc === activeAccidental ? btnActiveClass : btnClass} ${btnH}`}
-                  onClick={() => handleAccidental(acc)}
-                  disabled={readOnly || !activeRoot}
-                  aria-pressed={acc === activeAccidental}
-                >
-                  {label}
-                </button>
-              )
-            })}
+            {ACCIDENTAL_KEYS.map(({ value, label, glyph }) => (
+              <button
+                key={label}
+                className={`${value === activeAccidental ? btnActiveClass : btnClass} ${btnH}`}
+                onClick={() => handleAccidental(value)}
+                disabled={readOnly || !activeRoot}
+                aria-label={label}
+                aria-pressed={value === activeAccidental}
+              >
+                <span aria-hidden="true" className={`font-petaluma font-normal ${compact ? "text-xl/none" : "text-2xl/none"}`}>
+                  {glyph}
+                </span>
+              </button>
+            ))}
           </div>
 
           <div className="touch-ctrl-divider h-px bg-border mx-1" />

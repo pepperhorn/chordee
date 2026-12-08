@@ -15,6 +15,7 @@ const port = Number(process.env.CHORDEE_BROWSER_PORT ?? 5293)
 const origin = `http://localhost:${port}`
 const fonts = ['Bravura', 'BravuraText', 'Petaluma', 'PetalumaScript', 'PetalumaText']
   .map((name) => `/fonts/${name}.woff2`)
+const accidentals = [['Natural', '\uE261'], ['Sharp', '\uE262'], ['Flat', '\uE260']]
 const mime = {
   '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
   '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
@@ -359,6 +360,9 @@ async function checkEditor() {
     await button(mobilePdf, 'Cancel').tap()
     await isFocused(menu)
     evidence.phone = { entryBounds, targets, lastSlot, contrasts, pdfFocus: 'Editor menu', newChartFocus: 'Editor menu' }
+    evidence.mobileRoot = await checkMobileRoot(mobile, importedJson)
+    await panel.getByRole('tab', { name: 'Tools' }).click()
+    evidence.compactAccidentals = await assertAccidentalGlyphs(panel.locator('.touch-controls'))
 
     for (const [width, height] of [[375, 667], [320, 568]]) {
       await openSample(mobile, width, height)
@@ -390,16 +394,15 @@ async function checkEditor() {
     await isFocused(button(mobile, 'Add bar to section Intro'))
     await mobile.locator('#chart-area .slot-hit-area').first().tap()
     await assertQualityButtonsEnabled(tools, false)
-    assert.equal(await button(tools, 'b').isDisabled(), true)
+    for (const [name] of accidentals) assert.equal(await button(tools, name).isDisabled(), true)
     await root.tap()
-    await button(tools, '#').tap()
+    await button(tools, 'Sharp').tap()
     await tools.getByText('C# → quality', { exact: true }).waitFor()
     assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
     await button(tools, 'Next beat').tap()
     await assertQualityButtonsEnabled(tools, false)
     assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
     evidence.mobileQuality = await checkMobileQuality(mobile, importedJson)
-    evidence.mobileRoot = await checkMobileRoot(mobile, importedJson)
 
     const reader = await browser.newContext({ bypassCSP: true, serviceWorkers: 'block' })
     reader.setDefaultTimeout(8000)
@@ -415,7 +418,7 @@ async function checkEditor() {
     await sharedScore.locator('.slot-hit-area').first().click()
     const sharedTools = shared.locator('.mobile-keyboard')
     await assertQualityButtonsEnabled(sharedTools, false)
-    for (const name of [...'CDEFGAB', '♮', '#', 'b']) {
+    for (const name of [...'CDEFGAB', ...accidentals.map(([name]) => name)]) {
       assert.equal(await button(sharedTools, name).isDisabled(), true)
     }
     await sharedTools.getByText('Current: Cm7', { exact: true }).waitFor()
@@ -464,7 +467,7 @@ async function checkMobileQuality(page, sample) {
   await menu.tap()
 
   await button(tools, 'D').tap()
-  await button(tools, 'b').tap()
+  await button(tools, 'Flat').tap()
   await button(tools, '9').last().tap() // The second 9 belongs to Extensions.
   await maj7.tap()
   assert.equal(await selectedText(), 'Dbmaj7b9')
@@ -546,7 +549,9 @@ async function checkMobileRoot(page, sample) {
     assert.equal((await tools.locator('.mobile-kb-nav-info').textContent()).trim(), expected)
     await tools.getByText(`Current: ${expected}`, { exact: true }).waitFor()
     assert.equal(await key(root).getAttribute('aria-pressed'), 'true')
-    assert.equal(await key(accidental).getAttribute('aria-pressed'), 'true')
+    for (const [name] of accidentals) {
+      assert.equal(await key(name).getAttribute('aria-pressed'), String(name === accidental))
+    }
     assert.equal(await button(qualityGroup(tools), 'maj7').getAttribute('aria-pressed'), 'true')
   }
   const undo = async () => {
@@ -556,9 +561,12 @@ async function checkMobileRoot(page, sample) {
   }
 
   await score.locator('.slot-hit-area').first().tap()
-  await assertChord('Ebmaj7b9', 'E', 'b')
+  const glyphs = await assertAccidentalGlyphs(tools)
+  for (const entry of glyphs) entry.target = await hitTarget(key(entry.name), 390, 844)
+  await button(tools, 'B').locator('..').screenshot({ path: join(proof, 'mobile-accidental-keys.png') })
+  await assertChord('Ebmaj7b9', 'E', 'Flat')
   await key('E').tap()
-  await key('b').tap()
+  await key('Flat').tap()
   await menu.tap()
   await editorUndo.tap()
   await page.getByRole('img', { name: 'Chord chart: Autumn Leaves' }).waitFor()
@@ -568,31 +576,31 @@ async function checkMobileRoot(page, sample) {
   await menu.tap()
 
   await key('G').tap()
-  await assertChord('Gmaj7b9', 'G', '♮')
+  await assertChord('Gmaj7b9', 'G', 'Natural')
   await key('G').tap()
-  await key('♮').tap()
+  await key('Natural').tap()
   await undo()
-  await assertChord('Ebmaj7b9', 'E', 'b')
+  await assertChord('Ebmaj7b9', 'E', 'Flat')
   await key('G').tap()
 
-  for (const [label, spelling] of [['#', 'G#'], ['b', 'Gb']]) {
+  for (const [label, spelling] of [['Sharp', 'G#'], ['Flat', 'Gb']]) {
     await key(label).tap()
     await assertChord(`${spelling}maj7b9`, 'G', label)
     await key(label).tap()
     await key('G').tap()
     await undo()
-    await assertChord('Gmaj7b9', 'G', '♮')
+    await assertChord('Gmaj7b9', 'G', 'Natural')
   }
-  await key('b').tap()
-  await key('♮').tap()
-  await assertChord('Gmaj7b9', 'G', '♮')
-  await key('♮').tap()
+  await key('Flat').tap()
+  await key('Natural').tap()
+  await assertChord('Gmaj7b9', 'G', 'Natural')
+  await key('Natural').tap()
   await undo()
-  await assertChord('Gbmaj7b9', 'G', 'b')
+  await assertChord('Gbmaj7b9', 'G', 'Flat')
 
   await score.locator('.slot-hit-area').nth(2).tap()
   await key('A').tap()
-  await key('#').tap()
+  await key('Sharp').tap()
   const file = join(proof, 'mobile-root-flags.json')
   const exported = await exportMobileChart(page, file)
   const exportedSlots = exported.sections[0].measures[0].beats.map((beat) => beat.slots[0])
@@ -603,12 +611,35 @@ async function checkMobileRoot(page, sample) {
   }))
   return {
     viewport: [390, 844],
+    glyphs,
     root: 'Ebmaj7b9 → Gmaj7b9 on G → Ebmaj7b9 on one Undo',
     accidentals: 'G → G# → Undo to G; G → Gb → Undo to G; Gb → G → Undo to Gb',
     noOp: 'Repeated active letters and accidentals leave Undo unchanged',
     draft: 'Empty and inherited slots stay unwritten after root taps; changing selection clears a draft. N.C. stays until a quality tap.',
     flags: file,
   }
+}
+
+async function assertAccidentalGlyphs(tools) {
+  const rootRow = button(tools, 'B').locator('..')
+  await rootRow.waitFor()
+  assert.deepEqual((await rootRow.getByRole('button').allTextContents()).slice(-3), accidentals.map(([, glyph]) => glyph),
+    'Keypad accidentals must display the score’s SMuFL glyphs')
+  const evidence = []
+  for (const [name, glyph] of accidentals) {
+    const symbol = button(rootRow, name).locator('span[aria-hidden="true"]')
+    assert.equal(await symbol.textContent(), glyph)
+    const font = await symbol.evaluate(async (el) => {
+      await document.fonts.ready
+      const { fontFamily, fontSize } = getComputedStyle(el)
+      const loaded = [...document.fonts].some((face) => face.family === 'Petaluma' && face.status === 'loaded')
+      return { fontFamily, fontSize, loaded }
+    })
+    assert.match(font.fontFamily, /^Petaluma,/)
+    assert.equal(font.loaded, true)
+    evidence.push({ name, codepoint: `U+${glyph.codePointAt(0).toString(16).toUpperCase()}`, ...font })
+  }
+  return evidence
 }
 
 async function importMobileChart(page, chart, name) {

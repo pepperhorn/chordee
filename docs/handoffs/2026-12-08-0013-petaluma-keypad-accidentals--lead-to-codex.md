@@ -25,3 +25,5 @@ The operator wants the chord keypad's natural, sharp, and flat keys to use the s
 Use Node 22.23.5 and plain `npm ci`. Run `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test`, then the existing local `scripts/check-editor-browser.mjs` suite. In its 390×844 root-edit fixture, assert the three names and glyphs, computed Petaluma family and loaded face, then replay the existing accidental and Undo sequence. Assert that the glyph/font check detects the broken base or equivalent local artifact with old labels. Capture the displayed keys at phone size if useful. No production or real-account writes. Run `orch-deslop`, reverify, and return exact-head evidence in a feature draft PR.
 
 ## Receiver ack
+
+Codex (gpt-6.2-sol, high), 2026-12-08. I will reuse the score's Petaluma glyphs for Natural, Sharp, and Flat in the shared keypad without changing hit targets, chord spelling, or Undo. I will verify the rendered keys and edit sequence with the local browser fixture, confirm the regression fails against the old labels, and open a draft PR. No scope questions.
