@@ -11,7 +11,7 @@ Next ID: 0015
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0014 | Type or tap chords in the mobile editor | in-review | review node:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-review-2667c912-r2 | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | [#16](https://github.com/pepperhorn/chordee/pull/16) | `t3-71a2c415-ed5ec8d1059388b2` | `thread:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1` | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Return](https://github.com/pepperhorn/chordee/blob/2667c912c255b203a761093ccff32212964656e3/docs/handoffs/2026-12-09-0014-mobile-chord-editor--codex-to-lead.md) | 2026-12-09 |
+| 0014 | Type or tap chords in the mobile editor | ready | human: approve merge of PR #16 (exceeds the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | [#16](https://github.com/pepperhorn/chordee/pull/16) | `t3-71a2c415-ed5ec8d1059388b2` | `thread:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1` | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Return](https://github.com/pepperhorn/chordee/blob/2667c912c255b203a761093ccff32212964656e3/docs/handoffs/2026-12-09-0014-mobile-chord-editor--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -55,10 +55,15 @@ Next ID: 0015
 | S16 | Rendering | Test whether a late notation font leaves stale layout widths. | `src/lib/useChartLayout.ts` can run before fonts load, and `src/lib/layout/cache.ts:23-38` caches the first measured widths. No browser reproduction yet. | M | Prevents unreliable wrapping on cold or slow loads if reproduced | Scan 2026-12-08 | new |
 | S17 | Chord entry | Avoid an extra Undo step when typed aliases resolve to the same chord. | PR #16 review notes `Cmin` over `Cm` in `applyRawChordEntry`. Code-read only. | S/M | Keeps history meaningful across text-entry surfaces | PR #16 review | new |
 | S18 | Notation | Preserve the written Nashville degree's accidental when projecting keypad state. | PR #16 review notes `#4` in C can light G + flat because of `nashvilleToChord` key preference. | M | Pressed keys match written enharmonic spelling | PR #16 review | new |
+| S19 | Chord entry | Accept numeric text edits when Chords view is already showing a number-only chord. | `MobileChordEntry.tsx`; PR #16 review found displayed `4m7` can be edited to `4m9` via keypad but not by typing. | S/M | Text and keypad agree across notation modes | PR #16 review | new |
+| S20 | Notation | Define whether re-entry from N.C. preserves the hidden notation representation. | PR #16 review saw A minor re-entered in Chords as `6m` on a formerly numeric beat. Harmony and Undo are correct. | S/M | Keeps visible spelling predictable | PR #16 review | new |
+| S21 | Test tooling | Split mobile browser fixtures into their own module. | `scripts/check-editor-browser.mjs` reached 1497 lines on PR #16. | M | Makes browser coverage easier to maintain without weakening it | PR #16 review | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0014 ready — Sonnet [approved `2667c912c255b203a761093ccff32212964656e3`](https://github.com/pepperhorn/chordee/pull/16#pullrequestreview-6249728627). Hosted verify, 118 tests and independent browser replay passed. Waiting for merge approval.
 
 - 2026-12-09 0014 in-review — new draft #16 head `2667c912c255b203a761093ccff32212964656e3` fixes both blockers. Local 118 tests and full browser suite passed. Exact-head re-review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
