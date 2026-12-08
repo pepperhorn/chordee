@@ -11,7 +11,7 @@ Next ID: 0014
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0013 | [quick] Match keypad accidentals to the Petaluma score | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | — | T3 | — | — | — | [Dispatch](../handoffs/2026-12-08-0013-petaluma-keypad-accidentals--lead-to-codex.md) | 2026-12-08 |
+| 0013 | [quick] Match keypad accidentals to the Petaluma score | dispatched | child node:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1 | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | — | T3 | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-08-0013-petaluma-keypad-accidentals--lead-to-codex.md) | 2026-12-08 |
 
 ## Done / closed
 
@@ -53,7 +53,7 @@ Last health scan: never
 
 ## Log
 
-- 2026-12-08 0013 dispatched — use the score's Petaluma accidental glyphs in the chord keypad. Implementation route codex/gpt-6.2-sol (high).
+- 2026-12-08 0013 dispatched — use the score's Petaluma accidental glyphs in the chord keypad. Implementation delegated in a T3 worktree to codex/gpt-6.2-sol (high).
 
 - 2026-12-07 0012 merged → closed — exact reviewed `29e7e64` landed as `46b9a41` after correcting the duplicate guitar bass note.
 - 2026-12-07 0011 merged → closed — exact reviewed `5ceca07` landed as `63bc77b` with the same tree.
