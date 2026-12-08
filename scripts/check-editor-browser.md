@@ -45,3 +45,11 @@ For 0014's broken baseline, build commit
 `--mobile-entry-baseline`. It verifies the editable score loaded and records
 the expected failure of the same mobile-field and slash-bass presence
 assertion used for the candidate.
+
+Use `--mobile-review-fixes` to replay the two PR #16 review fixes at 320×568:
+edits after a bass walk, and edits of a Nashville-only slot in Chords display.
+For the broken comparison, build `ece2e6c8c353b454f4b46d79b9219ec4a0bcb0b0`
+separately, set `CHORDEE_DIST` to that build, and run
+`--mobile-review-fixes-baseline`. It checks that both old symptoms are
+reproduced. The default suite includes the fixed replay and compact desktop
+parity.

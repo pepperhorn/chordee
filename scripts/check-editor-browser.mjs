@@ -88,6 +88,13 @@ async function checkEditor() {
       console.log(JSON.stringify(mobile, null, 2))
       return
     }
+    const reviewBaseline = process.argv.includes('--mobile-review-fixes-baseline')
+    if (reviewBaseline || process.argv.includes('--mobile-review-fixes')) {
+      const review = await checkMobileReviewFixes(browser, reviewBaseline)
+      await writeFile(join(proof, 'mobile-review-evidence.json'), JSON.stringify(review, null, 2) + '\n')
+      console.log(JSON.stringify(review, null, 2))
+      return
+    }
     const desktop = await browser.newContext({ deviceScaleFactor: 2, locale: 'en-AU' })
     desktop.setDefaultTimeout(8000)
     await blockExternal(desktop)
@@ -446,6 +453,7 @@ async function checkEditor() {
     assert.deepEqual(readOnlyExport.sections, importedJson.sections)
     evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; text, root, accidental, quality and bass controls disabled. Next navigated, Undo stayed disabled, and exported sections matched the fixture.'
     evidence.mobileEntry = await checkMobileEntry(browser)
+    evidence.mobileReview = await checkMobileReviewFixes(browser)
     evidence.plainHttp = await checkHttpNewChart(browser)
     await writeFile(join(proof, 'browser-evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
     console.log(JSON.stringify(evidence, null, 2))
@@ -539,7 +547,7 @@ async function checkMobileQuality(page, sample) {
   const exported = await exportMobileChart(page, file)
   assert.deepEqual(exported.sections[0].measures[0].beats[0].slots[0], {
     ...slot,
-    chord: { ...slot.chord, quality: 'min7' },
+    chord: { root: 'Db', quality: 'min7', extensions: ['b9'], bass: 'Ab' },
   })
   return {
     viewport: [390, 844],
@@ -629,7 +637,7 @@ async function checkMobileRoot(page, sample) {
   const exportedSlots = exported.sections[0].measures[0].beats.map((beat) => beat.slots[0])
   assert.deepEqual(exportedSlots, beats.map(({ slots: [slot] }, index) => {
     if (index === 0) return { ...slot, chord: { ...slot.chord, root: 'Gb' } }
-    if (index === 2) return { ...slot, chord: { ...slot.chord, root: 'A#' } }
+    if (index === 2) return { ...slot, chord: { root: 'A#', quality: 'maj7', extensions: ['b9'], bass: 'Ab' } }
     return slot
   }))
   return {
@@ -1081,6 +1089,222 @@ async function checkMobileBuilder(page, fixture) {
     sequences: ['C7 → C9', 'C7 → Cmaj7 → Cmaj9 → Cmaj7 → C', 'C7 → Cm7 → Cm9 → Cm7',
       'C7 → Cdim7 → Cdim → Csus4 → Csus9 → Csus4'],
     modifiers: 'Direct ♭9/♯9, combined b9#9, fifth exclusivity, bass/slot preservation, and one Undo' }
+}
+
+async function checkMobileReviewFixes(browser, baseline = false) {
+  const phone = await browser.newContext({ deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'en-AU' })
+  phone.setDefaultTimeout(8000)
+  await blockExternal(phone)
+  try {
+    const page = await phone.newPage()
+    await openSample(page, 320, 568)
+    const menu = button(page, 'Editor menu')
+    const tools = page.locator('.mobile-keyboard')
+    const keys = builder(tools)
+    const key = (label) => button(keys, label)
+    const field = chordField(tools)
+    const undo = button(tools, 'Undo')
+    const selected = page.locator('#chart-area .slot-group--selected')
+    const selectSlot = (index) => page.locator('#chart-area .slot-hit-area').nth(index).tap()
+    const current = (selector = '.chord-symbol') => selected.locator(selector).textContent().then((text) => text.trim())
+    const display = async (notation) => {
+      await menu.tap()
+      await button(page, `Notation: ${notation}`).tap()
+      await menu.tap()
+    }
+    const download = async (name) => {
+      const json = await exportMobileChart(page, join(proof, name))
+      await menu.tap()
+      return json.sections[0].measures[0].beats.map(({ slots: [slot] }) => slot)
+    }
+    const fixture = await exportMobileChart(page, join(proof, 'review-source.json'))
+    await menu.tap()
+    fixture.meta.title = 'Bass-walk regression'
+    fixture.meta.key = 'C'
+    fixture.meta.notationDisplay = 'chords'
+    fixture.sections = fixture.sections.slice(0, 1)
+    fixture.sections[0].measures = fixture.sections[0].measures.slice(0, 1)
+    const originals = fixture.sections[0].measures[0].beats.map(({ slots: [slot] }) => {
+      Object.assign(slot, { chord: null, nashvilleChord: null, noChord: false })
+      return slot
+    })
+    originals[1].slash = { ...originals[1].slash, articulation: 'accent', stemDirection: 'down' }
+    const shown = (selector) => Promise.all([current(selector), field.inputValue()])
+    const extensionSummary = extensions(tools).locator('summary')
+    const bass = tools.getByLabel('Slash bass', { exact: true })
+    const expectedBass = ['/E', 'C7/E', 'Cm7/E', 'Dm7/E'].map((text) => [text, text])
+    const bassOnly = { root: 'C', quality: 'maj', bass: 'E', bassOnly: true }
+    const editedBass = { root: 'D', quality: 'min7', bass: 'E' }
+
+    await importMobileChart(page, fixture, 'review-bass-walk.json')
+    await selectSlot(0)
+    await field.fill('C')
+    await button(tools, 'Next').tap()
+    await extensionSummary.tap()
+    await bass.selectOption('E')
+    if (!baseline) {
+      await bass.selectOption('E')
+      await bass.selectOption('G')
+      const bassChange = await download('review-bass-only-change.json')
+      assert.deepEqual(bassChange[1], { ...originals[1], chord: { ...bassOnly, bass: 'G' } })
+      await undo.tap()
+    }
+    await extensionSummary.tap()
+    assert.deepEqual(await shown(), ['/E', '/E'])
+    if (!baseline) {
+      await key('maj').tap()
+      await button(tools, 'C').tap()
+      await button(tools, 'Natural').tap()
+      assert.deepEqual(await shown(), ['/E', '/E'])
+    }
+    const bassTransitions = [await shown()]
+    for (const [scope, label] of [[keys, '7'], [keys, 'min'], [tools, 'D']]) {
+      await button(scope, label).tap()
+      bassTransitions.push(await shown())
+    }
+    await page.screenshot({ path: join(proof, 'review-bass-harmony-320.png') })
+    const bassExport = await download('review-bass-harmony.json')
+    if (baseline) {
+      assert.throws(() => assert.deepEqual(bassTransitions, expectedBass), { code: 'ERR_ASSERTION' })
+      assert.deepEqual(bassTransitions, Array(4).fill(['/E', '/E']))
+      assert.deepEqual(bassExport[1], { ...originals[1], chord: { ...editedBass, bassOnly: true } })
+    } else {
+      assert.deepEqual(bassTransitions, expectedBass)
+      assert.deepEqual(bassExport[1], { ...originals[1], chord: editedBass })
+      for (const expected of expectedBass.slice(0, -1).reverse()) {
+        await undo.tap()
+        assert.deepEqual(await shown(), expected)
+      }
+      const restored = await download('review-bass-undo.json')
+      assert.deepEqual(restored[1], { ...originals[1], chord: bassOnly })
+      await undo.tap()
+      assert.equal(await selected.locator('.chord-symbol').count(), 0, 'No-op taps created history')
+      assert.equal(await field.getAttribute('placeholder'), 'Inherited: C')
+
+      // An extension tap also changes the visible harmony, without discarding
+      // tensions that were carried into the bass walk.
+      await selectSlot(0)
+      await field.fill('Cmaj#11')
+      await field.press('Enter')
+      await extensionSummary.tap()
+      await bass.selectOption('E')
+      await button(extensions(tools), '♭9').tap()
+      assert.deepEqual(await shown(), ['C#11b9/E', 'C#11b9/E'])
+      const tension = await download('review-bass-tension.json')
+      assert.deepEqual(tension[1], {
+        ...originals[1], chord: { root: 'C', quality: 'maj', extensions: ['#11', 'b9'], bass: 'E' },
+      })
+      await undo.tap()
+      assert.deepEqual(await shown(), ['/E', '/E'])
+    }
+
+    const numbers = structuredClone(fixture)
+    numbers.meta.title = 'Number-only regression'
+    numbers.meta.notationDisplay = 'nashville'
+    const dual = numbers.sections[0].measures[0].beats[2].slots[0]
+    dual.chord = { root: 'G', quality: 'min', bass: 'Bb' }
+    dual.nashvilleChord = { degree: '4', quality: 'maj7', extensions: ['#11'] }
+    await importMobileChart(page, numbers, 'review-numbers.json')
+    await selectSlot(0)
+    await field.fill('4m7')
+    await button(tools, 'Next').tap()
+    await display('Nashville')
+    await selectSlot(0)
+    assert.deepEqual(await shown(), ['4m7', '4m7'])
+    const keyState = async () => ({
+      pressed: await keys.locator('[aria-pressed="true"]').allTextContents(),
+      ninthEnabled: await key('9').isEnabled(),
+    })
+    const before = await keyState()
+    const expectedBefore = { pressed: ['min', '7'], ninthEnabled: true }
+    if (baseline) {
+      assert.throws(() => assert.deepEqual(before, expectedBefore), { code: 'ERR_ASSERTION' })
+      assert.deepEqual(before, { pressed: [], ninthEnabled: false })
+      await button(tools, 'G').tap()
+      await key('min').tap()
+      assert.deepEqual(await shown(), ['Gm', 'Gm'])
+    } else {
+      assert.deepEqual(before, expectedBefore)
+      if (!(await extensionSummary.evaluate((summary) => summary.parentElement.open))) await extensionSummary.tap()
+      assert.equal(await bass.isDisabled(), true)
+      await extensionSummary.tap()
+      await key('9').tap()
+      assert.deepEqual(await shown(), ['4m9', '4m9'])
+      assert.deepEqual((await keyState()).pressed, ['min', '7', '9'])
+      await page.screenshot({ path: join(proof, 'review-number-in-chords-320.png') })
+      await undo.tap()
+      assert.deepEqual(await shown(), ['4m7', '4m7'])
+      await key('9').tap()
+    }
+    await display('Chords')
+    await display('Chords + Nashville')
+    const nashville = await current('.nashville-number--primary')
+    const numericExport = await download('review-numeric-edit.json')
+    if (baseline) {
+      assert.equal(nashville, '4m7')
+      assert.deepEqual(numericExport[0], {
+        ...originals[0], nashvilleChord: { degree: '4', quality: 'min7' }, chord: { root: 'G', quality: 'min' },
+      })
+    } else {
+      assert.equal(nashville, '4m9')
+      assert.deepEqual(numericExport[0], { ...originals[0], nashvilleChord: { degree: '4', quality: 'min9' } })
+      await display('Nashville')
+      assert.deepEqual(await shown(), ['4m9', '4m9'])
+      await selectSlot(2)
+      await key('7').tap()
+      assert.deepEqual(await shown(), ['Gm7/Bb', 'Gm7/Bb'])
+      const chordFirst = await download('review-dual-chords.json')
+      assert.deepEqual(chordFirst[2], { ...dual, chord: { ...dual.chord, quality: 'min7' } })
+      await display('Chords')
+      await display('Chords + Nashville')
+      await key('9').tap()
+      assert.deepEqual(await shown('.nashville-number--primary'), ['4maj9#11', '4maj9#11'])
+      const numberFirst = await download('review-dual-nashville.json')
+      assert.deepEqual(numberFirst[2], {
+        ...chordFirst[2], nashvilleChord: { ...dual.nashvilleChord, quality: 'maj9' },
+      })
+    }
+    const compact = baseline ? undefined : await checkCompactBassOnly(browser, fixture)
+    return { viewport: [320, 568], chromium: browser.version(), baseline, bassTransitions, bass: bassExport[1],
+      number: { before, afterSwitch: nashville, stored: numericExport[0] }, compact }
+  } finally {
+    await phone.close()
+  }
+}
+
+async function checkCompactBassOnly(browser, source) {
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  desktop.setDefaultTimeout(8000)
+  await blockExternal(desktop)
+  try {
+    const page = await desktop.newPage()
+    await openSample(page, 1280, 800)
+    const fixture = structuredClone(source)
+    fixture.meta.title = 'Compact bass-walk parity'
+    const slot = fixture.sections[0].measures[0].beats[0].slots[0]
+    slot.chord = { root: 'C', quality: 'maj', bass: 'E', bassOnly: true }
+    const chooser = page.waitForEvent('filechooser')
+    await button(page, 'Import').click()
+    await (await chooser).setFiles({ name: 'compact-bass.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(fixture)) })
+    const score = page.getByRole('img', { name: `Chord chart: ${fixture.meta.title}` })
+    await score.locator('.slot-hit-area').first().click()
+    const panel = page.locator('.properties-panel')
+    await panel.getByRole('tab', { name: 'Tools' }).click()
+    const compact = panel.locator('.touch-controls')
+    await button(compact, 'D').click()
+    await button(compact, 'm7').click()
+    await button(compact, '9').last().click()
+    const download = page.waitForEvent('download')
+    await button(page, 'Export JSON').click()
+    const json = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+    const stored = json.sections[0].measures[0].beats[0].slots[0]
+    assert.deepEqual(stored, {
+      ...slot, chord: { ...slot.chord, root: 'D', quality: 'min7', extensions: ['b9'] },
+    })
+    return { viewport: [1280, 800], chord: stored.chord }
+  } finally {
+    await desktop.close()
+  }
 }
 
 async function checkHttpNewChart(browser) {

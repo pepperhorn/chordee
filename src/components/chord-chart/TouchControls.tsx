@@ -126,7 +126,8 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const stemDir = currentSlot?.slash.stemDirection ?? "up"
   const isNC = currentSlot?.noChord ?? false
   const isNashville = chart.meta.notationDisplay === "nashville"
-  const numericChord = !compact && isNashville && !isNC ? currentSlot?.nashvilleChord : null
+  const numericSource = !compact && (isNashville || !currentSlot?.chord) ? currentSlot?.nashvilleChord : null
+  const numericChord = isNC ? null : numericSource
   const writtenChord = numericChord ? nashvilleToChord(numericChord, chart.meta.key) : isNC ? null : currentSlot?.chord
   const draft = !readOnly && !writtenChord && rootDraft?.slotId === currentSlot?.id &&
     (compact || (rootDraft?.origin?.chart === chart && rootDraft.origin.selection === selection))
@@ -198,12 +199,14 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
       !live.ui.readOnly && live.ui.editMode === "chord"
   }
 
-  const editWrittenChord = (edit: (chord: Chord) => Chord) => {
+  const editWrittenChord = (edit: (chord: Chord) => Chord, kind: "harmony" | "bass" = "harmony") => {
     if (!writtenChord || !selection?.slotId || !selection.measureId || !selection.beatId) return
     const { sectionId, measureId, beatId, slotId } = selection
     const chord = edit(writtenChord)
     if (!numericChord) {
-      setSlotChord(sectionId, measureId, beatId, slotId, chord)
+      const { bassOnly, ...fullChord } = chord
+      const nextChord = bassOnly && !compact && kind === "harmony" ? fullChord : chord
+      setSlotChord(sectionId, measureId, beatId, slotId, nextChord)
       return
     }
     setSlotNashville(sectionId, measureId, beatId, slotId, {
@@ -252,7 +255,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
       extensions: draft.extensions.length ? draft.extensions : undefined,
       ...(draft.bass && { bass: draft.bass }),
     }
-    if (!compact && isNashville && currentSlot?.nashvilleChord) {
+    if (numericSource) {
       updateSlot(sectionId, measureId, beatId, slotId, { nashvilleChord: chordToNashville(chord, chart.meta.key), noChord: false })
     } else if (isNC) updateSlot(sectionId, measureId, beatId, slotId, { chord, noChord: false })
     else setSlotChord(sectionId, measureId, beatId, slotId, chord)
@@ -291,18 +294,18 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   }
 
   const bass = draft?.bass ?? writtenChord?.bass ?? ""
-  const canPickInheritedBass = !!inheritedChord && !currentSlot?.nashvilleChord && !isNashville
+  const bassUnavailable = isNashville || !!numericSource
 
   const changeBass = (value: string) => {
-    if (!isLiveChordSelection() || value === bass) return
+    if (!isLiveChordSelection() || bassUnavailable || value === bass) return
     if (draft) setRootDraft({ ...draft, bass: value || undefined })
     else if (writtenChord) {
       editWrittenChord((chord) => {
         if (value) return { ...chord, bass: value }
         const { bass: _bass, bassOnly: _bassOnly, ...rootChord } = chord
         return rootChord
-      })
-    } else if (value && canPickInheritedBass && selection?.slotId && selection.measureId && selection.beatId) {
+      }, "bass")
+    } else if (value && inheritedChord && selection?.slotId && selection.measureId && selection.beatId) {
       useChartStore.getState().applyRawChordEntry(
         selection.sectionId, selection.measureId, selection.beatId, selection.slotId, `/${value}`, false
       )
@@ -425,14 +428,14 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
           <div className="mobile-chord-bass">
             <div>
               <label htmlFor="mobile-slash-bass">Slash bass</label>
-              {isNashville && <p id="mobile-bass-note" className="text-xs text-muted-foreground">Not used in Nashville numbers</p>}
+              {bassUnavailable && <p id="mobile-bass-note" className="text-xs text-muted-foreground">Not used in Nashville numbers</p>}
             </div>
             <select
               id="mobile-slash-bass"
               value={bass}
               onChange={(event) => changeBass(event.target.value)}
-              disabled={readOnly || isNashville || (!canSelectQuality && !canPickInheritedBass)}
-              aria-describedby={isNashville ? "mobile-bass-note" : undefined}
+              disabled={readOnly || bassUnavailable || (!canSelectQuality && !inheritedChord)}
+              aria-describedby={bassUnavailable ? "mobile-bass-note" : undefined}
             >
               <option value="">No slash bass</option>
               {bass && !CHORD_SPELLINGS.some((pitch) => pitch === bass) && <option value={bass}>{prettyAccidentals(bass)}</option>}
