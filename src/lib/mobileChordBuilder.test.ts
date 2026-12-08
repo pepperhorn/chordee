@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { isBuilderQuality, mobileChordBuilder } from "./mobileChordBuilder"
 
 function key(quality: string | undefined, label: string) {
-  const result = mobileChordBuilder(quality).keys.find(({ key }) => key === label)
+  const result = mobileChordBuilder(quality).find(({ key }) => key === label)
   if (!result) throw new Error(`Unknown builder key: ${label}`)
   return result
 }
@@ -36,14 +36,14 @@ describe("mobile chord builder", () => {
   })
 
   it.each([
-    ["sus4", "7", "sus 7 unavailable"],
-    ["sus9", "7", "sus 7 unavailable"],
-    ["dim7", "9", "dim 9 unavailable"],
-    ["dom7", "sus", "sus 7 unavailable"],
-    ["maj9", "dim", "dim 9 unavailable"],
-    ["hdim7", "7", "Choose a builder family first"],
-  ])("reports why %s plus %s is unavailable", (quality, label, reason) => {
-    expect(key(quality, label)).toMatchObject({ next: null, reason })
+    ["sus4", "7"],
+    ["sus9", "7"],
+    ["dim7", "9"],
+    ["dom7", "sus"],
+    ["maj9", "dim"],
+    ["hdim7", "7"],
+  ])("marks %s plus %s as unavailable", (quality, label) => {
+    expect(key(quality, label)).toMatchObject({ next: null })
   })
 
   it.each([
@@ -51,7 +51,7 @@ describe("mobile chord builder", () => {
     ["min7", ["min", "7"]], ["dim7", ["dim", "7"]], ["sus9", ["sus", "9"]],
     ["aug", []], ["hdim7", []],
   ])("derives the pressed buttons from %s", (quality, expected) => {
-    expect(mobileChordBuilder(quality).keys.filter(({ pressed }) => pressed).map(({ key }) => key)).toEqual(expected)
+    expect(mobileChordBuilder(quality).filter(({ pressed }) => pressed).map(({ key }) => key)).toEqual(expected)
   })
 
   it("keeps alternate shapes separate from the builder", () => {

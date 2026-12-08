@@ -8,6 +8,7 @@ import { createRequire } from 'node:module'
 import { networkInterfaces } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { checkMobilePartials } from './check-mobile-partials.mjs'
 
 const dist = resolve(process.env.CHORDEE_DIST ?? 'dist')
 const proof = resolve(process.env.CHORDEE_BROWSER_PROOF ?? '/tmp/chordee-editor-browser')
@@ -75,7 +76,15 @@ async function checkEditor() {
   await mkdir(proof, { recursive: true })
   const browser = await chromium.launch()
   const evidence = { chromium: browser.version(), viewports: [] }
+  const partialsHarness = { proof, blockExternal, openSample, mobileDockGeometry, contrast, importMobileChart, exportMobileChart }
   try {
+    const partialsBaseline = process.argv.includes('--mobile-partials-baseline')
+    if (partialsBaseline || process.argv.includes('--mobile-partials-only')) {
+      const partials = await checkMobilePartials(browser, partialsHarness, partialsBaseline)
+      await writeFile(join(proof, 'mobile-partials-evidence.json'), JSON.stringify(partials, null, 2) + '\n')
+      console.log(JSON.stringify(partials, null, 2))
+      return
+    }
     if (process.argv.includes('--http-only')) {
       const http = await checkHttpNewChart(browser)
       await writeFile(join(proof, 'http-new-chart.json'), JSON.stringify(http, null, 2) + '\n')
@@ -410,14 +419,14 @@ async function checkEditor() {
     assert.equal(await removeIntro.count(), 0)
     await isFocused(button(mobile, 'Add bar to section Intro'))
     await mobile.locator('#chart-area .slot-hit-area').first().tap()
-    await assertQualityButtonsEnabled(tools, false)
+    await assertQualityButtonsEnabled(tools)
     for (const [name] of accidentals) assert.equal(await button(tools, name).isDisabled(), true)
     await root.tap()
     await button(tools, 'Sharp').tap()
-    await tools.getByText('C# → quality', { exact: true }).waitFor()
+    await tools.getByText('C♯ → quality', { exact: true }).waitFor()
     assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
     await button(tools, 'Next').tap()
-    await assertQualityButtonsEnabled(tools, false)
+    await assertQualityButtonsEnabled(tools)
     assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
     evidence.mobileQuality = await checkMobileQuality(mobile, importedJson)
 
@@ -434,7 +443,7 @@ async function checkEditor() {
     await shared.reload()
     await sharedScore.locator('.slot-hit-area').first().click()
     const sharedTools = shared.locator('.mobile-keyboard')
-    await assertQualityButtonsEnabled(sharedTools, false)
+    await assertQualityButtonsEnabled(sharedTools)
     for (const name of [...'CDEFGAB', ...accidentals.map(([name]) => name)]) {
       assert.equal(await button(sharedTools, name).isDisabled(), true)
     }
@@ -454,6 +463,7 @@ async function checkEditor() {
     evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; text, root, accidental, quality and bass controls disabled. Next navigated, Undo stayed disabled, and exported sections matched the fixture.'
     evidence.mobileEntry = await checkMobileEntry(browser)
     evidence.mobileReview = await checkMobileReviewFixes(browser)
+    evidence.mobilePartials = await checkMobilePartials(browser, partialsHarness)
     evidence.plainHttp = await checkHttpNewChart(browser)
     await writeFile(join(proof, 'browser-evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
     console.log(JSON.stringify(evidence, null, 2))
@@ -475,13 +485,11 @@ function extensions(tools) {
   return tools.locator('details').filter({ hasText: 'Extensions & bass' })
 }
 
-async function assertQualityButtonsEnabled(tools, enabled) {
-  const buttons = builder(tools).getByRole('button')
-  await buttons.first().waitFor()
-  assert.equal(await buttons.count(), 6)
-  assert.equal(await buttons.evaluateAll((nodes, expected) => nodes.every((node) =>
-    node instanceof HTMLButtonElement && node.disabled === (!expected || !!node.title)
-  ), enabled), true)
+async function assertQualityButtonsEnabled(tools, expected = []) {
+  const keys = builder(tools)
+  await keys.getByRole('button').first().waitFor()
+  assert.equal(await keys.getByRole('button').count(), 6)
+  assert.deepEqual(await keys.locator('button:enabled').allTextContents(), expected)
 }
 
 async function checkMobileQuality(page, sample) {
@@ -496,7 +504,7 @@ async function checkMobileQuality(page, sample) {
   const score = page.getByRole('img', { name: 'Chord chart: Autumn Leaves' })
   await selectFirstSlot(score)
   assert.equal(await selectedText(), 'Cm7')
-  await assertQualityButtonsEnabled(tools, true)
+  await assertQualityButtonsEnabled(tools, ['maj', 'min', 'dim', '7', '9'])
   assert.equal(await key('min').getAttribute('aria-pressed'), 'true')
   await button(tools, 'D').tap()
   await button(tools, 'Flat').tap()
@@ -514,7 +522,7 @@ async function checkMobileQuality(page, sample) {
 
   await button(tools, 'Next').tap()
   assert.equal(await chordField(tools).getAttribute('placeholder'), 'Inherited: Dbmaj7b9')
-  await assertQualityButtonsEnabled(tools, false)
+  await assertQualityButtonsEnabled(tools)
   await button(tools, 'G').tap()
   await tools.getByText('G → quality', { exact: true }).waitFor()
   assert.equal(await page.locator('#chart-area .slot-group--selected .chord-symbol').count(), 0)
@@ -522,13 +530,13 @@ async function checkMobileQuality(page, sample) {
   assert.equal(await chordField(tools).inputValue(), 'F7')
   await button(tools, 'Previous beat').tap()
   assert.equal(await chordField(tools).getAttribute('placeholder'), 'Inherited: Dbmaj7b9')
-  await assertQualityButtonsEnabled(tools, false)
+  await assertQualityButtonsEnabled(tools)
   await tools.locator('summary', { hasText: 'Chord actions' }).tap()
   await button(tools, 'N.C.').tap()
-  await assertQualityButtonsEnabled(tools, false)
+  await assertQualityButtonsEnabled(tools)
   await button(tools, 'E').tap()
   assert.equal(await selectedText(), 'N.C.')
-  await assertQualityButtonsEnabled(tools, true)
+  await assertQualityButtonsEnabled(tools, ['maj', 'min', 'sus', 'dim', '7', '9'])
   await key('min').tap()
   await key('7').tap()
   assert.equal(await selectedText(), 'Em7')
@@ -997,13 +1005,13 @@ async function checkMobileBuilder(page, fixture) {
   await key('dim').tap()
   await expectShape('Cdim7', ['dim', '7'])
   assert.equal(await key('9').isDisabled(), true)
-  await tools.getByText('dim 9 unavailable', { exact: true }).waitFor()
+  assert.equal(await tools.getByText('dim 9 unavailable', { exact: true }).count(), 0)
   await key('7').tap()
   await expectShape('Cdim', ['dim'])
   await key('sus').tap()
   await expectShape('Csus4', ['sus'])
   assert.equal(await key('7').isDisabled(), true)
-  await tools.getByText('sus 7 unavailable', { exact: true }).waitFor()
+  assert.equal(await tools.getByText('sus 7 unavailable', { exact: true }).count(), 0)
   await key('9').tap()
   await expectShape('Csus9', ['sus', '9'])
   await key('9').tap()
@@ -1011,10 +1019,7 @@ async function checkMobileBuilder(page, fixture) {
 
   await slot(4).tap()
   await summary.tap()
-  const types = disclosure.getByRole('group', { name: 'Other chord types' })
-  assert.deepEqual(await types.getByRole('button').allTextContents(), [
-    'aug', 'm7♭5', 'm(maj7)', 'aug7', 'sus2', 'add2', 'add9', '6/9', '6', 'm6', '11', '13',
-  ])
+  const types = disclosure.getByRole('group', { name: 'Extensions and bass options' })
   await button(types, 'add9').tap()
   await expectShape('Cadd9', [])
   await button(types, 'm7♭5').tap()
