@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09 · **Type:** dispatch · **Ledger:** 0014
 - **Branch:** `orch/0014-mobile-chord-editor` · **Worktree:** created by T3 · **Port:** 5340
-- **Base commit:** `152179dc9420e7a2aeb9663c7fcee35f2bdb5234` · **Status:** open
+- **Base commit:** `152179dc9420e7a2aeb9663c7fcee35f2bdb5234` · **Status:** closed
 - **Docs:** [Spec](../specs/0014-mobile-chord-editor.md) · [Implementation and verification](../plans/0014-mobile-chord-editor.md)
 
 ## Goal and context

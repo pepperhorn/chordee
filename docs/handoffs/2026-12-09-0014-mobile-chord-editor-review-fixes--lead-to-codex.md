@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09 · **Type:** dispatch · **Ledger:** 0014
 - **Branch:** `orch/0014-mobile-chord-editor` · **Worktree:** reuse existing T3 worktree · **Port:** 5340
-- **PR:** [#16](https://github.com/pepperhorn/chordee/pull/16) · **Reviewed head:** `ece2e6c8c353b454f4b46d79b9219ec4a0bcb0b0` · **Status:** open
+- **PR:** [#16](https://github.com/pepperhorn/chordee/pull/16) · **Reviewed head:** `ece2e6c8c353b454f4b46d79b9219ec4a0bcb0b0` · **Status:** closed
 - **Sources:** [Exact-head review](https://github.com/pepperhorn/chordee/pull/16#pullrequestreview-6249525222) · [Spec](../specs/0014-mobile-chord-editor.md) · [Plan](../plans/0014-mobile-chord-editor.md) · [Original dispatch](2026-12-09-0014-mobile-chord-editor--lead-to-codex.md). GBrain: `projects/chordee`, current item 0014.
 
 ## Goal

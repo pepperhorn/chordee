@@ -11,12 +11,12 @@ Next ID: 0015
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0014 | Type or tap chords in the mobile editor | ready | human: approve merge of PR #16 (exceeds the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | [#16](https://github.com/pepperhorn/chordee/pull/16) | `t3-71a2c415-ed5ec8d1059388b2` | `thread:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1` | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Return](https://github.com/pepperhorn/chordee/blob/2667c912c255b203a761093ccff32212964656e3/docs/handoffs/2026-12-09-0014-mobile-chord-editor--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0014 | Type or tap chords in the mobile editor | [#16](https://github.com/pepperhorn/chordee/pull/16) | `e93674ed9a604b71f040607a56f9539f03291350` | Approved and green at `2667c912`. Both review blockers fixed. Fresh merged-main Node checks, all 118 tests, and mobile-entry replay at 320/375/390px passed. The dock did not focus text on score selection or keypad Next. Physical phone keyboards remain unverified. |
 | 0013 | Petaluma keypad accidentals | [#15](https://github.com/pepperhorn/chordee/pull/15) | `9ef21db73fda9fcadec33502b4592a989ea100f4` | Reviewed `df3db2f` and hosted verify green. The mobile and compact keypad share the score’s glyphs. Merged application and tester files match the reviewed head. Fresh Node 22 install, typecheck, docs, PWA, and all 80 tests passed. |
 | 0012 | Include upper extensions in chord playback | [#13](https://github.com/pepperhorn/chordee/pull/13) | `46b9a41e6a5f5853b568e9234e42163a330e91e9` | Exact head `29e7e64` approved and green. Verified written tensions on piano and guitar and removed the duplicate Bass-off note in fitted voicings. Fresh merged-main checks passed all 80 tests. |
 | 0011 | Edit root and accidentals of a written chord | [#14](https://github.com/pepperhorn/chordee/pull/14) | `63bc77bc6eee7abd1ea18bdf9c2c2536b9c90520` | Exact head `5ceca07` approved and green. Mobile root and accidental edits preserve other chord data and are undoable. |
@@ -62,6 +62,8 @@ Next ID: 0015
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0014 merged → closed — operator approved merging green PR #16. Squash merge `e93674e` preserves reviewed app and test files. Merged-main checks and mobile-entry replay passed.
 
 - 2026-12-09 0014 ready — Sonnet [approved `2667c912c255b203a761093ccff32212964656e3`](https://github.com/pepperhorn/chordee/pull/16#pullrequestreview-6249728627). Hosted verify, 118 tests and independent browser replay passed. Waiting for merge approval.
 
