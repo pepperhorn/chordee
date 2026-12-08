@@ -1,0 +1,97 @@
+import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react"
+import { ChevronLeft } from "lucide-react"
+import { chordToNashville, formatNashville } from "@/lib/nashville"
+import type { Chord } from "@/lib/schema"
+import { useChartStore, type ChartState } from "@/lib/store"
+import { formatChord, getInheritedChord } from "@/lib/utils"
+
+type EntryDraft = {
+  selection: ChartState["ui"]["selection"]
+  chart: ChartState["chart"]
+  value: string
+  error?: string
+}
+
+const normalize = (value: string) => value.trim().replaceAll("♭", "b").replaceAll("♯", "#")
+
+export function MobileChordEntry({ previous, next }: {
+  previous?: () => void
+  next?: () => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const [draft, setDraft] = useState<EntryDraft>()
+  const chart = useChartStore((s) => s.chart)
+  const selection = useChartStore((s) => s.ui.selection)
+  const readOnly = useChartStore((s) => s.ui.readOnly)
+  const edited = draft?.selection === selection && draft?.chart === chart ? draft : undefined
+  const isNashville = chart.meta.notationDisplay === "nashville"
+  const { sectionId, measureId, beatId, slotId } = selection ?? {}
+  const section = chart.sections.find((s) => s.id === sectionId)
+  const measure = section?.measures.find((m) => m.id === measureId)
+  const beat = measure?.beats.find((b) => b.id === beatId)
+  const slot = beat?.slots.find((s) => s.id === slotId)
+
+  const displayChord = (chord: Chord | null) => {
+    if (!chord) return ""
+    return isNashville ? formatNashville(chordToNashville(chord, chart.meta.key)) : formatChord(chord)
+  }
+  const nashville = slot?.nashvilleChord ? formatNashville(slot.nashvilleChord) : ""
+  const written = slot?.noChord ? "" : isNashville
+    ? nashville || displayChord(slot?.chord ?? null)
+    : displayChord(slot?.chord ?? null) || nashville
+  const inherited = !written && !slot?.noChord && sectionId && measureId && beatId && slotId
+    ? getInheritedChord(chart, sectionId, measureId, beatId, slotId)
+    : null
+  const placeholder = !slot ? "Tap a beat" : slot.noChord ? "N.C." : inherited
+    ? `Inherited: ${displayChord(inherited.chord)}`
+    : isNashville ? "Blank · e.g. 4m7" : "Blank · e.g. C/E"
+
+  useLayoutEffect(() => {
+    if (input.current === document.activeElement) input.current?.select()
+  }, [selection])
+
+  const text = normalize(edited?.value ?? written)
+  const hasEdit = text !== normalize(written)
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const live = useChartStore.getState()
+    if (live.ui.selection !== selection || live.chart !== chart || live.ui.editMode !== "chord") return
+    if (!live.ui.readOnly && edited && hasEdit && sectionId && measureId && beatId && slotId) {
+      const result = live.applyRawChordEntry(sectionId, measureId, beatId, slotId, text, isNashville)
+      if (result.kind === "invalid") {
+        setDraft({ ...edited, error: result.error })
+        return
+      }
+    }
+    setDraft(undefined)
+    next?.()
+  }
+
+  return (
+    <form className="mobile-kb-nav" onSubmit={submit}>
+      <button type="button" className="mobile-kb-nav-btn" onClick={previous} disabled={!previous} aria-label="Previous beat">
+        <ChevronLeft size={22} aria-hidden="true" />
+      </button>
+      <label className="mobile-kb-entry">
+        <span>Type chord</span>
+        <input
+          ref={input}
+          value={edited?.value ?? written}
+          placeholder={placeholder}
+          disabled={readOnly || !slot}
+          autoCapitalize="off"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint={next ? "next" : "done"}
+          aria-invalid={!!edited?.error}
+          aria-describedby={edited?.error ? "mobile-chord-error" : written ? undefined : "mobile-chord-status"}
+          onChange={(event) => setDraft({ selection, chart, value: event.target.value })}
+        />
+      </label>
+      <button type="submit" className="mobile-kb-next" disabled={!next && (readOnly || !hasEdit)}>Next</button>
+      {!written && <span id="mobile-chord-status" className="sr-only">{placeholder}</span>}
+      {edited?.error && <p id="mobile-chord-error" role="alert">{edited.error}</p>}
+    </form>
+  )
+}
