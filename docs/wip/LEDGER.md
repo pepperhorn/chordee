@@ -11,7 +11,7 @@ Next ID: 0016
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0015 | Clarify mobile quality keys and compatible chord partials | in-review | review node:delegated-task:command%3Amcp%3A3dc297cc-b99d-4b14-9499-f2d3d04a6203%3Adelegate-task%3Achordee-0015-mobile-quality-keys-review-bb8d6d14-r2 | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | [#17](https://github.com/pepperhorn/chordee/pull/17) | `t3-d71eeabc-98bf54ef98285ddf` | `thread:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-impl-r1` | [Spec](../specs/0015-mobile-quality-keys.md) | [Plan](../plans/0015-mobile-quality-keys.md) | [Return](https://github.com/pepperhorn/chordee/blob/bb8d6d14d3b852ab3ced74457561fffd28f7ed5c/docs/handoffs/2026-12-09-0015-mobile-quality-keys--codex-to-lead.md) | 2026-12-09 |
+| 0015 | Clarify mobile quality keys and compatible chord partials | ready | human: approve merge of PR #17 (exceeds the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | [#17](https://github.com/pepperhorn/chordee/pull/17) | `t3-d71eeabc-98bf54ef98285ddf` | `thread:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-impl-r1` | [Spec](../specs/0015-mobile-quality-keys.md) | [Plan](../plans/0015-mobile-quality-keys.md) | [Return](https://github.com/pepperhorn/chordee/blob/bb8d6d14d3b852ab3ced74457561fffd28f7ed5c/docs/handoffs/2026-12-09-0015-mobile-quality-keys--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -64,6 +64,8 @@ Next ID: 0016
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0015 ready — Sonnet [approved `bb8d6d14d3b852ab3ced74457561fffd28f7ed5c`](https://github.com/pepperhorn/chordee/pull/17#pullrequestreview-6250884670). Hosted verify, all 152 tests, the full Chromium suite and both negative baselines passed as expected. Waiting for merge approval.
 
 - 2026-12-09 0015 in-review — draft #17 head `bb8d6d14d3b852ab3ced74457561fffd28f7ed5c` fixes both review blockers. Local 152 tests, full browser suite and hosted verify passed. Exact-head re-review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
