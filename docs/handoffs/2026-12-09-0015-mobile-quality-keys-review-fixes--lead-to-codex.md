@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09 · **Type:** dispatch · **Ledger:** 0015
 - **Branch:** `orch/0015-mobile-quality-keys` · **Worktree:** reuse existing T3 worktree · **Port:** 5350
-- **PR:** [#17](https://github.com/pepperhorn/chordee/pull/17) · **Reviewed head:** `8854ec2ae104ff83749034754fdfa4ea01e4811e` · **Status:** open
+- **PR:** [#17](https://github.com/pepperhorn/chordee/pull/17) · **Reviewed head:** `8854ec2ae104ff83749034754fdfa4ea01e4811e` · **Status:** closed
 - **Sources:** [Review](https://github.com/pepperhorn/chordee/pull/17#pullrequestreview-6250686607), [spec](../specs/0015-mobile-quality-keys.md), [plan](../plans/0015-mobile-quality-keys.md), [original dispatch](2026-12-09-0015-mobile-quality-keys--lead-to-codex.md).
 
 ## Review fixes

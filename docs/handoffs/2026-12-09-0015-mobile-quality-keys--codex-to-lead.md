@@ -6,7 +6,7 @@
 - **PR:** [#17, draft](https://github.com/pepperhorn/chordee/pull/17)
 - **Pinned baseline:** `f16bfd292fdc039e832c5e2112ad18dcc3e63911` · **Review regression baseline:** `8854ec2ae104ff83749034754fdfa4ea01e4811e`
 - **Tested implementation after review fixes:** `7244ae177855f1ff53ccc19446ea820668476327`
-- **Outcome:** done · **Status:** ready for exact-head re-review
+- **Outcome:** done · **Status:** closed
 
 ## Goal and scope
 

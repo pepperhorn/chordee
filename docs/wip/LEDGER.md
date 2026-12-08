@@ -11,12 +11,12 @@ Next ID: 0016
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0015 | Clarify mobile quality keys and compatible chord partials | ready | human: approve merge of PR #17 (exceeds the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0015-mobile-quality-keys` | [#17](https://github.com/pepperhorn/chordee/pull/17) | `t3-d71eeabc-98bf54ef98285ddf` | `thread:delegated-task:command%3Amcp%3A72eb5035-d33d-4c80-9d9a-e063013dd43d%3Adelegate-task%3Achordee-0015-mobile-quality-keys-impl-r1` | [Spec](../specs/0015-mobile-quality-keys.md) | [Plan](../plans/0015-mobile-quality-keys.md) | [Return](https://github.com/pepperhorn/chordee/blob/bb8d6d14d3b852ab3ced74457561fffd28f7ed5c/docs/handoffs/2026-12-09-0015-mobile-quality-keys--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0015 | Clarify mobile quality keys and compatible chord partials | [#17](https://github.com/pepperhorn/chordee/pull/17) | `041b0b62fec477feee38c91c07694315f1a9af64` | Approved and green at `bb8d6d14`. Merged app and tests match the reviewed head. Fresh Node 22 install, type check, docs, PWA and all 152 tests passed. Six-viewport Chromium suite passed on the identical reviewed app and test files. Physical phone keyboards remain unverified. |
 | 0014 | Type or tap chords in the mobile editor | [#16](https://github.com/pepperhorn/chordee/pull/16) | `e93674ed9a604b71f040607a56f9539f03291350` | Approved and green at `2667c912`. Both review blockers fixed. Fresh merged-main Node checks, all 118 tests, and mobile-entry replay at 320/375/390px passed. The dock did not focus text on score selection or keypad Next. Physical phone keyboards remain unverified. |
 | 0013 | Petaluma keypad accidentals | [#15](https://github.com/pepperhorn/chordee/pull/15) | `9ef21db73fda9fcadec33502b4592a989ea100f4` | Reviewed `df3db2f` and hosted verify green. The mobile and compact keypad share the score’s glyphs. Merged application and tester files match the reviewed head. Fresh Node 22 install, typecheck, docs, PWA, and all 80 tests passed. |
 | 0012 | Include upper extensions in chord playback | [#13](https://github.com/pepperhorn/chordee/pull/13) | `46b9a41e6a5f5853b568e9234e42163a330e91e9` | Exact head `29e7e64` approved and green. Verified written tensions on piano and guitar and removed the duplicate Bass-off note in fitted voicings. Fresh merged-main checks passed all 80 tests. |
@@ -64,6 +64,8 @@ Next ID: 0016
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0015 merged → closed — operator approved PR #17. Squash merge `041b0b6` preserves reviewed app and test files. All merged-main checks passed.
 
 - 2026-12-09 0015 ready — Sonnet [approved `bb8d6d14d3b852ab3ced74457561fffd28f7ed5c`](https://github.com/pepperhorn/chordee/pull/17#pullrequestreview-6250884670). Hosted verify, all 152 tests, the full Chromium suite and both negative baselines passed as expected. Waiting for merge approval.
 

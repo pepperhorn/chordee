@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09 · **Type:** dispatch · **Ledger:** 0015
 - **Branch:** `orch/0015-mobile-quality-keys` · **Worktree:** created by T3 · **Port:** 5350
-- **Base commit:** `ff29d64e7aac29513e5c7c40ad5248af810de5ff` · **Status:** open
+- **Base commit:** `ff29d64e7aac29513e5c7c40ad5248af810de5ff` · **Status:** closed
 
 **Revised scope:** the latest operator feedback adds compatible chord partials and one deduplicated Extensions & bass grid. The [spec](../specs/0015-mobile-quality-keys.md) and [plan](../plans/0015-mobile-quality-keys.md) supersede the palette-only scope below. The screenshot shows duplicate add2 and 6/9 entries between tensions and other chord types and their invalid stack on F9.
 
