@@ -11,7 +11,7 @@ Next ID: 0014
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0013 | [quick] Match keypad accidentals to the Petaluma score | in-review | review node:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-review-df3db2f-r1 | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | [#15](https://github.com/pepperhorn/chordee/pull/15) | `t3-dfb2c779-cab4a7ebfb166ca1` | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/df3db2f2111f978d808ee5b8d775759d7f6ea33a/docs/handoffs/2026-12-08-0013-petaluma-keypad-accidentals--codex-to-lead.md) | 2026-12-08 |
+| 0013 | [quick] Match keypad accidentals to the Petaluma score | ready | human: approve merge of PR #15 (exceeds the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0013-petaluma-keypad-accidentals` | [#15](https://github.com/pepperhorn/chordee/pull/15) | `t3-dfb2c779-cab4a7ebfb166ca1` | `thread:delegated-task:command%3Amcp%3A48b0df19-b3df-4192-b63f-783a30b9d9ff%3Adelegate-task%3Achordee-0013-petaluma-keypad-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/df3db2f2111f978d808ee5b8d775759d7f6ea33a/docs/handoffs/2026-12-08-0013-petaluma-keypad-accidentals--codex-to-lead.md) | 2026-12-08 |
 
 ## Done / closed
 
@@ -56,6 +56,8 @@ Next ID: 0014
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-08 0013 ready — Sonnet approved exact head `df3db2f2111f978d808ee5b8d775759d7f6ea33a` with [no blockers](https://github.com/pepperhorn/chordee/pull/15#pullrequestreview-6237608041). Hosted verify and the independent browser suite passed. Waiting for approval to merge above the auto-merge limit.
 
 - 2026-12-08 0013 in-review — draft #15 at `df3db2f2111f978d808ee5b8d775759d7f6ea33a`, hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
