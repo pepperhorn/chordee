@@ -11,7 +11,7 @@ Next ID: 0015
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0014 | Type or tap chords in the mobile editor | changes-requested | child node:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Athread-send%3Achordee-0014-mobile-chord-editor-review-fixes-r1 | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | [#16](https://github.com/pepperhorn/chordee/pull/16) | `t3-71a2c415-ed5ec8d1059388b2` | `thread:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1` | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Review fixes](../handoffs/2026-12-09-0014-mobile-chord-editor-review-fixes--lead-to-codex.md) | 2026-12-09 |
+| 0014 | Type or tap chords in the mobile editor | in-review | review node:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-review-2667c912-r2 | codex/gpt-6.2-sol | `orch/0014-mobile-chord-editor` | [#16](https://github.com/pepperhorn/chordee/pull/16) | `t3-71a2c415-ed5ec8d1059388b2` | `thread:delegated-task:command%3Amcp%3A80d28fb6-10d3-4e02-a797-a8cbbeb59547%3Adelegate-task%3Achordee-0014-mobile-chord-editor-impl-r1` | [Spec](../specs/0014-mobile-chord-editor.md) | [Plan](../plans/0014-mobile-chord-editor.md) | [Return](https://github.com/pepperhorn/chordee/blob/2667c912c255b203a761093ccff32212964656e3/docs/handoffs/2026-12-09-0014-mobile-chord-editor--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -59,6 +59,8 @@ Next ID: 0015
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0014 in-review — new draft #16 head `2667c912c255b203a761093ccff32212964656e3` fixes both blockers. Local 118 tests and full browser suite passed. Exact-head re-review delegated to claudeAgent/claude-sonnet-5-5 (high).
 
 - 2026-12-09 0014 changes requested — [review of `ece2e6c8`](https://github.com/pepperhorn/chordee/pull/16#pullrequestreview-6249525222) reproduced hidden bass-only harmonic edits and number-only slots treated as blank in Chords display. Same implementation task to fix both before re-review.
 
