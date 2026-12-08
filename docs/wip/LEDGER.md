@@ -58,6 +58,8 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-09 0014 scope updated — operator asked for maj/min/sus/dim/7/9 as composable top-level controls, with the rest discoverable together in Extensions & bass.
+
 - 2026-12-09 0014 dispatched — operator asked to push the interactive mobile editor concept as a real app change. Implementation route codex/gpt-6.2-sol (high). Draft PR only, no merge or deployment.
 
 - 2026-12-09 0013 merged → closed — operator approved PR #15. Squash merge `9ef21db` preserves the reviewed app and tests. Fresh merged-main checks all passed.
