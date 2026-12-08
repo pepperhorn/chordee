@@ -1,0 +1,18 @@
+# Plan 0014 — Type or tap chords in the mobile editor
+
+- **Spec:** [Mobile chord editor](../specs/0014-mobile-chord-editor.md)
+- **Base:** `main` at `152179dc9420e7a2aeb9663c7fcee35f2bdb5234`
+- **Verification:** Node 22.23.5, plain `npm ci`, then `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test`, plus the local browser replay below.
+
+## T1 — Integrate the mobile interaction into Chordee
+
+- **Depends on:** none. **Route:** implement (default).
+- **Owns:** `src/components/chord-chart/MobileBar.tsx`, `src/components/chord-chart/TouchControls.tsx`, any small mobile-only component `src/components/chord-chart/MobileChordEntry.tsx`, mobile-only integration in `src/components/chord-chart/ChartContainer.tsx`, scoped mobile dock styles in `src/styles/globals.css`, and the existing `scripts/check-editor-browser.mjs` plus its usage doc if needed. Owns receiver ack and return handoff. Read other files as needed. No changes to how the store or parser is shared unless the lead approves expanded scope.
+- **Approach:** Reuse `applyRawChordEntry` for explicit typed submissions. Reuse existing keypad/store actions for draft creation, roots, and quality. Keep the compact desktop rendering on its current path. Don't replace declarative React controls with mockup code. Avoid blur-to-write, don't store inherited prefill as explicit harmony, and derive input only from the intended live selection. Preserve raw harmony spelling at the store boundary. If accepting Unicode accidentals for typed input, normalize only at this entry surface before calling the shared action. Notice `b9#9` is a combined token supported by the parser/playback, and an existing bass-only record denotes slash text without repeating the root. Don't convert an existing display style during a no-op.
+- **Acceptance:** AC1–AC4. One disciplined implementation task owns the integrated interaction and verification and opens a draft PR against main.
+- **Verify:** Extend the published browser runner with focused regression coverage on a fresh unsigned local built-app fixture. At 320×568, 375×667, and 390×844, show a selected beat with common keys in reach, no overlap, no horizontal overflow, and no keyboard focus on selection. Enter `C/E` with the field and Next, and verify the SVG and exported JSON, slot advance and one Undo. Replay invalid text without moving, uninterrupted rapid entry via keyboard, closing/switching controls with an uncommitted draft, end-of-chart commit, blank/inherited/N.C. and read-only non-mutation, slash entry through both paths, and that separate ♭9/♯9 choices map to correct stored tokens. Preserve and retest the current six-viewport suite and desktop behavior. Test the relevant two stages on short width with a populated chart, not a fake stateless screen; record actual common button and score hit rectangles and note lack of a physical phone. No live auth, real user documents, or network writes.
+- **Broken baseline:** Run the same focused assertion on a real build of the pinned base with the updated runner or a small isolated extracted equivalent. After selecting an editable beat at 390×844, the accessible mobile chord field and the slash bass action are absent; this is the expected failure rather than a setup error. Candidate passes both routes. Separately prove the prior Petaluma, spelling and Undo checks still pass.
+
+## Deliver
+
+Run orch-deslop and reverify. Push just `orch/0014-mobile-chord-editor`, open and link a draft PR, and return the exact SHA, branch, hosted check state, screenshots or measurements from the built app, and a return handoff. No merge or deployment in this request.

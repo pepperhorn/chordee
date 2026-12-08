@@ -1,0 +1,16 @@
+# Handoff: 0014 — Type or tap chords in the mobile editor (lead → Codex)
+
+- **Date:** 2026-12-09 · **Type:** dispatch · **Ledger:** 0014
+- **Branch:** `orch/0014-mobile-chord-editor` · **Worktree:** created by T3 · **Port:** 5340
+- **Base commit:** `152179dc9420e7a2aeb9663c7fcee35f2bdb5234` · **Status:** open
+- **Docs:** [Spec](../specs/0014-mobile-chord-editor.md) · [Implementation and verification](../plans/0014-mobile-chord-editor.md)
+
+## Goal and context
+
+The operator approved pushing the demonstrated mobile editor concept as a real implementation. Keep the immediate chord keypad, add a top inline text field and explicit Next action, group beat controls, and expose Extensions & bass with the selected tensions shown on its collapsed row. Visual reference on the shared machine: `/home/shaun/.cache/chordee-mobile-concept/chordee-mobile-preview.html`. Treat that as a prototype, not a requirement to port mock data, local state or layout code. The 390px prototype typed `C/E` and advanced, and real Chromium replay found the common `m7` button visible at 320px on the prototype. GBrain `projects/chordee` covers the previous Petaluma and root-edit changes; preserve them and the 0009 short-phone menu fix.
+
+## Scope and proof
+
+The linked plan names exact file ownership and baseline and candidate checks. Return independent evidence per AC, including real schema/JSON and viewport outcomes. No new API, cloud writes, desktop redesign, merge or deployment. The only push of app code is your draft feature PR.
+
+## Receiver ack
