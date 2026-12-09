@@ -11,12 +11,12 @@ Next ID: 0025
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0024 | Set note durations on offbeat subdivisions | in-review | review node:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-review-963327c-r2 | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | [#26](https://github.com/pepperhorn/chordee/pull/26) | T3 (`t3-40b64abc-8ffac10a55760a1b`) | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Return and review fixes](https://github.com/pepperhorn/chordee/blob/963327c15e56c5dcf276aaf51f4c591d57b3772e/docs/handoffs/2026-12-10-0024-offbeat-note-durations--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0024 | Set note durations on offbeat subdivisions | [#26](https://github.com/pepperhorn/chordee/pull/26) | `84b08a123c36d8abe02d0003713b83774154f1c5` | [Approved](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269582894) and green at `963327c`. Merged app and scripts match the Chromium- and PDF-tested head. Fresh Node 22 type, docs, PWA and 266 tests passed. Older builds can drop the optional duration on re-save. No deployment or physical device verified. |
 | 0020 | Mobile speaker replay with same-harmony voicing cycle | [#25](https://github.com/pepperhorn/chordee/pull/25) | `a46fda8b0d8a0e02c58cff8aa4994423b6a8fabd` | [Approved](https://github.com/pepperhorn/chordee/pull/25#pullrequestreview-6269211958) and green at `c99cf76`. Merged app/scripts match the independently browser-tested head. Clean Node 22 checks and 250 tests pass on main. Verify used sampler MIDI, not physical audio. |
 | 0021 | Mobile extension spelling and availability | [#22](https://github.com/pepperhorn/chordee/pull/22) | `335bda504f724d670f8996d6931dd42abb712f55` | [Approved](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) and CI green at `3991d12`. Merged production source and scripts match the browser-tested head. Fresh Node 22 install, type, docs, PWA and 245 tests passed. No physical audio, device or production proof. |
 | 0023 | Connect slash stems through beams | [#24](https://github.com/pepperhorn/chordee/pull/24) | `ab39701d12391842d117729980dedc2642645899` | [Approved](https://github.com/pepperhorn/chordee/pull/24#pullrequestreview-6257852343) and green at `51e4f2c`. The merged beam replay passed at 100% and 200% and in an actual PDF with the new page compositor. Physical printing was not checked. |
@@ -74,10 +74,13 @@ Next ID: 0025
 | S25 | Export | Wrap unusually long PDF headings at a readable size. | [#23 review](https://github.com/pepperhorn/chordee/pull/23#pullrequestreview-6257827686) measured 17% at about 136 characters and a 216-character case reaching past the margin. Ordinary 56-character title regression is fixed. | M | Keeps extreme headings legible and within margins | 0022 review | new |
 | S26 | Rendering | Place marcato outside the stacked beams. | [#24 review](https://github.com/pepperhorn/chordee/pull/24#pullrequestreview-6257852343) saw overlap on base and candidate in `BeamedSlashGroup.tsx`. The stem fix did not move it. | S | Avoids overlapping articulation glyphs | 0023 review | new |
 | S27 | Notation | Keep the family key lit for written 11 and 13 chords. | [#22 review](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) saw the minor key unlit on `Abm13#11`; older upper-degree shapes already had the same gap. | S/M | Builder controls reflect the actual harmony | 0021 review | new |
+| S28 | Rhythm | Use the current bar's meter for digit-key subdivision validation. | [#26 review](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269582894) found the shortcut reads the section meter instead of the bar override. This predates #26. | S/M | Shortcuts respect local meter changes | 0024 review | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0024 merged and closed — squashed approved, green `963327c` as `84b08a1` under the operator’s green-merge instruction. Fresh merged-main verification passed 266 tests, and application and runner files match the independently browser- and PDF-tested head.
 
 - 2026-12-10 0024 re-review — [#26](https://github.com/pepperhorn/chordee/pull/26) at `963327c15e56c5dcf276aaf51f4c591d57b3772e` includes merged speaker work. The old head reproduces both blockers; fixed combined build passed 266 tests, full shared Chromium, focused mobile/rhythm and PDF. Fresh CI and exact-head Claude review gate any merge under the operator's 'Merge anything green' direction.
 

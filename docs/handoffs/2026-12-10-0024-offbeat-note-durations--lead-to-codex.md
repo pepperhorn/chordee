@@ -1,6 +1,6 @@
 # Handoff 0024 — Set note durations on offbeats (lead → Codex)
 
-- **Date:** 2026-12-10 · **Type:** dispatch · **Status:** open
+- **Date:** 2026-12-10 · **Type:** dispatch · **Status:** closed
 - **Ledger:** 0024 · **Spec:** [Offbeat durations](../specs/0024-eighth-quarter-eighth.md) · **Plan:** [Implementation](../plans/0024-eighth-quarter-eighth.md)
 - **Branch:** `orch/0024-offbeat-note-durations` · **Worktree:** created by T3 · **Port:** 5440
 - **Base:** `335bda504f724d670f8996d6931dd42abb712f55` · **Implementer:** codex/gpt-6.2-sol (high)

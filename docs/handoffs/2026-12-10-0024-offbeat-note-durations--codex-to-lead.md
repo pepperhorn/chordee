@@ -48,3 +48,7 @@ The old head accepted straight durations inside an eighth-triplet beat, or a hol
 The rest, N.C. and triplet shortcuts now show success only after the store commits the edit. The compact chord controls use the same gate. The focused regression reproduced the old enabled eighth duration, and a separate scratch run reproduced the misleading “Rest added” toast. The revised replay keeps the triplet number and the actual warning for all three blocked keyboard actions.
 
 Combined with the merged speaker work at `a46fda8`, Node 22 checks pass with 266 tests. The focused Chromium replay passed at 320px and 390px, including JSON reopen, read-only and downloaded PDF rasters. The full shared Chromium suite also passed on the combined build. No physical device, audio or live checks.
+
+## Closeout
+
+[PR #26](https://github.com/pepperhorn/chordee/pull/26) was [approved](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269582894) and green at `963327c`, then squash-merged as `84b08a1`. The merged application and runners match the Chromium- and PDF-tested head. A clean Node 22.23.5 install on merged main passed type, docs, PWA and all 266 unit tests. Older builds can drop `duration` when re-saving. Deployment and physical-device behavior were not verified.
