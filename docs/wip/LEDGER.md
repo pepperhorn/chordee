@@ -5,13 +5,15 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0023
+Next ID: 0025
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0022 | PDF page fit and optional scaling | blocked | review provider: Claude weekly quota, resets 20:00 Sydney | codex/gpt-6.2-sol | `orch/0022-pdf-page-fit` | [#23](https://github.com/pepperhorn/chordee/pull/23) | T3 (`t3-42aedaa3-b23680f8d856fbd8`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0022-pdf-page-fit-impl-r1` | [Spec](../specs/0022-pdf-page-fit.md) | [Plan](../plans/0022-pdf-page-fit.md) | [Return](https://github.com/pepperhorn/chordee/blob/4c9a68aa152a294a716c58adbaba8e1f7d164f19/docs/handoffs/2026-12-09-0022-pdf-page-fit--codex-to-lead.md) | 2026-12-09 |
+| 0024 | Rhythm shortcut for eighth–quarter–eighth | planned | dependency: 0021 mobile drawer, 0022 PDF fit, 0023 beam joins | — | `orch/0024-eighth-quarter-eighth` | — | — | — | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | — | 2026-12-09 |
+| 0023 | [quick] Connect slash stems through beams | dispatched | child node:delegated-task:command%3Amcp%3Ab6801848-b3dd-455f-aee4-53275e8902be%3Adelegate-task%3Achordee-0023-connect-beam-stems-impl-r1 | codex/gpt-6.2-sol | `orch/0023-connect-beam-stems` | — | T3 | `thread:delegated-task:command%3Amcp%3Ab6801848-b3dd-455f-aee4-53275e8902be%3Adelegate-task%3Achordee-0023-connect-beam-stems-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-09-0023-connect-beam-stems--lead-to-codex.md) | 2026-12-09 |
+| 0022 | PDF page fit and optional scaling | changes-requested | lead: fix long-title Auto export and reverify | codex/gpt-6.2-sol | `orch/0022-pdf-page-fit` | [#23](https://github.com/pepperhorn/chordee/pull/23) | T3 (`t3-42aedaa3-b23680f8d856fbd8`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0022-pdf-page-fit-impl-r1` | [Spec](../specs/0022-pdf-page-fit.md) | [Plan](../plans/0022-pdf-page-fit.md) | [Return](https://github.com/pepperhorn/chordee/blob/4c9a68aa152a294a716c58adbaba8e1f7d164f19/docs/handoffs/2026-12-09-0022-pdf-page-fit--codex-to-lead.md) | 2026-12-09 |
 | 0021 | Mobile extension spelling and availability | blocked | dependency: #21 navigation landing, then shared browser integration and review | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Return](https://github.com/pepperhorn/chordee/blob/d37999d706487d99e2ed1474734061b92c02a6b3/docs/handoffs/2026-12-09-0021-mobile-extension-spelling--codex-to-lead.md) | 2026-12-09 |
 | 0020 | Mobile speaker replay with voicing cycle | planned | dependency: 0018 and 0019 | — | `orch/0020-replay-chord-voicing` | — | — | — | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | — | 2026-12-09 |
 | 0019 | [quick] Match mobile beat navigation chevrons | blocked | review provider: Claude weekly quota, resets 20:00 Sydney | codex/gpt-6.2-sol | `orch/0019-mobile-navigation-icons` | [#21](https://github.com/pepperhorn/chordee/pull/21) | T3 (`t3-19095925-9e357bfac291b791`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/afc9ef7acb9547c62db7f24d6150f9b036b467ba/docs/handoffs/2026-12-09-0019-mobile-navigation-icons--codex-to-lead.md) | 2026-12-09 |
@@ -73,6 +75,14 @@ Next ID: 0023
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0024 planned — operator confirmed the exact eighth–quarter–eighth figure across beats 1 and 2. Queue behind the overlapping drawer, PDF and beam changes.
+
+- 2026-12-09 0023 dispatched — phone screenshots show disconnected outer beam on sixteenths and stepped joins. Fix existing slash-beam geometry.
+
+- 2026-12-09 0022 changes requested at `8cba061` — [review](https://github.com/pepperhorn/chordee/pull/23#pullrequestreview-6257650867) reproduced a 50-character title blocking an otherwise fitting chart in Auto. Fit the header independently of the bar-scaling toggle, add the focused regression and rerun exact-head verification.
+
+- 2026-12-09 0022 merge authorized when green — operator approved [#23](https://github.com/pepperhorn/chordee/pull/23) conditional on CI and independent review. Updated branch to `b838f24` (only ledger changes over prior tested head). New head `8cba061cb6702c3c1cc8f11450af15f5a915694f`, exact-head review with claudeAgent/claude-sonnet-5-5 (high), fresh CI triggered.
 
 - 2026-12-09 0022 tracked — [#23](https://github.com/pepperhorn/chordee/pull/23) at `4c9a68aa152a294a716c58adbaba8e1f7d164f19`. Hosted verify is green. Checked the downloaded sample is one 595.28 × 841.89 pt page. Return evidence covers native 4–4 / 4–4 at 18 pt margins, dense scaling, selection, and offline. Independent review awaits the same reported 20:00 Sydney quota reset as 0018 and 0019.
 
