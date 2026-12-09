@@ -37,3 +37,7 @@ The stem and polygon share the same outer-edge calculation, so SMuFL changes kee
 Chromium touch emulation and local PDF output only. No physical phone, physical print, live app or deployment checks. No open questions.
 
 GBrain `projects/chordee` describes the shared SVG and PDF path. No item-specific beam rule was found. No GBrain write-back from this implementer.
+
+## Closeout
+
+Merged as `ab39701`. Combined main passed 188 tests, the full browser suite and focused beam proof in a downloaded PDF with the new compositor. No physical print check.

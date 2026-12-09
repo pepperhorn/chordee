@@ -49,3 +49,7 @@ Compare the resolved harmony in consecutive store snapshots, not its formatted s
 The operator's chart, browser and load state are unknown. This proves local UI and MIDI behavior, not sample delivery, browser autoplay on a physical device or audible sound. No credentials, live writes, deploy, merge or PR watching. No open implementation question.
 
 GBrain context read: `projects/chordee`. The lead can record the separate warm-notation, Clear/N.C. and async failure modes after review.
+
+## Closeout
+
+Merged as `4533aa5`. Combined main passed 188 tests. The focused sampler replay passed with the test-only updated Next locator in scratch. The durable selector alignment is in 0021. No audible device proof.

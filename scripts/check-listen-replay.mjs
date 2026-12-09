@@ -163,7 +163,7 @@ async function checkControls(phone) {
   const dock = page.locator('.mobile-keyboard')
   const field = dock.getByRole('textbox', { name: 'Type chord' })
   await field.fill('not a chord')
-  await dock.getByRole('button', { name: 'Next', exact: true }).tap()
+  await dock.getByRole('button', { name: /^(?:Next|Next beat)$/ }).tap()
   await dock.getByRole('alert').waitFor()
   assert.deepEqual(await notes(), [])
 

@@ -467,7 +467,7 @@ async function checkEditor() {
     assert.equal(await chordField(sharedTools).isDisabled(), true)
     assert.equal((await sharedScore.locator('.chord-symbol').first().textContent()).trim(), 'Cm7')
     await extensions(sharedTools).locator('summary').click()
-    assert.equal(await sharedTools.getByLabel('Slash bass', { exact: true }).isDisabled(), true)
+    assert.equal(await slashBass(sharedTools).isDisabled(), true)
     await button(sharedTools, 'Next beat').click()
     assert.equal(await chordField(sharedTools).getAttribute('placeholder'), 'Inherited: Cm7')
     await button(shared, 'Editor menu').click()
@@ -501,6 +501,10 @@ function chordField(tools) {
 
 function extensions(tools) {
   return tools.locator('details').filter({ hasText: 'Extensions & bass' })
+}
+
+function slashBass(scope, baseline = false) {
+  return scope.getByLabel(baseline ? 'Slash bass' : 'Slash bass / Over', { exact: true })
 }
 
 async function assertQualityButtonsEnabled(tools, expected = []) {
@@ -719,10 +723,10 @@ async function exportMobileChart(page, file) {
   return JSON.parse(await readFile(file, 'utf8'))
 }
 
-async function mobileEntryContract(tools) {
+async function mobileEntryContract(tools, baseline) {
   const observed = {
     chordField: await chordField(tools).count(),
-    slashBass: await tools.getByLabel('Slash bass', { exact: true }).count(),
+    slashBass: await slashBass(tools, baseline).count(),
   }
   return {
     observed,
@@ -796,7 +800,7 @@ async function checkMobileEntry(browser, baseline = false) {
     }
     await selectSlot(0)
     await button(tools, 'C').waitFor()
-    const contract = await mobileEntryContract(tools)
+    const contract = await mobileEntryContract(tools, baseline)
     if (baseline) {
       assert.throws(contract.assertPresent, /Mobile entry surfaces missing/)
       assert.deepEqual(contract.observed, { chordField: 0, slashBass: 0 })
@@ -1048,7 +1052,7 @@ async function checkMobileBuilder(page, fixture) {
   const undo = button(tools, 'Undo')
   const disclosure = extensions(tools)
   const summary = disclosure.locator('summary')
-  const bass = disclosure.getByLabel('Slash bass', { exact: true })
+  const bass = slashBass(disclosure)
   const slot = (index) => page.locator('#chart-area .slot-hit-area').nth(index)
   const chord = page.locator('#chart-area .slot-group--selected .chord-symbol')
   const expectShape = async (text, pressed) => {
@@ -1141,9 +1145,11 @@ async function checkMobileBuilder(page, fixture) {
   await expectShape('C#9', ['maj'])
   await button(disclosure, '♭9').tap()
   await button(disclosure, '♭5').tap()
-  await button(disclosure, 'no5').tap()
-  assert.equal(await button(disclosure, '♭5').getAttribute('aria-pressed'), 'false')
+  assert.equal(await button(disclosure, 'no5').isDisabled(), true)
+  assert.equal(await button(disclosure, '♭5').getAttribute('aria-pressed'), 'true')
   await button(disclosure, '♯5').tap()
+  assert.equal(await button(disclosure, '♭5').getAttribute('aria-pressed'), 'false')
+  assert.equal(await button(disclosure, 'no5').isDisabled(), true)
   assert.equal(await button(disclosure, 'no5').getAttribute('aria-pressed'), 'false')
   await bass.selectOption('Gb')
   await summary.tap()
@@ -1230,7 +1236,7 @@ async function checkMobileReviewFixes(browser, baseline = false) {
     originals[1].slash = { ...originals[1].slash, articulation: 'accent', stemDirection: 'down' }
     const shown = (selector) => Promise.all([current(selector), field.inputValue()])
     const extensionSummary = extensions(tools).locator('summary')
-    const bass = tools.getByLabel('Slash bass', { exact: true })
+    const bass = slashBass(tools, baseline)
     const expectedBass = ['/E', 'C7/E', 'Cm7/E', 'Dm7/E'].map((text) => [text, text])
     const bassOnly = { root: 'C', quality: 'maj', bass: 'E', bassOnly: true }
     const editedBass = { root: 'D', quality: 'min7', bass: 'E' }

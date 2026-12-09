@@ -5,9 +5,9 @@ import { useChartStore, type ChartState } from "@/lib/store"
 import { chordToNashville, nashvilleToChord } from "@/lib/nashville"
 import { isBuilderQuality, mobileChordBuilder } from "@/lib/mobileChordBuilder"
 import {
-  changeMobileExtension, changeMobileQuality, isAddQuality, mobileExtensionPressed, mobileNinthToRestore,
+  changeMobileExtension, changeMobileQuality, isAddQuality, mobileExtensionPressed, mobileNinthToRestore, mobileUpperDegree,
 } from "@/lib/mobileChordPartials"
-import { formatChord, getInheritedChord, getQualitySymbol } from "@/lib/utils"
+import { formatChord, getInheritedChord, getQualitySymbol, isLegacyAugmentedTriad } from "@/lib/utils"
 import type { Chord, Division } from "@/lib/schema"
 
 const DIVISIONS: { div: Division; label: string; symbol: string }[] = [
@@ -57,17 +57,16 @@ const QUALITIES = [
 ]
 
 const prettyAccidentals = (text: string) => text.replaceAll("b", "♭").replaceAll("#", "♯")
-const isUpperBase = (token: string) => token === "11" || token === "13"
 
 const ADVANCED_KEYS: { token: string; label: string; variants?: string[] }[] = [
   ...EXT_CYCLES.flatMap(({ label, variants }) => [
-    ...(isUpperBase(label) ? [{ token: label, label }] : []),
+    ...(mobileUpperDegree(label) ? [{ token: label, label }] : []),
     ...variants.filter((token) => token !== "b9#9" && token !== "6/9")
       .map((token) => ({ token, variants, label: prettyAccidentals(token) })),
   ]),
   { token: "add9", variants: ["add9"], label: "add9" },
   ...CHORD_QUALITIES.filter((quality) =>
-    !isUpperBase(quality) && !isBuilderQuality(quality) && !isAddQuality(quality))
+    !mobileUpperDegree(quality) && !isBuilderQuality(quality) && !isAddQuality(quality))
     .map((token) => ({ token, label: prettyAccidentals(getQualitySymbol(token)) })),
 ]
 
@@ -372,6 +371,8 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   if (!compact && editMode === "chord") {
     const quality = writtenChord?.quality
     const partials = { quality, extensions: activeExtensions }
+    const upperDegree = mobileUpperDegree(quality)
+    const legacyAug = isLegacyAugmentedTriad(quality, activeExtensions)
     const keys = mobileChordBuilder(quality)
     const naturalNinth = mobileNinthToRestore(quality, activeExtensions)
     const modifiers = [...activeExtensions, ...(bass ? [`/${bass}`] : [])]
@@ -410,7 +411,8 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
           </summary>
           <div className="mobile-chord-options mobile-chord-advanced" role="group" aria-label="Extensions and bass options">
             {ADVANCED_KEYS.map(({ token, label, variants }) => {
-              const active = quality === token || mobileExtensionPressed(activeExtensions, token === "69" ? "6/9" : token)
+              const active = quality === token || upperDegree === token || (token === "aug" && legacyAug) ||
+                mobileExtensionPressed(activeExtensions, token === "69" ? "6/9" : token)
               const change = variants
                 ? changeMobileExtension(partials, token, variants)
                 : changeMobileQuality(partials, token)
@@ -418,7 +420,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                 <button
                   key={token}
                   type="button"
-                  className={`${active ? btnActiveClass : btnClass} ${btnH}${isUpperBase(token) ? " col-start-1" : ""}`}
+                  className={`${active ? btnActiveClass : btnClass} ${btnH}${mobileUpperDegree(token) ? " col-start-1" : ""}`}
                   aria-pressed={active}
                   disabled={!canSelectQuality || !change}
                   onClick={() => { if (change) changePartials(change) }}
@@ -428,7 +430,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
               )
             })}
             <div className="mobile-chord-bass">
-              <label htmlFor="mobile-slash-bass">Slash bass</label>
+              <label htmlFor="mobile-slash-bass">Slash bass / Over</label>
               {bassUnavailable && <span id="mobile-bass-note" className="sr-only">Not used in Nashville numbers</span>}
               <select
                 id="mobile-slash-bass"
