@@ -48,6 +48,11 @@ function notesOn(instrument: keyof typeof instruments): number[] {
 }
 
 describe("MIDI sent by playChord", () => {
+  it("does not send notes for a superseded audition", async () => {
+    await expect(playChord(chordFor("C9"), 0, "piano", true, () => false)).resolves.toBeNull()
+    expect(played).toEqual([])
+  })
+
   it.each(["piano", "guitar"] as const)("plays Ebmaj7b9 with Fb5 on %s", async (instrument) => {
     await playChord(chordFor("Ebmaj7b9"), 0, instrument)
 
@@ -122,7 +127,9 @@ describe("MIDI sent by playChord", () => {
       const labels = new Set<string>()
       for (let index = 0; index < 12; index++) {
         played.length = 0
-        const { voicingLabel } = await playChord(chord, index, instrument)
+        const result = await playChord(chord, index, instrument)
+        if (!result) throw new Error("Audition was unexpectedly cancelled")
+        const { voicingLabel } = result
         expect(voicingLabel, symbol).toBeTruthy()
         labels.add(voicingLabel)
         const midi = notesOn(instrument)
