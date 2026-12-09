@@ -20,6 +20,15 @@ interface BeamedSlashGroupProps {
   articulations?: string[]
   rests?: boolean[]
   stemDirection?: "up" | "down"
+  figure?: FigureNote[]
+}
+
+export interface FigureNote {
+  index: number
+  cx: number
+  isRest: boolean
+  articulation: string
+  levels: number
 }
 
 /** Rest glyph appropriate to each beamed division. */
@@ -35,7 +44,7 @@ function restGlyphFor(division: string): SmuflGlyphName {
   }
 }
 
-function beamLevels(division: string): number {
+export function beamLevels(division: string): number {
   switch (division) {
     case "eighth":
     case "eighthTriplet":
@@ -59,6 +68,7 @@ export function BeamedSlashGroup({
   articulations = [],
   rests = [],
   stemDirection = "up",
+  figure,
 }: BeamedSlashGroupProps) {
   const metrics = useGlyphMetrics()
   const musicFont = useFontConfigField("clef")
@@ -75,20 +85,21 @@ export function BeamedSlashGroup({
   const BEAM_PITCH = metrics.beamThickness + metrics.beamSpacing
 
   const levels = beamLevels(division)
-  if (levels === 0 || slotCount <= 1) return null
+  if (!figure && (levels === 0 || slotCount <= 1)) return null
 
   const isUp = stemDirection === "up"
   const beamDirection = isUp ? -1 : 1
   const slotWidth = width / slotCount
 
-  const notes = Array.from({ length: slotCount }, (_, i) => ({
+  const notes = figure ?? Array.from({ length: slotCount }, (_, i) => ({
     index: i,
     cx: i * slotWidth + slotWidth / 2,
     isRest: rests[i] ?? false,
     articulation: articulations[i] ?? "none",
+    levels,
   }))
   const activeNotes = notes.filter((note) => !note.isRest)
-  const drawnLevels = activeNotes.length >= 2 ? levels : 0
+  const isBeamed = activeNotes.length >= 2
 
   const nhY = -NH_HEIGHT / 2
 
@@ -96,10 +107,32 @@ export function BeamedSlashGroup({
   const beamY = stemStartY + beamDirection * STEM_LENGTH
   const beamInnerY = (level: number) => beamY + beamDirection * level * BEAM_PITCH
   const beamOuterY = (level: number) => beamInnerY(level) + beamDirection * BEAM_THICKNESS
-  const stemEndY = drawnLevels ? beamOuterY(drawnLevels - 1) : beamY
-
-  // Stem attaches at right edge (up) or left edge (down) of notehead
   const stemAttachX = (nhX: number) => isUp ? nhX + NH_WIDTH : nhX
+  const noteStemX = (note: FigureNote) => stemAttachX(note.cx - NH_WIDTH / 2)
+  const beams = []
+  if (isBeamed) {
+    const maxLevels = Math.max(...activeNotes.map((note) => note.levels))
+    for (let level = 0; level < maxLevels; level++) {
+      for (let i = 0; i < activeNotes.length; i++) {
+        const first = activeNotes[i]
+        if (first.levels <= level) continue
+        let last = i
+        while (activeNotes[last + 1]?.levels > level) last++
+        const sx = noteStemX(first)
+        let x1 = sx - STEM_THICKNESS / 2
+        let x2 = noteStemX(activeNotes[last]) + STEM_THICKNESS / 2
+        if (last === i) {
+          const neighbor = activeNotes[i + 1] ?? activeNotes[i - 1]
+          const distance = noteStemX(neighbor) - sx
+          const hook = Math.sign(distance) * Math.min(7, Math.abs(distance) / 3)
+          x1 = Math.min(x1, sx + hook)
+          x2 = Math.max(x2, sx + hook)
+        }
+        beams.push({ level, x1, x2 })
+        i = last
+      }
+    }
+  }
 
   return (
     <g
@@ -108,6 +141,7 @@ export function BeamedSlashGroup({
       data-slot-count={slotCount}
       data-stem-direction={stemDirection}
       transform={`translate(${x}, ${y})`}
+      pointerEvents="none"
     >
       {notes.map((note) => {
         if (note.isRest) {
@@ -132,7 +166,7 @@ export function BeamedSlashGroup({
         const sx = stemAttachX(nhX)
 
         return (
-          <g key={note.index} className="beamed-slash-note" data-slot-index={note.index}>
+          <g key={note.index} className="beamed-slash-note" data-slot-index={note.index} data-flag-count={note.levels}>
             {/* Slash notehead */}
             <line
               className="beamed-slash-notehead"
@@ -151,10 +185,18 @@ export function BeamedSlashGroup({
               x1={sx}
               y1={stemStartY}
               x2={sx}
-              y2={stemEndY}
+              y2={isBeamed ? beamOuterY(note.levels - 1) : beamY}
               stroke="currentColor"
               strokeWidth={STEM_THICKNESS}
             />
+
+            {figure && !isBeamed && (
+              <text className="slash-flag" x={sx} y={beamY} fontSize={32}
+                fontFamily={`${musicFont}, Petaluma, Bravura, serif`} fill="currentColor">
+                {/* SMuFL flag8thUp through flag32ndDown are adjacent up/down pairs. */}
+                {String.fromCodePoint(0xE240 + 2 * (note.levels - 1) + (isUp ? 0 : 1))}
+              </text>
+            )}
 
             {/* Articulations — placed opposite to stems */}
             {note.articulation === "accent" && (
@@ -200,18 +242,13 @@ export function BeamedSlashGroup({
       })}
 
       {/* Beam polygons */}
-      {Array.from({ length: drawnLevels }, (_, level) => {
-        const first = activeNotes[0]
-        const last = activeNotes[activeNotes.length - 1]
-
-        const x1 = stemAttachX(first.cx - NH_WIDTH / 2) - STEM_THICKNESS / 2
-        const x2 = stemAttachX(last.cx - NH_WIDTH / 2) + STEM_THICKNESS / 2
+      {beams.map(({ x1, x2, level }) => {
         const innerY = beamInnerY(level)
         const outerY = beamOuterY(level)
 
         return (
           <polygon
-            key={level}
+            key={`${level}-${x1}`}
             className={`beamed-slash-beam beamed-slash-beam--level-${level + 1}`}
             points={`${x1},${innerY} ${x2},${innerY} ${x2},${outerY} ${x1},${outerY}`}
             fill="currentColor"
@@ -220,7 +257,7 @@ export function BeamedSlashGroup({
       })}
 
       {/* Triplet number */}
-      {(division === "eighthTriplet" || division === "sixteenthTriplet" || division === "quarterTriplet") && (
+      {!figure && (division === "eighthTriplet" || division === "sixteenthTriplet" || division === "quarterTriplet") && (
         <text
           className="beamed-slash-triplet-number"
           x={width / 2}

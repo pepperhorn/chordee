@@ -1,3 +1,5 @@
+import type { SlashDuration } from "../schema"
+
 export interface PrintLayoutOptions {
   allowScaling: boolean
   showLyrics: boolean
@@ -115,6 +117,7 @@ export interface LayoutSlot {
     rest: boolean
     stem: boolean
     stemDirection: "up" | "down"
+    rhythm?: { duration?: SlashDuration; covered: boolean; ticks: number; step: number }
   }
 }
 

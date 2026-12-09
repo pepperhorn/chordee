@@ -8,7 +8,8 @@ import {
   changeMobileExtension, changeMobileQuality, isAddQuality, mobileExtensionPressed, mobileNinthToRestore, mobileUpperDegree,
 } from "@/lib/mobileChordPartials"
 import { formatChord, getInheritedChord, getQualitySymbol, isLegacyAugmentedTriad } from "@/lib/utils"
-import type { Chord, Division } from "@/lib/schema"
+import type { Chord, Division, SlashDuration } from "@/lib/schema"
+import { measureMeter, measureRhythm } from "@/lib/slashRhythm"
 
 const DIVISIONS: { div: Division; label: string; symbol: string }[] = [
   { div: "whole", label: "Whole", symbol: "𝅝" },
@@ -17,6 +18,13 @@ const DIVISIONS: { div: Division; label: string; symbol: string }[] = [
   { div: "eighth", label: "8th", symbol: "♪" },
   { div: "sixteenth", label: "16th", symbol: "♬" },
   { div: "thirtySecond", label: "32nd", symbol: "𝅘𝅥𝅰" },
+]
+
+const NOTE_DURATIONS: { value?: SlashDuration; label: string }[] = [
+  { value: "quarter", label: "Quarter" },
+  { value: "eighth", label: "Eighth" },
+  { value: "sixteenth", label: "Sixteenth" },
+  { label: "Grid" },
 ]
 
 const CHORD_ROOTS = ["C", "D", "E", "F", "G", "A", "B"]
@@ -90,6 +98,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const readOnly = useChartStore((s) => s.ui.readOnly)
   const editMode = useChartStore((s) => s.ui.editMode)
   const setBeatDivision = useChartStore((s) => s.setBeatDivision)
+  const setSlashDuration = useChartStore((s) => s.setSlashDuration)
   const updateSlot = useChartStore((s) => s.updateSlot)
   const setSlotChord = useChartStore((s) => s.setSlotChord)
   const setSlotNashville = useChartStore((s) => s.setSlotNashville)
@@ -101,12 +110,9 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const canRedo = useChartStore((s) => s.canRedo())
   const chart = useChartStore((s) => s.chart)
 
-  const currentBeat = (() => {
-    if (!selection?.beatId) return null
-    const sec = chart.sections.find((s) => s.id === selection.sectionId)
-    const mea = sec?.measures.find((m) => m.id === selection.measureId)
-    return mea?.beats.find((b) => b.id === selection.beatId) ?? null
-  })()
+  const currentSection = chart.sections.find((s) => s.id === selection?.sectionId)
+  const currentMeasure = currentSection?.measures.find((m) => m.id === selection?.measureId)
+  const currentBeat = currentMeasure?.beats.find((b) => b.id === selection?.beatId)
   const currentSlot = (() => {
     if (!selection?.slotId || !currentBeat) return null
     return currentBeat.slots.find((s) => s.id === selection.slotId) ?? null
@@ -115,6 +121,11 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const currentArt = currentSlot?.slash.articulation ?? "none"
   const isRest = currentSlot?.slash.rest ?? false
   const isTied = currentSlot?.slash.tied ?? false
+  const duration = currentSlot?.slash.duration
+  const rhythm = editMode === "rhythm" && currentMeasure && currentSection && currentSlot
+    ? measureRhythm(currentMeasure, measureMeter(currentSection, currentMeasure)) : null
+  const covered = !!currentSlot && rhythm?.slots.get(currentSlot.id)?.covered
+  const canEditSlash = !readOnly && !!currentSlot && !covered
   const stemDir = currentSlot?.slash.stemDirection ?? "up"
   const isNC = currentSlot?.noChord ?? false
   const isNashville = chart.meta.notationDisplay === "nashville"
@@ -142,6 +153,11 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const handleDivision = (div: Division) => {
     if (!selection?.beatId || !selection.sectionId || !selection.measureId) return
     setBeatDivision(selection.sectionId, selection.measureId, selection.beatId, div)
+  }
+
+  const handleDuration = (next?: SlashDuration) => {
+    if (!selection?.measureId || !selection.beatId || !selection.slotId) return
+    setSlashDuration(selection.sectionId, selection.measureId, selection.beatId, selection.slotId, next)
   }
 
   const handleRest = () => {
@@ -498,11 +514,14 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
       {/* Rhythm mode controls */}
       {editMode === "rhythm" && (
         <div className={`touch-ctrl-rhythm ${pad} ${space}`}>
-          {/* Subdivisions */}
-          <div className={`touch-ctrl-row grid grid-cols-6 ${gap}`}>
+          <div className="text-xs text-muted-foreground">Subdivision grid</div>
+          <div role="group" aria-label="Subdivision grid" className={`touch-ctrl-row grid grid-cols-6 ${gap}`}>
             {DIVISIONS.map((d) => (
               <button
                 key={d.div}
+                aria-label={d.label}
+                aria-pressed={currentDiv === d.div}
+                disabled={readOnly || !currentBeat}
                 className={currentDiv === d.div ? `${btnActiveClass} ${btnHLg}` : `${btnClass} ${btnHLg}`}
                 onClick={() => handleDivision(d.div)}
               >
@@ -511,19 +530,33 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
             ))}
           </div>
 
+          <div className="text-xs text-muted-foreground">Note duration{covered ? " · Held from an earlier note" : ""}</div>
+          <div role="group" aria-label="Note duration" className={`touch-ctrl-row grid grid-cols-4 ${gap}`}>
+            {NOTE_DURATIONS.map(({ value, label }) => (
+              <button
+                key={label}
+                aria-pressed={!!currentSlot && !covered && duration === value}
+                disabled={!canEditSlash || (value !== undefined
+                  ? !currentSlot || !rhythm?.canSet(currentSlot.id, value) : duration === undefined)}
+                className={`${duration === value && canEditSlash ? btnActiveClass : btnClass} ${btnH} disabled:opacity-50`}
+                onClick={() => handleDuration(value)}
+              >{label}</button>
+            ))}
+          </div>
+
           {/* Actions row */}
           <div className={`touch-ctrl-row grid grid-cols-6 ${gap}`}>
-            <button className={isRest ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={handleRest}>Rest</button>
-            <button className={isTied ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={handleTie}>Tie</button>
+            <button className={`${isRest ? btnActiveClass : btnClass} ${btnH} disabled:opacity-50`} disabled={!canEditSlash || !!duration} onClick={handleRest}>Rest</button>
+            <button className={`${isTied ? btnActiveClass : btnClass} ${btnH} disabled:opacity-50`} disabled={!canEditSlash || !!duration} onClick={handleTie}>Tie</button>
             <button className={stemDir === "down" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={handleStemFlip}>Flip</button>
-            <button className={currentArt === "accent" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("accent")}>&gt;</button>
-            <button className={currentArt === "staccato" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("staccato")}>.</button>
-            <button className={currentArt === "marcato" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("marcato")}>^</button>
+            <button disabled={!canEditSlash} className={currentArt === "accent" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("accent")}>&gt;</button>
+            <button disabled={!canEditSlash} className={currentArt === "staccato" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("staccato")}>.</button>
+            <button disabled={!canEditSlash} className={currentArt === "marcato" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("marcato")}>^</button>
           </div>
 
           {/* Tools row */}
           <div className={`touch-ctrl-row grid grid-cols-5 ${gap}`}>
-            <button className={currentArt === "legato" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("legato")}>–</button>
+            <button disabled={!canEditSlash} className={currentArt === "legato" ? `${btnActiveClass} ${btnH}` : `${btnClass} ${btnH}`} onClick={() => handleArticulation("legato")}>–</button>
             <button className={`${btnClass} ${btnH}`} onClick={() => setActiveInput("timesig")}>T.S.</button>
             <button className={`${btnClass} ${btnH}`} onClick={() => setActiveInput("keysig")}>Key</button>
             <button className={`${btnClass} ${btnH}`} onClick={undo}>Undo</button>

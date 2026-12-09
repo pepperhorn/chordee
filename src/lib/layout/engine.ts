@@ -4,6 +4,7 @@ import { chordToNashville, formatNashville } from "../nashville"
 import { measurementCache } from "./cache"
 import { justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
+import { hasAuthoredDuration, measureRhythm } from "../slashRhythm"
 import {
   DIVISION_MULTIPLIERS,
   MIN_BEAT_WIDTH,
@@ -134,6 +135,7 @@ interface BarInfo {
   section: Section
   measureId: string
   measure: Measure
+  meter: Section["timeSignature"]
   beatWidths: number[]
   naturalWidth: number
   /** Tightest width before chord text / lyrics collide — used for line breaking. */
@@ -154,7 +156,9 @@ function computeBarWidths(
   const { barPaddingX } = config.spacing
 
   for (const section of chart.sections) {
+    let meter = section.timeSignature
     for (const measure of section.measures) {
+      meter = measure.timeSignature ?? meter
       const beats = measure.beats.map((beat) =>
         computeBeatWidth(beat, chordWidths, lyricWidths, config)
       )
@@ -170,6 +174,7 @@ function computeBarWidths(
         section,
         measureId: measure.id,
         measure,
+        meter,
         beatWidths,
         naturalWidth,
         minWidth,
@@ -212,7 +217,7 @@ function computePrintBars(chart: ChordChart, config: LayoutConfig, print: NonNul
       const { start, end } = getMeasureBarlineWidths(measure)
       const width = beatWidths.reduce((sum, beat) => sum + beat, 0) + start + end + config.spacing.barPaddingX * 2
       bars.push({
-        sectionId: section.id, section, measureId: measure.id, measure, beatWidths,
+        sectionId: section.id, section, measureId: measure.id, measure, meter, beatWidths,
         minWidth: width, naturalWidth: width, print: { timeSignature: showMeter ? meter : undefined, timeWidth },
       })
     }
@@ -462,6 +467,7 @@ function buildLayoutResult(
 
       let beatX = barPaddingX + startBarlineW
       const layoutBeats: LayoutBeat[] = []
+      const rhythm = hasAuthoredDuration(bar.measure) ? measureRhythm(bar.measure, bar.meter) : null
 
       for (let bi = 0; bi < bar.measure.beats.length; bi++) {
         const beat = bar.measure.beats[bi]
@@ -541,6 +547,7 @@ function buildLayoutResult(
               rest: slot.slash.rest,
               stem: slot.slash.stem,
               stemDirection: slot.slash.stemDirection,
+              rhythm: rhythm?.slots.get(slot.id),
             },
           }
         })

@@ -10,6 +10,7 @@ import type {
   Chord,
   NashvilleChord,
   Division,
+  SlashDuration,
   TimeSignature,
   ChartMeta,
 } from "./schema"
@@ -36,6 +37,15 @@ import {
   type ChordEntryResolution,
 } from "./chordParser"
 import { findEffectiveChord } from "./utils"
+import {
+  hasAuthoredDuration,
+  hasExplicitSlotContent,
+  invalidSlashDurations,
+  measureMeter,
+  measureRhythm,
+} from "./slashRhythm"
+
+const NOTE_DURATION_CONFLICT = "This edit conflicts with a written note duration"
 
 // ── UI State ───────────────────────────────────────────────────────────
 
@@ -178,6 +188,7 @@ export interface ChartState {
   setBeatDivision: (sectionId: string, measureId: string, beatId: string, division: Division) => void
 
   // Slot operations
+  setSlashDuration: (sectionId: string, measureId: string, beatId: string, slotId: string, duration?: SlashDuration) => void
   updateSlot: (sectionId: string, measureId: string, beatId: string, slotId: string, updates: Partial<BeatSlot>) => void
   setSlotChord: (sectionId: string, measureId: string, beatId: string, slotId: string, chord: Chord | null) => void
   setSlotNashville: (sectionId: string, measureId: string, beatId: string, slotId: string, nashvilleChord: NashvilleChord | null) => void
@@ -344,11 +355,20 @@ export const useChartStore = create<ChartState>()(
 
     function mutateChart(
       description: string,
-      mutator: (chart: ChordChart) => void
+      mutator: (chart: ChordChart) => void | false
     ): boolean {
       if (!canEditDocument()) return false
-      const chart = deepClone(get().chart)
-      mutator(chart)
+      const previous = get().chart
+      const chart = deepClone(previous)
+      if (mutator(chart) === false) return false
+      const invalid = invalidSlashDurations(chart)
+      if (invalid.size) {
+        const alreadyInvalid = invalidSlashDurations(previous)
+        if ([...invalid].some((id) => !alreadyInvalid.has(id))) {
+          get().showToast(NOTE_DURATION_CONFLICT, "warning")
+          return false
+        }
+      }
       // After every mutation, sweep endings whose region was deleted,
       // unpaired, or had its repeatRegionId cleared. Cheap (one chart
       // walk) and means callers never have to think about orphans.
@@ -463,7 +483,7 @@ export const useChartStore = create<ChartState>()(
 
       setMeasureTimeSignature: (sectionId, measureId, beats, beatUnit) => {
         let targetIdx = -1
-        mutateChart("Change time signature", (chart) => {
+        const changed = mutateChart("Change time signature", (chart) => {
           const section = findSection(chart, sectionId)
           if (!section) return
           const idx = section.measures.findIndex((m) => m.id === measureId)
@@ -489,12 +509,12 @@ export const useChartStore = create<ChartState>()(
         // Regrouping replaces the bar's measures/beats with fresh IDs, so the
         // old selection is now dangling. Re-anchor to the first beat of the
         // rebarred bar so the panel keeps showing the bar the user just edited.
-        reanchorSelectionToBar(sectionId, targetIdx)
+        if (changed) reanchorSelectionToBar(sectionId, targetIdx)
       },
 
       clearMeasureTimeSignature: (sectionId, measureId) => {
         let targetIdx = -1
-        mutateChart("Clear time signature change", (chart) => {
+        const changed = mutateChart("Clear time signature change", (chart) => {
           const section = findSection(chart, sectionId)
           if (!section) return
           const idx = section.measures.findIndex((m) => m.id === measureId)
@@ -512,7 +532,7 @@ export const useChartStore = create<ChartState>()(
           targetIdx = idx
         })
         // Re-anchor selection to the rebarred bar (see setMeasureTimeSignature).
-        reanchorSelectionToBar(sectionId, targetIdx)
+        if (changed) reanchorSelectionToBar(sectionId, targetIdx)
       },
 
       deleteSection: (id) => {
@@ -638,6 +658,21 @@ export const useChartStore = create<ChartState>()(
           if (!beat) return
 
           const newSlotCount = DIVISIONS[division].slots
+          if (hasAuthoredDuration(measure)) {
+            // Keep content at its exact onset, or leave the old grid intact.
+            const mapped = new Map<number, BeatSlot>()
+            for (const [i, slot] of beat.slots.entries()) {
+              const index = i * newSlotCount / beat.slots.length
+              if (Number.isInteger(index)) mapped.set(index, slot)
+              else if (hasExplicitSlotContent(slot)) {
+                get().showToast("This grid would move a written note, rest or chord", "warning")
+                return false
+              }
+            }
+            beat.slots = Array.from({ length: newSlotCount }, (_, i) => mapped.get(i) ?? createBeatSlot())
+            beat.division = division
+            return
+          }
           beat.division = division
 
           // Adjust slot count
@@ -649,6 +684,21 @@ export const useChartStore = create<ChartState>()(
       },
 
       // ── Slot operations ──────────────────────────────────────
+
+      setSlashDuration: (sectionId, measureId, beatId, slotId, duration) => {
+        mutateChart("Set note duration", (chart) => {
+          const section = findSection(chart, sectionId)
+          const measure = section && findMeasure(section, measureId)
+          const beat = measure && findBeat(measure, beatId)
+          const slot = beat && findSlot(beat, slotId)
+          if (!section || !measure || !slot || slot.slash.duration === duration) return false
+          if (duration === undefined) delete slot.slash.duration
+          else {
+            if (!measureRhythm(measure, measureMeter(section, measure)).canSet(slotId, duration)) return false
+            slot.slash.duration = duration
+          }
+        })
+      },
 
       updateSlot: (sectionId, measureId, beatId, slotId, updates) => {
         mutateChart("Update slot", (chart) => {
@@ -717,7 +767,7 @@ export const useChartStore = create<ChartState>()(
         )
         if (resolution.kind === "invalid") return resolution
 
-        mutateChart(
+        const changed = mutateChart(
           resolution.kind === "clear" ? "Clear chord" : "Set chord",
           (chart) => {
             const targetSection = findSection(chart, sectionId)
@@ -741,7 +791,7 @@ export const useChartStore = create<ChartState>()(
             }
           }
         )
-        return resolution
+        return changed ? resolution : { kind: "invalid", error: NOTE_DURATION_CONFLICT }
       },
 
       // ── Selection ────────────────────────────────────────────
