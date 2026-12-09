@@ -5,12 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0019
+Next ID: 0020
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0019 | [quick] Match mobile beat navigation chevrons | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0019-mobile-navigation-icons` | — | T3 | — | — | — | [Dispatch](../handoffs/2026-12-09-0019-mobile-navigation-icons--lead-to-codex.md) | 2026-12-09 |
 | 0018 | Re-audition after chord extension edits | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1 | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1` | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Dispatch](../handoffs/2026-12-09-0018-replay-chord-extension-edits--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
@@ -68,6 +69,8 @@ Next ID: 0019
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0019 dispatched — operator asked for matching left/right glyphs instead of an icon on one side and a text button on the other.
 
 - 2026-12-09 0018 scope clarified — operator also reports no audition when painting a chord after Clear or N.C. Verify that writing the same chord after either silent state plays without advancing.
 
