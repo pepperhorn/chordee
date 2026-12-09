@@ -40,3 +40,11 @@ CHORDEE_BROWSER_MODULES="$runner_dir/node_modules" \
 - Coverage uses onset offsets and exact ticks under the effective meter. It covers only default slots, never writes rests, and never drops attached content. Edits that would turn an existing duration into an overlap or push it outside the measure are rejected. Grid changes in a bar with a written duration retain exact onsets or are declined.
 - GBrain `projects/chordee` records the requested offbeats and the rejection of a preset. No write-back by the implementer.
 - Independent review and hosted verify are lead follow-ups. Browser and PDF evidence is local. Physical touch/printing, account save, deployment, and playback behavior were not tested. No merge or deploy performed.
+
+## Review fixes
+
+The old head accepted straight durations inside an eighth-triplet beat, or a hold ending inside one, and rendered the remaining notes without the triplet number. The revision declines those edits. An earlier hold can still cover an entire empty tuplet beat. Ordinary triplet layout and the requested straight-grid figures are unchanged.
+
+The rest, N.C. and triplet shortcuts now show success only after the store commits the edit. The compact chord controls use the same gate. The focused regression reproduced the old enabled eighth duration, and a separate scratch run reproduced the misleading “Rest added” toast. The revised replay keeps the triplet number and the actual warning for all three blocked keyboard actions.
+
+Combined with the merged speaker work at `a46fda8`, Node 22 checks pass with 266 tests. The focused Chromium replay passed at 320px and 390px, including JSON reopen, read-only and downloaded PDF rasters. The full shared Chromium suite also passed on the combined build. No physical device, audio or live checks.
