@@ -70,13 +70,17 @@ export async function checkMobilePartials(browser, {
       await selectSlot()
       await root('F').tap()
       await expectChord('Fm7')
+      if (!baseline) {
+        await key('dim').tap()
+        await expectChord('Fdim7')
+      }
       for (const name of THEMES) {
         await theme(name)
         const geometry = await mobileDockGeometry(page)
-        await key('maj').focus()
+        await key(baseline ? 'maj' : 'sus').focus()
         await page.keyboard.press('Tab')
         const [red, neutral, off, on, grey] = await Promise.all(
-          [root('F'), root('C'), key('maj'), key('min'), key('sus')].map(swatches),
+          [root('F'), root('C'), key('maj'), key(baseline ? 'min' : 'dim'), key(baseline ? 'sus' : '9')].map(swatches),
         )
         const notice = await tools.getByText(/unavailable|choose a builder family/i).allTextContents()
         const ratios = { selected: contrast(on.ink, on.bg), idle: contrast(off.ink, off.bg) }
@@ -120,7 +124,9 @@ export async function checkMobilePartials(browser, {
           await page.screenshot({ path: join(proof, 'mobile-partials-drawer.png') })
         }
         await drawer.locator('summary').tap()
-        await key('sus').evaluate((el) => el.click())
+        await key('9').evaluate((el) => el.click())
+        await expectChord('Fdim7')
+        await undo.tap()
         await expectChord('Fm7')
         await undo.tap()
         await expectChord('Cm7')
@@ -162,8 +168,8 @@ export async function checkMobilePartials(browser, {
     const grid = drawer.getByRole('group', { name: 'Extensions and bass options' })
     const options = await grid.getByRole('button').allTextContents()
     assert.deepEqual(options, [
-      '♭5', '♯5', '♭9', '♯9', '♭11', '♯11', '♭13', '♯13', 'no3', 'no5', 'add2', 'add4', 'add11', 'add13',
-      'add9', 'aug', 'm7♭5', 'm(maj7)', 'aug7', 'sus2', '6/9', '6', 'm6', '11', '13',
+      '♭5', '♯5', '♭9', '♯9', '11', '♭11', '♯11', '13', '♭13', '♯13', 'no3', 'no5', 'add2', 'add4', 'add11', 'add13',
+      'add9', 'aug', 'm7♭5', 'm(maj7)', 'aug7', 'sus2', '6/9', '6', 'm6',
     ])
     assert.equal(await grid.getByLabel('Slash bass').count(), 1)
     assert.equal(await advanced('6/9').isDisabled(), true)

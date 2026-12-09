@@ -63,6 +63,8 @@ describe("MIDI sent by playChord", () => {
     ["C13b13", [60, 64, 67, 70, 74, 80]],
     ["C13#13", [60, 64, 67, 70, 74, 82]],
     ["C11b11", [60, 64, 67, 70, 74, 76]],
+    ["C9b13", [60, 64, 67, 70, 74, 80]],
+    ["C7#9b13", [60, 64, 67, 70, 75, 80]],
     ["Cm7b5#5no3", [60, 68, 70]],
     ["Caug7b5no5", [60, 64, 70]],
     ["Cm7#9no3", [60, 67, 70, 75]],
@@ -73,6 +75,7 @@ describe("MIDI sent by playChord", () => {
     ["C7add2", [60, 62, 64, 67, 70]],
     ["C76/9", [60, 64, 67, 69, 70, 74]],
     ["Csus9", [60, 65, 67, 74]],
+    ["C7sus#9", [60, 65, 67, 70, 75]],
     ["C9", [60, 64, 67, 70, 74]],
     ["Cmaj9", [60, 64, 67, 71, 74]],
     ["Cm9", [60, 63, 67, 70, 74]],
@@ -81,6 +84,26 @@ describe("MIDI sent by playChord", () => {
     await playChord(chordFor(symbol), 0, "piano")
 
     expect(notesOn("piano")).toEqual(midi)
+  })
+
+  it.each(["piano", "guitar"] as const)("keeps exact suspended notes across repeats on %s", async (instrument) => {
+    const seventh = [[60, 65, 67, 70], [53, 55, 58, 60], [55, 58, 60, 65], [58, 60, 65, 67]]
+    const ninth = [[60, 65, 67, 70, 74], [53, 55, 58, 60, 74], [55, 58, 60, 65, 74], [58, 60, 65, 67, 74]]
+    const legacy = [[60, 65, 67, 74], [53, 55, 60, 74], [55, 60, 65, 74]]
+    const cases = [
+      [chordFor("C7sus"), seventh],
+      [chordFor("C9sus"), ninth],
+      [{ root: "C", quality: "sus9" }, legacy],
+      [chordFor("Csus4add9"), legacy],
+    ] as const
+    for (const [chord, cycle] of cases) {
+      for (let index = 0; index <= cycle.length; index++) {
+        played.length = 0
+        await playChord(chord, index, instrument)
+        expect(notesOn(instrument), chord.quality).toEqual(cycle[index % cycle.length])
+        expect(notesOn("bass")).toEqual([36])
+      }
+    }
   })
 
   it.each(["piano", "guitar"] as const)("retains extensions across repeats on %s", async (instrument) => {
