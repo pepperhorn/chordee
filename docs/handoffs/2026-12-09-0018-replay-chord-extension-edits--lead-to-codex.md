@@ -10,3 +10,5 @@ The operator reports “Chord isn't replaying on extension change”. Inspect th
 See the plan for exact file ownership, before/after tests and deliverables. No credentials, production writes, deploy, or merge.
 
 ## Receiver ack
+
+Accepted on the isolated worktree at `9c7878fb100decec199c21092588ea0d342aed91`. I will first capture actual audition events for selected-beat extension edits in ordinary, Nashville-only and dual slots, then fix only demonstrated playback failures within T1 ownership. The operator's notation, device and load state are unknown. Local deterministic proof will be reported separately from physical-device or acoustic listening. No scope questions before reproduction.
