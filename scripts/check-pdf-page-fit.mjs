@@ -7,6 +7,7 @@ import { createRequire } from 'node:module'
 const { chromium } = createRequire(process.env.CHORDEE_BROWSER_MODULES + '/package.json')('playwright')
 const root = process.env.CHORDEE_PDF_PROOF ?? '/tmp/chordee-0022-proof'
 const baseline = process.argv.includes('--baseline')
+const longTitleOnly = process.argv.includes('--long-title-only')
 const mode = baseline ? 'baseline' : 'candidate'
 const origin = process.env.CHORDEE_PDF_URL ?? 'http://localhost:5420'
 assert.ok(['localhost', '127.0.0.1'].includes(new URL(origin).hostname), 'Use a local preview')
@@ -106,6 +107,7 @@ async function capture(page, dialog, label, download = true) {
       const el = new DOMParser().parseFromString(svg, 'image/svg+xml')
       const body = el.querySelector('.pdf-page-body')
       return {
+        title: el.querySelector('.chart-title')?.textContent,
         bars: el.querySelectorAll('.bar-group').length,
         sections: [...el.querySelectorAll('.section-header')].map(s => s.textContent),
         selected: el.querySelectorAll('[class*="--selected"], [class*="selection-highlight"]').length,
@@ -172,14 +174,22 @@ function inspectRaster(pdf, page, rows) {
   return { boundsPt: [left, top, right, bottom].map(n => n / 2), qrInk }
 }
 
+async function exportJson(page) {
+  await openMenuFor(page, 'Export JSON')
+  const downloaded = page.waitForEvent('download')
+  await button(page, 'Export JSON').tap()
+  return JSON.parse(await readFile(await (await downloaded).path(), 'utf8'))
+}
+
+async function importJson(page, name, chart) {
+  await openMenuFor(page, 'Import')
+  const chooser = page.waitForEvent('filechooser')
+  await button(page, 'Import').tap()
+  await (await chooser).setFiles({ name, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(chart)) })
+}
+
 async function denseFixture(page) {
-  const exportJson = async () => {
-    await openMenuFor(page, 'Export JSON')
-    const downloaded = page.waitForEvent('download')
-    await button(page, 'Export JSON').tap()
-    return JSON.parse(await readFile(await (await downloaded).path(), 'utf8'))
-  }
-  const sample = await exportJson()
+  const sample = await exportJson(page)
   const dense = structuredClone(sample)
   Object.assign(dense.meta, { title: 'Dense PDF proof', notationDisplay: 'both', showClef: true, clefDisplay: 'eachLine' })
   dense.sections = [dense.sections[0]]
@@ -205,10 +215,7 @@ async function denseFixture(page) {
       return source
     }),
   })
-  await openMenuFor(page, 'Import')
-  const chooser = page.waitForEvent('filechooser')
-  await button(page, 'Import').tap()
-  await (await chooser).setFiles({ name: 'dense.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(dense)) })
+  await importJson(page, 'dense.json', dense)
   const editor = page.getByRole('img', { name: 'Chord chart: Dense PDF proof' })
   await editor.waitFor()
   if (await button(page, 'Import').isVisible()) await button(page, 'Editor menu').tap()
@@ -255,7 +262,7 @@ async function denseFixture(page) {
   await dialog.getByRole('status').filter({ hasText: 'scaled in the PDF' }).waitFor()
   await capture(page, dialog, 'dense-a4', true)
   assert.deepEqual(await getEditor(), before)
-  assert.deepEqual((await exportJson()).sections, dense.sections)
+  assert.deepEqual((await exportJson(page)).sections, dense.sections)
   dialog = await openPdf(page)
   await settings(dialog)
   await dialog.getByRole('combobox', { name: 'Paper size' }).tap()
@@ -287,6 +294,35 @@ async function openFixture(url, width, height, mobile = true) {
   page.setDefaultTimeout(8000)
   await page.goto(url)
   return { page, context }
+}
+
+async function longTitleCase() {
+  const { page, context } = await openFixture(origin, 390, 844)
+  try {
+    await page.getByRole('img', { name: 'Chord chart: Autumn Leaves' }).waitFor()
+    const chart = await exportJson(page)
+    chart.meta.title = 'Autumn Leaves — ' + 'W'.repeat(40)
+    await importJson(page, 'long-title.json', chart)
+    await page.getByRole('img', { name: `Chord chart: ${chart.meta.title}` }).waitFor()
+
+    const dialog = await openPdf(page)
+    await dialog.getByLabel('Margin (inches)').fill('0.25')
+    await button(dialog, 'Auto').tap()
+    assert.equal(await dialog.getByRole('checkbox', { name: 'Allow scaling' }).isDisabled(), true)
+    await dialog.locator('.preview-page .chart-header').waitFor().catch(async (error) => {
+      throw new Error((await dialog.getByRole('alert').allTextContents()).join(', '), { cause: error })
+    })
+    const titleScale = Number(await dialog.locator('.preview-page .chart-header').getAttribute('data-print-scale'))
+    assert.ok(titleScale > 0 && titleScale < 1, 'Fit only the long header')
+    await capture(page, dialog, 'long-title-auto')
+    const result = summary['long-title-auto']
+    assert.ok(result.pages.flat().filter(row => row.count).every(row => row.scale === 1))
+    assert.equal(result.serialized[0].title, chart.meta.title)
+    assert.equal(result.serialized.reduce((total, page) => total + page.bars, 0), 16)
+    result.titleScale = titleScale
+  } finally {
+    await context.close()
+  }
 }
 
 async function selectionCases(url) {
@@ -335,7 +371,7 @@ async function selectionCases(url) {
 }
 
 try {
-  for (const [width, height] of [[320, 568], [390, 844]]) {
+  for (const [width, height] of longTitleOnly ? [] : [[320, 568], [390, 844]]) {
     const { page, context } = await openFixture(origin, width, height)
     const score = page.getByRole('img', { name: 'Chord chart: Autumn Leaves' })
     await score.waitFor()
@@ -362,7 +398,8 @@ try {
     }
     await context.close()
   }
-  if (!baseline && process.env.CHORDEE_PDF_DEV_URL) await selectionCases(process.env.CHORDEE_PDF_DEV_URL)
+  if (!baseline) await longTitleCase()
+  if (!baseline && !longTitleOnly && process.env.CHORDEE_PDF_DEV_URL) await selectionCases(process.env.CHORDEE_PDF_DEV_URL)
   if (baseline) {
     const rows = summary['390-section'].source.filter(r=>r.count)
     assert.ok(rows.some(r=>r.count!==4))

@@ -164,12 +164,11 @@ function compose(source: SVGSVGElement, layout: LayoutResult, paper: Paper, titl
     const line = layout.lines[index]
     return fitRow(node, inkBounds(node, ctx), line.height, line.y, contentWidth, line.elements[0]?.type === "section-header")
   })
-  const allRows = titleRow ? [titleRow, ...rows] : rows
-  const scaled = allRows.some((row) => row.scale < 1)
+  const scaled = rows.some((row) => row.scale < 1)
   if (!allowScaling && scaled) {
     return "Some notation is too wide at full size. Try wider paper, smaller margins, or a fixed bar count with Allow scaling."
   }
-  if (allRows.some((row) => row.scale < MIN_SCALE)) {
+  if (rows.some((row) => row.scale < MIN_SCALE)) {
     return "Some notation would be too small to read. Try fewer bars per line, wider paper or shorter annotations."
   }
 

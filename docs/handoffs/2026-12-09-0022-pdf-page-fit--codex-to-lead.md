@@ -20,3 +20,7 @@
 - The export source renders chord symbols even when the desktop editor suppresses one behind its input. Cleanup removes known hit regions and selection decorations, not chart wrappers. The renderer keeps the QR/link as a PDF overlay and reserves its footer space. Pathological lines that still cannot fit or would fall below 40% show a sizing message instead of producing clipped output.
 - Changed only the plan-owned dialog, chart renderers, print layout and PDF modules, the focused runner, and these handoffs. The shared browser runner, editor layout defaults, ledger, playback, dependencies, CI and deployment files were not edited.
 - Prior context: `default:projects/chordee` and [0017's selected-header report](2026-12-09-0017-rehearsal-label--codex-to-lead.md). No GBrain writes. Hosted checks, independent review and any merge belong to the lead.
+
+## Review fix — long titles in Auto
+
+The title fits independently of the bar-scaling toggle. A 56-character wide title at A4 and 0.25″ previously blocked export in Auto at `8cba061`. The new browser check reproduced that alert on the reviewed build. On the candidate it downloaded one page, retained the full title and all 16 bars, scaled the header to 45.7%, and kept all four notation rows at 100%. Poppler confirmed ink inside the margins and both edge barlines. All 187 tests, the full focused PDF replay (including desktop selection), and the shared Chromium suite passed. Source code changes are confined to the scaling checks in `pdfPages.ts` and the focused browser regression.
