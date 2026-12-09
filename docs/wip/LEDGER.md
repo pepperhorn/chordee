@@ -5,12 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0022
+Next ID: 0023
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0022 | PDF page fit and optional scaling | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0022-pdf-page-fit` | — | T3 | — | [Spec](../specs/0022-pdf-page-fit.md) | [Plan](../plans/0022-pdf-page-fit.md) | [Dispatch](../handoffs/2026-12-09-0022-pdf-page-fit--lead-to-codex.md) | 2026-12-09 |
 | 0021 | Mobile extension spelling and availability | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1 | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Dispatch](../handoffs/2026-12-09-0021-mobile-extension-spelling--lead-to-codex.md) | 2026-12-09 |
 | 0020 | Mobile speaker replay with voicing cycle | planned | dependency: 0018 and 0019 | — | `orch/0020-replay-chord-voicing` | — | — | — | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | — | 2026-12-09 |
 | 0019 | [quick] Match mobile beat navigation chevrons | in-review | review node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-review-afc9ef7-r1 | codex/gpt-6.2-sol | `orch/0019-mobile-navigation-icons` | [#21](https://github.com/pepperhorn/chordee/pull/21) | T3 (`t3-19095925-9e357bfac291b791`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/afc9ef7acb9547c62db7f24d6150f9b036b467ba/docs/handoffs/2026-12-09-0019-mobile-navigation-icons--codex-to-lead.md) | 2026-12-09 |
@@ -66,12 +67,14 @@ Next ID: 0022
 | S20 | Notation | Define whether re-entry from N.C. preserves the hidden notation representation. | PR #16 review saw A minor re-entered in Chords as `6m` on a formerly numeric beat. Harmony and Undo are correct. | S/M | Keeps visible spelling predictable | PR #16 review | new |
 | S21 | Test tooling | Split mobile browser fixtures into their own module. | `scripts/check-editor-browser.mjs` reached 1497 lines on PR #16. | M | Makes browser coverage easier to maintain without weakening it | PR #16 review | new |
 | S22 | Notation | Preserve harmony when ambiguous panel chord spellings are retyped. | PR #17 review notes `F` with `#9` formats as `F#9` and parses as F♯ ninth; see `src/lib/utils.ts:117-124`. Predates #17. | M | Avoids a chord change when editing the displayed text | PR #17 review | new |
-| S23 | Export | Keep sections and measures in PDF when selected in the editor. | 0017 and 0016 browser proof reproduced selected-header and selected-measure removal; `stripSelectionArtifacts` matches the selected wrapper in `src/lib/pdfExport.ts`. | S/M | PDF output no longer depends on editor selection | 0017 return handoff | new |
+| S23 | Export | Keep sections and measures in PDF when selected in the editor. | 0017 and 0016 browser proof reproduced selected-header and selected-measure removal; `stripSelectionArtifacts` matches the selected wrapper in `src/lib/pdfExport.ts`. | S/M | PDF output no longer depends on editor selection | 0017 return handoff | accepted → 0022 |
 | S24 | Playback | Keep alternate voicings inside the written harmony. Skip incompatible library presets and vary register/inversion instead. | F7 guitar + bass on click 5 sends guitar `[57,63,67,71,74]` plus bass 41, with B as a tritone and no C. Four of ten presets add notes. 564 of 1,800 sampled voicings on each instrument add unwritten pitches. Reproduces on main and #20. See `src/lib/voicings/variants.ts` and `src/lib/voicings/library.ts:178`. | M | A replay changes voicing without silently changing harmony | Operator F7 report and sampler audit | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0022 dispatched — operator reports PDF cuts at pages and A4 cannot fit four bars at a quarter-inch margin. Opt-in scale and matched preview/download, including S23 selected notation loss.
 
 - 2026-12-09 0018 and 0019 exact-head reviews dispatched to claudeAgent/claude-sonnet-5-5 (high). [#21](https://github.com/pepperhorn/chordee/pull/21) at `afc9ef7acb9547c62db7f24d6150f9b036b467ba` has local Node and browser proof.
 
