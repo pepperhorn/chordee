@@ -67,6 +67,7 @@ Next ID: 0022
 | S21 | Test tooling | Split mobile browser fixtures into their own module. | `scripts/check-editor-browser.mjs` reached 1497 lines on PR #16. | M | Makes browser coverage easier to maintain without weakening it | PR #16 review | new |
 | S22 | Notation | Preserve harmony when ambiguous panel chord spellings are retyped. | PR #17 review notes `F` with `#9` formats as `F#9` and parses as F♯ ninth; see `src/lib/utils.ts:117-124`. Predates #17. | M | Avoids a chord change when editing the displayed text | PR #17 review | new |
 | S23 | Export | Keep sections and measures in PDF when selected in the editor. | 0017 and 0016 browser proof reproduced selected-header and selected-measure removal; `stripSelectionArtifacts` matches the selected wrapper in `src/lib/pdfExport.ts`. | S/M | PDF output no longer depends on editor selection | 0017 return handoff | new |
+| S24 | Playback | Keep alternate voicings inside the written harmony. Skip incompatible library presets and vary register/inversion instead. | F7 guitar + bass on click 5 sends guitar `[57,63,67,71,74]` plus bass 41, with B as a tritone and no C. Four of ten presets add notes. 564 of 1,800 sampled voicings on each instrument add unwritten pitches. Reproduces on main and #20. See `src/lib/voicings/variants.ts` and `src/lib/voicings/library.ts:178`. | M | A replay changes voicing without silently changing harmony | Operator F7 report and sampler audit | new |
 
 Last health scan: 2026-12-08
 
