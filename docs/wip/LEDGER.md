@@ -67,6 +67,8 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-09 0016 and 0017 — operator authorized merging both once each current PR head has passed independent review and hosted CI. No additional approval needed for these two items.
+
 - 2026-12-09 0017 dispatched — hide the adjacent name when it duplicates the boxed rehearsal mark, preserve distinct names and existing document data.
 
 - 2026-12-09 0016 dispatched — operator reported conflicting natural/altered extensions and requested degree ordering and 7sus/9sus spelling. Draft PR only.
