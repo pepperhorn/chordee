@@ -3,7 +3,9 @@ import { useChartStore } from "./store"
 import { computeLayout } from "./layout/engine"
 import { buildFontStrings, RELATIVE_SIZE_SCALE, type FontConfig } from "./fonts"
 import { estimateClefKeySigWidth } from "./keySignature"
+import { printClefWidth } from "./layout/printWidths"
 import { DEFAULT_SPACING, DEFAULT_FONT_SIZES } from "./layout/constants"
+import { resolveMetricsPx, smuflFontFor } from "./glyphs/registry"
 import type { LayoutConfig, LayoutResult } from "./layout/types"
 
 const BASE_LINE_GAP = 8
@@ -13,12 +15,17 @@ export interface LayoutOverrides {
   measuresPerLine?: number | "auto"
   justification?: "proportional" | "equal"
   fontConfigOverride?: Partial<FontConfig>
+  print?: { allowScaling: boolean; fontsReady: boolean }
 }
 
 export function useChartLayout(
   containerWidth: number,
   overrides?: LayoutOverrides,
 ): LayoutResult | null {
+  const print = overrides?.print
+  const glyphOverrides = useChartStore((s) => print ? s.ui.glyphOverrides : null)
+  const showLyrics = useChartStore((s) => print ? s.ui.showLyrics : false)
+  const showDynamics = useChartStore((s) => print ? s.ui.showDynamics : false)
   const chart = useChartStore((s) => s.chart)
   const storeFontConfig = useChartStore((s) => s.ui.fontConfig)
   const storeJustification = useChartStore((s) => s.ui.justificationStrategy)
@@ -41,7 +48,7 @@ export function useChartLayout(
   const showKeySig = useChartStore((s) => s.chart.meta.showKeySignature ?? false)
 
   return useMemo(() => {
-    if (effectiveContainerWidth <= 0) return null
+    if (effectiveContainerWidth <= 0 || print?.fontsReady === false) return null
 
     // Scale spacing based on font size settings to avoid collisions.
     // The user-set per-font sizes are multiplied by the chart-wide
@@ -73,8 +80,11 @@ export function useChartLayout(
 
     // Clef + key signature width for left margin reservation
     const clefSizeScale = (RELATIVE_SIZE_SCALE[fontConfig.clefSize] ?? 1) * globalMul
-    const clefFontSize = Math.round(32 * clefSizeScale)
-    const clefKeySigWidth = showClef
+    const metrics = print ? resolveMetricsPx(smuflFontFor(fontConfig.clef), glyphOverrides ?? {}) : null
+    const clefFontSize = Math.round((metrics?.clefFontSize ?? 32) * clefSizeScale)
+    const clefKeySigWidth = metrics && (showClef || showKeySig)
+      ? printClefWidth(clef, showKeySig ? chartKey : "C", clefFontSize, metrics.accidentalFontRatio, showClef)
+      : showClef
       ? estimateClefKeySigWidth(chartKey, clef, clefFontSize)
       : showKeySig
         ? Math.max(0, estimateClefKeySigWidth(chartKey, clef, clefFontSize) - clefFontSize * 1.0)
@@ -87,20 +97,35 @@ export function useChartLayout(
 
     const config: LayoutConfig = {
       containerWidth: effectiveContainerWidth,
-      fonts: buildFontStrings(fontConfig, DEFAULT_FONT_SIZES),
+      fonts: buildFontStrings(fontConfig, metrics ? {
+        ...DEFAULT_FONT_SIZES,
+        chord: Math.round(metrics.chordFontSize * chordScale),
+        lyric: Math.round(13 * lyricScale),
+        dynamic: Math.round(12 * dynamicScale),
+      } : DEFAULT_FONT_SIZES),
       spacing: {
         ...DEFAULT_SPACING,
-        chartPaddingX,
+        chartPaddingX: print ? 10 : chartPaddingX,
         chartPaddingY,
         lineHeight,
         lyricLineHeight,
         headerHeight,
         sectionGap,
         beatPaddingX: isMobile ? Math.max(4, beatPaddingX - 2) : beatPaddingX,
-        barPaddingX: isMobile ? 6 : DEFAULT_SPACING.barPaddingX,
+        barPaddingX: print || isMobile ? 6 : DEFAULT_SPACING.barPaddingX,
         barGap: Math.round(BASE_LINE_GAP * lineSpacingScale),
         clefKeySigWidth,
       },
+      print: print && metrics ? {
+        allowScaling: print.allowScaling && measuresPerLine !== "auto",
+        showLyrics,
+        showDynamics,
+        barlineScale: RELATIVE_SIZE_SCALE[fontConfig.barlineSize] * globalMul,
+        nashville: chart.meta.notationDisplay === "both"
+          ? "500 14px sans-serif"
+          : `600 ${22 * chordScale}px sans-serif`,
+        timeSignature: `700 ${metrics.timeSigFontSize * RELATIVE_SIZE_SCALE[fontConfig.timeSignatureSize] * globalMul}px ${fontConfig.timeSignature}, serif`,
+      } : undefined,
       justification,
       measuresPerLine,
       clefDisplay,
@@ -109,5 +134,5 @@ export function useChartLayout(
     }
 
     return computeLayout(chart, config)
-  }, [chart, effectiveContainerWidth, fontConfig, justification, measuresPerLine, clef, showClef, showKeySig, clefDisplay, chartKey])
+  }, [chart, effectiveContainerWidth, fontConfig, justification, measuresPerLine, clef, showClef, showKeySig, clefDisplay, chartKey, print, showLyrics, showDynamics, glyphOverrides])
 }

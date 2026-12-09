@@ -16,18 +16,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { ChartSVG, chartHeaderMetrics } from "@/components/chord-chart/ChartSVG"
+import { ChartSVG } from "@/components/chord-chart/ChartSVG"
 import { useChartLayout } from "@/lib/useChartLayout"
 import { useChartStore } from "@/lib/store"
 import {
   exportChartToPdf,
   paperDimsPt,
-  computePageGeometry,
-  paginate,
+  loadPdfLayoutFonts,
   type PaperSize,
   type Orientation,
-  type PageSpec,
 } from "@/lib/pdfExport"
+import { buildPdfPages, PRINT_BRAND_CENTER, type PdfPages } from "@/lib/pdfPages"
 import { downloadFile } from "@/lib/io"
 import { useAuthContext } from "@/lib/auth/AuthContext"
 import { saveChart } from "@/lib/cloudSave"
@@ -50,230 +49,44 @@ type BplOption = "auto" | number
 
 const BPL_CHOICES: BplOption[] = ["auto", 1, 2, 3, 4, 5, 6]
 
-// A4 is always the default; users can switch to Letter/Legal in the picker.
-function detectDefaultPaper(): PaperSize {
-  return "a4"
-}
+function PreviewPage({ artwork, page, total, scale, paper }: {
+  artwork: SVGSVGElement
+  page: number
+  total: number
+  scale: number
+  paper: PdfPages
+}) {
+  const host = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const node = artwork.cloneNode(true) as SVGSVGElement
+    node.setAttribute("width", "100%")
+    node.setAttribute("height", "100%")
+    host.current?.replaceChildren(node)
+  }, [artwork])
 
-// ── Font auto-scale for tight bars-per-line ────────────────────────────
-// Heuristic: when the user asks for more than ~4 bars per line, step the
-// chord/lyric/dynamic sizes down so the content keeps fitting without
-// overlapping. Pure per-tier steps (no math), clamped at "sm".
-const SIZE_TIERS = ["sm", "md", "lg", "xl", "2xl"] as const
-type SizeTier = (typeof SIZE_TIERS)[number]
-function stepDown(s: SizeTier, steps: number): SizeTier {
-  const i = SIZE_TIERS.indexOf(s)
-  if (i < 0) return s
-  return SIZE_TIERS[Math.max(0, i - steps)]!
-}
-function computeFontScaleOverride(
-  bpl: BplOption,
-  base: { chordSize: SizeTier; lyricSize: SizeTier; dynamicSize: SizeTier },
-): { chordSize?: SizeTier; lyricSize?: SizeTier; dynamicSize?: SizeTier } {
-  if (bpl === "auto") return {}
-  if (bpl <= 4) return {}
-  // bpl 5-6 → drop one tier; 7-8 → drop two; 9+ → drop three (clamped at sm)
-  const steps = bpl >= 9 ? 3 : bpl >= 7 ? 2 : 1
-  return {
-    chordSize: stepDown(base.chordSize, steps),
-    lyricSize: stepDown(base.lyricSize, steps),
-    dynamicSize: stepDown(base.dynamicSize, steps),
-  }
-}
-
-// ── Preview page sub-component ────────────────────────────────────────
-
-interface PreviewPageProps {
-  page: PageSpec
-  totalPages: number
-  layout: import("@/lib/layout/types").LayoutResult
-  chartHeaderHeight: number
-  paperWPt: number
-  paperHPt: number
-  marginPt: number
-  contentWidthPt: number
-  subsequentHeaderPt: number
-  footerPt: number
-  previewScale: number
-  title: string
-  copyright: string
-  fontConfigOverride: Partial<import("@/lib/fonts").FontConfig>
-}
-
-function PreviewPage({
-  page,
-  totalPages,
-  layout,
-  chartHeaderHeight,
-  paperWPt,
-  paperHPt,
-  marginPt,
-  contentWidthPt,
-  subsequentHeaderPt,
-  footerPt,
-  previewScale,
-  title,
-  copyright,
-  fontConfigOverride,
-}: PreviewPageProps) {
-  // Which chart-line indices show on this page
-  const isFirstPage = page.pageNum === 1
-  const firstLineInPage = layout.lines[page.startLine]
-  // y offset of the first visible line relative to the TOP of the chart SVG
-  // (chart header + line.y within body group).
-  const bodyTopY = chartHeaderHeight + (firstLineInPage?.y ?? 0)
-
-  // How much vertical space the per-page header consumes inside the
-  // page-content area. On page 1 this is the full chart title header
-  // (already part of the source SVG). On pages 2+ we draw our own
-  // compact header overlay.
-  const pageContentTopY = isFirstPage ? 0 : bodyTopY - subsequentHeaderPt
-
-  const contentHeightPt = paperHPt - 2 * marginPt
-  // Pixels reserved for the chart-line content (i.e., margin-to-footer-top).
-  // This MUST match the height the paginator uses, otherwise the preview
-  // shows lines that won't actually fit on the page.
-  const chartZoneHeightPt = contentHeightPt - footerPt
-
-  const pageW = paperWPt * previewScale
-  const pageH = paperHPt * previewScale
-
+  const { width, height, margin } = paper
   return (
     <div
-      className="preview-page relative bg-white text-foreground shadow-md"
-      data-theme="light"
-      style={{ width: pageW, height: pageH, flexShrink: 0 }}
+      className="preview-page relative mx-auto shrink-0 bg-white text-black shadow-md"
+      style={{ width: width * scale, height: height * scale }}
     >
-      {/* Chart zone — clips chart-line content to the actual paginated area
-          (margin top → footer top). Footer overlays render below in their
-          own zone so chart content never visually spills into them. */}
+      <div ref={host} className="absolute inset-0" />
       <div
-        className="preview-chart-zone absolute overflow-hidden"
-        style={{
-          left: marginPt * previewScale,
-          top: marginPt * previewScale,
-          width: contentWidthPt * previewScale,
-          height: chartZoneHeightPt * previewScale,
-        }}
+        className="preview-footer-chordee absolute inset-x-0 flex items-center justify-center gap-1 text-neutral-600"
+        style={{ bottom: (margin + PRINT_BRAND_CENTER - 5) * scale, fontSize: 9 * scale }}
       >
-        {/* Cropped ChartSVG — render another instance scaled, translated
-            so the right vertical slice lines up within the chart zone. */}
-        <div
-          className="preview-page-scaler"
-          style={{
-            position: "absolute",
-            left: 0,
-            top: -pageContentTopY * previewScale,
-            width: contentWidthPt * previewScale,
-            transform: `scale(${previewScale})`,
-            transformOrigin: "top left",
-          }}
-        >
-          <div style={{ width: contentWidthPt }}>
-            <ChartSVG
-              layout={layout}
-              containerWidth={contentWidthPt}
-              fontConfigOverride={fontConfigOverride}
-            />
-          </div>
-        </div>
-
-        {/* Page 2+ header overlay: page num top-left, title top-right */}
-        {!isFirstPage && (
-          <>
-            <div
-              className="preview-page-num absolute text-muted-foreground"
-              style={{
-                left: 0,
-                top: 2 * previewScale,
-                fontSize: Math.max(7, 10 * previewScale),
-                fontFamily: "Inter, system-ui, sans-serif",
-                opacity: 0.7,
-              }}
-            >
-              {page.pageNum} / {totalPages}
-            </div>
-            <div
-              className="preview-page-title-repeat absolute text-foreground"
-              style={{
-                right: 0,
-                top: 2 * previewScale,
-                fontSize: Math.max(8, 11 * previewScale),
-                fontFamily: "PetalumaScript, serif",
-                fontWeight: 700,
-                opacity: 0.75,
-              }}
-            >
-              {title}
-            </div>
-          </>
-        )}
+        <img src="/CHORDEE.png" alt="" style={{ height: 10 * scale }} draggable={false} />
+        <span>· Created at chordee.app</span>
       </div>
-
-      {/* Footer zone — sits below the chart zone, above the bottom margin.
-          Lives outside the chart zone so chart content can't overlap it. */}
-      <div
-        className="preview-footer-zone absolute"
-        style={{
-          left: marginPt * previewScale,
-          top: (marginPt + chartZoneHeightPt) * previewScale,
-          width: contentWidthPt * previewScale,
-          height: footerPt * previewScale,
-        }}
-      >
-        {copyright.trim() && (
-          <div
-            className="preview-footer-copyright absolute text-muted-foreground text-center"
-            style={{
-              left: 0,
-              right: 0,
-              top: (footerPt - 22) * previewScale,
-              fontSize: Math.max(7, 9 * previewScale),
-              fontFamily: "Inter, system-ui, sans-serif",
-              opacity: 0.6,
-            }}
-          >
-            {copyright}
-          </div>
-        )}
-        <div
-          className="preview-footer-chordee absolute text-muted-foreground text-center inline-flex items-center justify-center gap-1"
-          style={{
-            left: 0,
-            right: 0,
-            bottom: 4 * previewScale,
-            fontSize: Math.max(7, 9 * previewScale),
-            fontFamily: "PetalumaText, serif",
-            opacity: 0.6,
-          }}
-        >
-          <img
-            src="/CHORDEE.png"
-            alt=""
-            style={{ height: Math.max(8, 10 * previewScale), width: "auto" }}
-            draggable={false}
-          />
-          <span>· Created at chordee.app</span>
-        </div>
-      </div>
-
-      {/* Margin outline (full margin-to-margin frame) */}
       <div
         className="preview-margin-outline pointer-events-none absolute border border-dashed border-neutral-300"
         style={{
-          left: marginPt * previewScale,
-          top: marginPt * previewScale,
-          width: contentWidthPt * previewScale,
-          height: (paperHPt - 2 * marginPt) * previewScale,
+          left: margin * scale, top: margin * scale,
+          width: (width - 2 * margin) * scale, height: (height - 2 * margin) * scale,
         }}
       />
-
-      {/* Page badge */}
-      <div
-        className="preview-page-badge absolute top-2 left-2 text-[9px] text-muted-foreground bg-background/80 rounded px-1 py-0.5"
-        style={{ pointerEvents: "none" }}
-      >
-        Page {page.pageNum} of {totalPages}
+      <div className="preview-page-badge pointer-events-none absolute top-0 left-0 rounded bg-white/85 px-1 text-[9px] text-neutral-600">
+        Page {page} of {total}
       </div>
     </div>
   )
@@ -286,11 +99,11 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
   const storeBpl = useChartStore((s) => s.chart.meta.measuresPerLine)
   const storeBplMode = useChartStore((s) => s.ui.measuresPerLineMode)
   const storeJustification = useChartStore((s) => s.ui.justificationStrategy)
-  const fontConfig = useChartStore((s) => s.ui.fontConfig)
 
-  const [paperSize, setPaperSize] = useState<PaperSize>(() => detectDefaultPaper())
+  const [paperSize, setPaperSize] = useState<PaperSize>("a4")
   const [orientation, setOrientation] = useState<Orientation>("portrait")
-  const [marginIn, setMarginIn] = useState<number>(0.5)
+  const [marginIn, setMarginIn] = useState("0.5")
+  const [allowScaling, setAllowScaling] = useState(false)
   const [bpl, setBpl] = useState<BplOption>(() =>
     storeBplMode === "auto" ? "auto" : storeBpl,
   )
@@ -310,76 +123,68 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
     if (open) {
       setBpl(storeBplMode === "auto" ? "auto" : storeBpl)
       setJustification(storeJustification)
+      setAllowScaling(false)
       setError(null)
     }
     // Only react to open flipping
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // Derive paper + content dimensions (in pt)
-  const { width: paperWPt, height: paperHPt } = useMemo(
-    () => paperDimsPt(paperSize, orientation),
-    [paperSize, orientation],
-  )
-  const marginPt = marginIn * 72
-  const contentWidthPt = Math.max(72, paperWPt - 2 * marginPt)
+  const { width: paperWPt, height: paperHPt } = paperDimsPt(paperSize, orientation)
+  const marginPt = Number(marginIn) * 72
+  const validMargin = marginIn !== "" && marginPt >= 0 && marginPt <= 144
+  const contentWidthPt = validMargin ? paperWPt - 2 * marginPt : 0
+  const [fontsReady, setFontsReady] = useState(false)
+  useEffect(() => {
+    if (!open || fontsReady) return
+    let active = true
+    void loadPdfLayoutFonts().then(() => { if (active) setFontsReady(true) })
+    return () => { active = false }
+  }, [open, fontsReady])
 
-  // Font-scale override derived from bpl. Empty object for auto/<=4 bars.
-  const fontConfigOverride = useMemo(
-    () =>
-      computeFontScaleOverride(bpl, fontConfig),
-    [bpl, fontConfig],
-  )
+  const print = useMemo(() => ({ allowScaling, fontsReady }), [allowScaling, fontsReady])
+  const layout = useChartLayout(contentWidthPt, { measuresPerLine: bpl, justification, print })
+  const [sourceHost, setSourceHost] = useState<HTMLDivElement | null>(null)
+  const [pageState, setPageState] = useState<{
+    layout: typeof layout
+    copyright: string
+    result: PdfPages | string
+  } | null>(null)
 
-  // Compute layout with paper-derived width + user overrides
-  const layout = useChartLayout(contentWidthPt, {
-    containerWidth: contentWidthPt,
-    measuresPerLine: bpl,
-    justification,
-    fontConfigOverride,
+  useLayoutEffect(() => {
+    const source = sourceHost?.querySelector<SVGSVGElement>("svg.chart-svg")
+    if (!source || !layout) return
+    let active = true
+    void document.fonts.ready.then(() => {
+      if (!active) return
+      setPageState({
+        layout,
+        copyright,
+        result: buildPdfPages({
+          source,
+          layout,
+          paper: { width: paperWPt, height: paperHPt, margin: marginPt },
+          title: meta.title || "Chord Chart",
+          copyright: copyright.trim(),
+          allowScaling: allowScaling && bpl !== "auto",
+        }),
+      })
+    })
+    return () => { active = false }
+  }, [sourceHost, layout, paperWPt, paperHPt, marginPt, meta.title, copyright, allowScaling, bpl])
+
+  const result = pageState?.layout === layout && pageState.copyright === copyright ? pageState.result : undefined
+  const pages = typeof result === "object" ? result : undefined
+  const fitError = !validMargin ? "Enter a margin between 0 and 2 inches."
+    : typeof result === "string" ? result : undefined
+  const underfilled = bpl !== "auto" && layout?.lines.some((line, i) => {
+    const bars = line.elements.filter((el) => el.type === "bar").length
+    return bars > 0 && bars < bpl && layout.lines[i + 1]?.sectionId === line.sectionId
   })
 
-  const { headerH } = chartHeaderMetrics(meta, { ...fontConfig, ...fontConfigOverride })
-
-  const geometry = useMemo(
-    () =>
-      computePageGeometry(
-        paperSize,
-        orientation,
-        marginPt,
-        headerH,
-        !!copyright.trim(),
-      ),
-    [paperSize, orientation, marginPt, headerH, copyright],
-  )
-
-  const pages: PageSpec[] = useMemo(() => {
-    if (!layout) return []
-    return paginate(
-      layout,
-      geometry.firstPageContentH,
-      geometry.subsequentPageContentH,
-    )
-  }, [layout, geometry.firstPageContentH, geometry.subsequentPageContentH])
-
-  // Reference to the hidden ChartSVG for grabbing DOM on export
-  const hiddenSvgHostRef = useRef<HTMLDivElement>(null)
-
   const handleExport = async () => {
+    if (!pages) return
     setError(null)
-    if (!layout) {
-      setError("Layout not ready")
-      return
-    }
-    const hostDiv = hiddenSvgHostRef.current
-    const sourceSvg = hostDiv?.querySelector("svg.chart-svg") as SVGSVGElement | null
-    if (!sourceSvg) {
-      setError("Chart SVG not found")
-      return
-    }
-    const chartHeaderHeight = Number(
-      sourceSvg.getAttribute("data-header-height") || "0",
-    )
     setExporting(true)
     try {
       // If the user opted into sharing for this PDF, ensure the chart is
@@ -398,18 +203,10 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
         qrCaption = "Scan to view chart"
       }
       const { bytes } = await exportChartToPdf({
-        sourceSvg,
-        layout,
-        chartHeaderHeight,
+        pages,
         opts: {
-          paperSize,
-          orientation,
-          marginPt,
           title: meta.title || "Chord Chart",
           composer: meta.composer || undefined,
-          copyright: copyright.trim() || undefined,
-          headingFont: "PetalumaScript",
-          bodyFont: "Inter, system-ui, sans-serif",
           qrUrl,
           qrCaption,
         },
@@ -425,11 +222,10 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
   }
 
   // Preview pane sizing — measure available space.
-  const previewScrollRef = useRef<HTMLDivElement>(null)
+  const [previewScroll, setPreviewScroll] = useState<HTMLDivElement | null>(null)
   const [previewBox, setPreviewBox] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
-    if (!open) return
-    const el = previewScrollRef.current
+    const el = previewScroll
     if (!el) return
     const update = () => {
       const r = el.getBoundingClientRect()
@@ -439,19 +235,19 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
     const ro = new ResizeObserver(update)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [open])
+  }, [previewScroll])
 
   // Fit scale: always fit a single page to width, and also to height when
   // we only have 1 page. For multi-page we fit to width and let the stack
   // scroll vertically inside preview-scroll.
-  const PADDING = 24
+  const PADDING = 26
   const availW = Math.max(1, previewBox.w - PADDING)
   const availH = Math.max(1, previewBox.h - PADDING)
   const fitScale =
-    pages.length <= 1
+    previewBox.w >= 480 && (pages?.artwork.length ?? 0) <= 1
       ? Math.min(availW / paperWPt, availH / paperHPt)
       : availW / paperWPt
-  const previewScale = zoom100 ? 1 : (previewBox.w > 0 ? fitScale : 0.6)
+  const previewScale = zoom100 ? 1 : fitScale
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -468,7 +264,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
           </DialogDescription>
         </DialogHeader>
 
-        <div className="pdf-export-body grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-hidden md:grid-cols-[300px_1fr]">
+        <div className="pdf-export-body grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-4 overflow-hidden md:grid-cols-[300px_1fr] md:grid-rows-1">
           {/* ── Form ──────────────────────────────── */}
           <div className="pdf-export-form space-y-4 overflow-y-auto pr-2">
             <div className="field-group space-y-1.5">
@@ -511,15 +307,28 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
                 type="number"
                 min={0}
                 max={2}
-                step={0.1}
+                step="any"
                 className="h-8"
                 value={marginIn}
-                onChange={(e) => setMarginIn(Math.max(0, Number(e.target.value) || 0))}
+                onChange={(e) => setMarginIn(e.target.value)}
+                aria-invalid={!validMargin}
               />
             </div>
 
             <div className="field-group space-y-1.5">
-              <Label className="text-xs">Bars per line</Label>
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-xs">Bars per line</Label>
+                <Label className="flex min-h-8 items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-current"
+                    checked={bpl !== "auto" && allowScaling}
+                    disabled={bpl === "auto"}
+                    onChange={(event) => setAllowScaling(event.target.checked)}
+                  />
+                  Allow scaling
+                </Label>
+              </div>
               <div className="flex flex-wrap gap-1">
                 {BPL_CHOICES.map((v) => {
                   const isActive = bpl === v
@@ -531,6 +340,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
                           ? "bg-brand text-brand-foreground"
                           : "bg-muted text-muted-foreground hover:bg-muted/80"
                       }`}
+                      aria-pressed={isActive}
                       onClick={() => setBpl(v)}
                     >
                       {v === "auto" ? "Auto" : v}
@@ -538,6 +348,14 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
                   )
                 })}
               </div>
+              {underfilled && !fitError && (
+                <p role="status" className="text-xs text-muted-foreground">
+                  Some lines fit fewer than {bpl} bars at full size.
+                </p>
+              )}
+              {pages?.scaled && (
+                <p role="status" className="text-xs text-muted-foreground">Dense lines are scaled in the PDF.</p>
+              )}
             </div>
 
             <div className="field-group space-y-1.5">
@@ -607,8 +425,8 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
               </p>
             </div>
 
-            {error && (
-              <p role="alert" className="text-xs text-destructive">{error}</p>
+            {(error || fitError) && (
+              <p role="alert" className="text-xs text-destructive">{error || fitError}</p>
             )}
           </div>
 
@@ -616,7 +434,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
           <div className="pdf-export-preview flex min-h-0 min-w-0 flex-col">
             <div className="preview-toolbar flex shrink-0 items-center justify-between mb-2">
               <span className="text-xs text-muted-foreground">
-                {Math.round(paperWPt)} × {Math.round(paperHPt)} pt · scale{" "}
+                {Math.round(paperWPt)} × {Math.round(paperHPt)} pt · Preview{" "}
                 {Math.round(previewScale * 100)}%
               </span>
               <button
@@ -627,62 +445,22 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
               </button>
             </div>
             <div
-              ref={previewScrollRef}
-              className={`preview-scroll relative min-h-0 flex-1 rounded-md border bg-neutral-100 dark:bg-neutral-900 ${
-                pages.length > 1 || zoom100 ? "overflow-auto" : "overflow-hidden"
-              }`}
+              ref={setPreviewScroll}
+              className="preview-scroll relative min-h-0 flex-1 overflow-auto rounded-md border bg-neutral-100 dark:bg-neutral-900"
             >
-              {/* Hidden host: full chart SVG at natural size, used both as
-                  the source for rasterization on export and as the visual
-                  source for per-page cropped previews via CSS. */}
               <div
-                ref={hiddenSvgHostRef}
-                className="preview-svg-host-hidden text-foreground"
-                data-theme="light"
-                style={{
-                  position: "absolute",
-                  left: "-99999px",
-                  top: "-99999px",
-                  width: contentWidthPt,
-                }}
+                ref={setSourceHost}
+                className="preview-svg-host-hidden pointer-events-none absolute left-[-99999px] top-[-99999px] text-black"
+                aria-hidden="true"
               >
-                {layout && (
-                  <ChartSVG
-                    layout={layout}
-                    containerWidth={contentWidthPt}
-                    fontConfigOverride={fontConfigOverride}
-                  />
-                )}
+                {layout && <ChartSVG layout={layout} containerWidth={contentWidthPt} print />}
               </div>
-
-              <div
-                className="preview-pages-stack flex flex-col items-center gap-4 p-4"
-                style={{ minHeight: "100%" }}
-              >
-                {pages.length === 0 || !layout ? (
-                  <div className="text-xs text-muted-foreground">
-                    {layout ? "Empty chart" : "Computing layout…"}
-                  </div>
-                ) : (
-                  pages.map((page) => (
-                    <PreviewPage
-                      key={page.pageNum}
-                      page={page}
-                      totalPages={pages.length}
-                      layout={layout}
-                      chartHeaderHeight={headerH}
-                      paperWPt={paperWPt}
-                      paperHPt={paperHPt}
-                      marginPt={marginPt}
-                      contentWidthPt={contentWidthPt}
-                      subsequentHeaderPt={geometry.subsequentHeaderPt}
-                      footerPt={geometry.footerPt}
-                      previewScale={previewScale}
-                      title={meta.title || "Chord Chart"}
-                      copyright={copyright}
-                      fontConfigOverride={fontConfigOverride}
-                    />
-                  ))
+              <div className="preview-pages-stack flex min-w-full w-max flex-col gap-4 p-3">
+                {pages ? pages.artwork.map((artwork, index) => (
+                  <PreviewPage key={index} artwork={artwork} page={index + 1}
+                    total={pages.artwork.length} scale={previewScale} paper={pages} />
+                )) : !fitError && (
+                  <div className="text-xs text-muted-foreground">Computing layout…</div>
                 )}
               </div>
             </div>
@@ -693,7 +471,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={exporting}>
             Cancel
           </Button>
-          <Button onClick={handleExport} disabled={exporting || !layout}>
+          <Button onClick={handleExport} disabled={exporting || !pages}>
             {exporting ? "Generating…" : "Download PDF"}
           </Button>
         </div>

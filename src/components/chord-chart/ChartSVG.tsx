@@ -16,16 +16,17 @@ interface ChartSVGProps {
   layout: LayoutResult
   containerWidth: number
   keyboardTarget?: boolean
+  print?: boolean
   /** Per-instance overrides merged with the store fontConfig. Used for preview/export. */
   fontConfigOverride?: Partial<FontConfig>
 }
 
-function renderElement(el: LayoutElement, lineY: number) {
+function renderElement(el: LayoutElement, lineY: number, print: boolean) {
   switch (el.type) {
     case "bar":
-      return <BarGroup key={el.measureId} bar={el} lineY={lineY} />
+      return <BarGroup key={el.measureId} bar={el} lineY={lineY} print={print} />
     case "section-header":
-      return <SectionHeader key={`header-${el.sectionId}`} header={el} />
+      return <SectionHeader key={`header-${el.sectionId}`} header={el} print={print} />
     case "barline":
       return null
   }
@@ -43,7 +44,7 @@ export function chartHeaderMetrics(meta: { title?: string; subtitle?: string }, 
   return { headerH, titleFontSize, subtitleFontSize, infoFontSize, bodyScale }
 }
 
-export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOverride }: ChartSVGProps) {
+export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOverride, print = false }: ChartSVGProps) {
   const chart = useChartStore((s) => s.chart)
   const meta = chart.meta
   const storeFc = useChartStore((s) => s.ui.fontConfig)
@@ -208,7 +209,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
             data-line-index={i}
             transform={`translate(0, ${line.y})`}
           >
-            {line.elements.map((el) => renderElement(el, line.y))}
+            {line.elements.map((el) => renderElement(el, line.y, print))}
           </g>
         ))}
       </g>
