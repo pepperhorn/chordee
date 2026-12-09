@@ -12,7 +12,7 @@ Next ID: 0025
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0024 | Set note durations on offbeat subdivisions | dispatched | child node:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1 | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | — | T3 | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Dispatch](../handoffs/2026-12-10-0024-offbeat-note-durations--lead-to-codex.md) | 2026-12-10 |
-| 0020 | Mobile speaker replay with voicing cycle | changes-requested | child node:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Athread-send%3Achordee-0020-speaker-integration-r2 | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Integration](../handoffs/2026-12-10-0020-speaker-integration--lead-to-codex.md) | 2026-12-10 |
+| 0020 | Mobile speaker replay with voicing cycle | in-review | review node:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0020-speaker-integration-review-c99cf76-r2 | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/c99cf76372f4b3bf77a6be3662d35874c0e0430f/docs/handoffs/2026-12-10-0020-speaker-integration--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -78,6 +78,8 @@ Next ID: 0025
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0020 re-review — [#25](https://github.com/pepperhorn/chordee/pull/25) exact head `c99cf76372f4b3bf77a6be3662d35874c0e0430f` integrates merged #22 and tracked speaker browser assertions. 250 tests, two full Chromium runs, five historical baselines and focused speaker, Listen, spelling and promoted minor sampler proof pass. Hosted verify and fresh claudeAgent/claude-sonnet-5-5 (high) review pending at dispatch.
 
 - 2026-12-10 closed 0021 after merged-main verification: Node 22, 245 tests and source/scripts equal to the approved browser-tested head. Dispatched 0024 and resumed 0020 combined browser integration with codex/gpt-6.2-sol (high).
 
