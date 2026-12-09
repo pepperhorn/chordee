@@ -1,11 +1,11 @@
-# 0024 — Eighth–quarter–eighth across two beats
+# 0024 — Set note durations on offbeat subdivisions
 
 - **Status:** approved · **Date:** 2026-12-09 · **Ledger:** 0024
 - **Plan:** [Implementation](../plans/0024-eighth-quarter-eighth.md)
 
-Add a keyboard-free Rhythm control for the operator-confirmed figure. On quarter-note beats 1 and 2 it attacks on **1**, the **& of 1**, and the **& of 2**. The middle slash is a single quarter note held through beat 2. Do not show a fourth attack or substitute a visible tied pair for the requested engraving.
+The operator wants to assign a duration to any supported subdivision in the Rhythm panel, not insert a preset pattern. Pick a slash on the grid and set its duration to **Quarter**, **Eighth**, or **Sixteenth**. Its onset stays where it was selected, even when the note extends beyond the beat. The subdivision grid is how the user selects the start, not the duration of the selected slash. This must work without the on-screen keyboard.
 
-- Select beat 1 of a compatible 4/4 bar and choose **Eighth–quarter–eighth**. Write exactly the two-beat figure, in one Undo frame. No typing, auto-advance, or changes to the other beats.
-- Keep attacks and harmony attached to their actual metrical positions. Keep untouched lyrics, dynamics, section and measure data. If applying the figure would discard existing rhythm or harmony at the held beat, disable it rather than losing data. Incompatible meters, missing following beats and read-only charts don't write anything.
-- The chart preview, exported/reopened chart and downloaded PDF agree on three printed attacks and durations **½, 1, ½** beats. Existing unmodified charts render as before. Preserve Undo/Redo and editing after the preset.
-- This is one specific figure, not a transport, a general free-duration editor, or a notation redesign.
+- On 4/4 beats 1–2 and 3–4, the user can place a quarter on **1&** or **3&**. An eighth before it and an eighth after it create the requested **eighth–quarter–eighth**. Do not re-attack or draw a separate slash on the intervening downbeat. Show the middle quarter as one note.
+- The same note-duration edit works for shorter figures, including **sixteenth–eighth–sixteenth** and **thirty-second–sixteenth–thirty-second** on an appropriate subdivision grid. Test those as combinations of ordinary edits, not as shortcuts. An eighth or sixteenth can also start on the **&**.
+- One real change is one Undo frame. Keep untouched lyrics, dynamics and harmony attached to their positions. Cover only the unedited default attacks inside an extended span. Do not silently overwrite an explicit attack, rest or chord to make room. A span that is read-only, cannot fit within its measure or would overwrite explicit content is unavailable.
+- Show the same starts and durations in the chart and PDF, and preserve them when saving, reopening or exporting/importing a chart. Existing charts, simple divisions and regular rhythm entry continue to behave as before. No transport or broad notation redesign is included.
