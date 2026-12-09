@@ -26,4 +26,4 @@ GBrain `projects/chordee` was checked for prior project context. No separate bea
 
 ## Receiver ack
 
-Pending.
+I’ll extend sounded slash stems through the far edge of the beam stack and align the beam ends with the outer stem edges. I’ll compare the pinned base and candidate in the local mobile editor and PDF output. PDF, navigation and shared runner sources are out of scope. No open questions.
