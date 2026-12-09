@@ -24,7 +24,7 @@ Run Node 22.23.5 plain `npm ci`, check, docs, PWA, Vitest and the focused local 
 
 ## Known gotchas
 
-GBrain `projects/chordee) records the keyboard-optional speaker request. Ledger S24 records the F7 audit and the broader sweep. Do not infer acoustic proof from MIDI.
+GBrain `projects/chordee` records the keyboard-optional speaker request. Ledger S24 records the F7 audit and the broader sweep. Do not infer acoustic proof from MIDI.
 
 ## Receiver ack
 
