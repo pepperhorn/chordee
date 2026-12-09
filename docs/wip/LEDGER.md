@@ -5,12 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0018
+Next ID: 0019
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0018 | Re-audition after chord extension edits | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | — | T3 | — | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Dispatch](../handoffs/2026-12-09-0018-replay-chord-extension-edits--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -67,6 +68,8 @@ Next ID: 0018
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0018 dispatched — investigate and fix missing chord audition after an extension is edited. Test actual playback requests; draft PR only.
 
 - 2026-12-09 0016 merged → closed — prior operator approval applied to exact green reviewed head. Squash `1ad0ef8`; merged-main Node and full Chromium verification passed with #18 also present.
 
