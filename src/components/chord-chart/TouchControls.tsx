@@ -57,13 +57,17 @@ const QUALITIES = [
 ]
 
 const prettyAccidentals = (text: string) => text.replaceAll("b", "♭").replaceAll("#", "♯")
+const isUpperBase = (token: string) => token === "11" || token === "13"
 
 const ADVANCED_KEYS: { token: string; label: string; variants?: string[] }[] = [
-  ...EXT_CYCLES.flatMap(({ variants }) => variants
-    .filter((token) => token !== "b9#9" && token !== "6/9")
-    .map((token) => ({ token, variants, label: prettyAccidentals(token) }))),
+  ...EXT_CYCLES.flatMap(({ label, variants }) => [
+    ...(isUpperBase(label) ? [{ token: label, label }] : []),
+    ...variants.filter((token) => token !== "b9#9" && token !== "6/9")
+      .map((token) => ({ token, variants, label: prettyAccidentals(token) })),
+  ]),
   { token: "add9", variants: ["add9"], label: "add9" },
-  ...CHORD_QUALITIES.filter((quality) => !isBuilderQuality(quality) && !isAddQuality(quality))
+  ...CHORD_QUALITIES.filter((quality) =>
+    !isUpperBase(quality) && !isBuilderQuality(quality) && !isAddQuality(quality))
     .map((token) => ({ token, label: prettyAccidentals(getQualitySymbol(token)) })),
 ]
 
@@ -414,7 +418,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
                 <button
                   key={token}
                   type="button"
-                  className={`${active ? btnActiveClass : btnClass} ${btnH}`}
+                  className={`${active ? btnActiveClass : btnClass} ${btnH}${isUpperBase(token) ? " col-start-1" : ""}`}
                   aria-pressed={active}
                   disabled={!canSelectQuality || !change}
                   onClick={() => { if (change) changePartials(change) }}

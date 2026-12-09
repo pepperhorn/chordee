@@ -51,6 +51,8 @@ const QUALITY_INTERVALS: Record<string, number[]> = {
   aug7: [0, 4, 8, 10],
   sus2: [0, 2, 7],
   sus4: [0, 5, 7],
+  "7sus": [0, 5, 7, 10],
+  "9sus": [0, 5, 7, 10, 14],
   sus9: [0, 5, 7, 14],
   add2: [0, 2, 4, 7],
   add9: [0, 4, 7, 14],
@@ -136,7 +138,8 @@ export function resolveWrittenTones(chord: Chord): PlaybackTone[] | undefined {
     if (extension === "no5") [6, 7, 8].forEach((i) => omitted.add(i))
   }
 
-  if (!qualityTones.size && !added.size && !altered.size && !omitted.size) return undefined
+  // Keep the fourth, fifth and minor seventh together on 7sus, even with no tensions.
+  if (chord.quality !== "7sus" && !qualityTones.size && !added.size && !altered.size && !omitted.size) return undefined
 
   const unchanged = [...base, ...added].filter((i) => !replaced.has(i))
   const intervals = new Set([...unchanged, ...altered])

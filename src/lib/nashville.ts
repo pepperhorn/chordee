@@ -1,3 +1,4 @@
+import { QUALITY_SYMBOLS } from "./constants"
 import type { Chord, NashvilleChord } from "./schema"
 
 // Pitch-class index (0 = C). Sharps and flats both map to the same pc.
@@ -82,34 +83,15 @@ export function formatNashville(nash: NashvilleChord): string {
   return nash.degree + quality + (nash.extensions?.join("") ?? "")
 }
 
+const NASHVILLE_SYMBOLS: Record<string, string> = {
+  dim: "°",
+  aug: "+",
+  dim7: "°7",
+  hdim7: "ø7",
+  minmaj7: "mMaj7",
+  aug7: "+7",
+}
+
 function qualitySuffix(quality: string): string {
-  // Nashville convention: minor = "m", dom7 = "7", maj7 = "maj7", etc.
-  // Reuse the same suffixes the chord display uses.
-  const map: Record<string, string> = {
-    maj: "",
-    min: "m",
-    dim: "°",
-    aug: "+",
-    maj7: "maj7",
-    min7: "m7",
-    dom7: "7",
-    dim7: "°7",
-    hdim7: "ø7",
-    minmaj7: "mMaj7",
-    aug7: "+7",
-    sus2: "sus2",
-    sus4: "sus4",
-    sus9: "sus9",
-    add2: "add2",
-    add9: "add9",
-    "6": "6",
-    "69": "6/9",
-    min6: "m6",
-    "9": "9",
-    maj9: "maj9",
-    min9: "m9",
-    "11": "11",
-    "13": "13",
-  }
-  return map[quality] ?? quality
+  return NASHVILLE_SYMBOLS[quality] ?? QUALITY_SYMBOLS[quality] ?? quality
 }

@@ -30,7 +30,15 @@ describe("mobile chord builder", () => {
     ["dim7", "7", "dim"],
     ["dim", "dim", "dim"],
     [undefined, "sus", "sus4"],
-    ["sus4", "9", "sus9"],
+    ["dom7", "sus", "7sus"],
+    ["9", "sus", "9sus"],
+    ["sus4", "7", "7sus"],
+    ["sus4", "9", "9sus"],
+    ["7sus", "9", "9sus"],
+    ["7sus", "7", "sus4"],
+    ["9sus", "9", "7sus"],
+    ["9sus", "7", "sus4"],
+    ["sus9", "7", "9sus"],
     ["sus9", "9", "sus4"],
     ["sus9", "sus", "sus9"],
   ])("maps %s plus %s to %s", (quality, label, next) => {
@@ -38,10 +46,7 @@ describe("mobile chord builder", () => {
   })
 
   it.each([
-    ["sus4", "7"],
-    ["sus9", "7"],
     ["dim7", "9"],
-    ["dom7", "sus"],
     ["maj9", "dim"],
     ["hdim7", "7"],
   ])("marks %s plus %s as unavailable", (quality, label) => {
@@ -51,6 +56,7 @@ describe("mobile chord builder", () => {
   it.each([
     [undefined, []], ["maj", ["maj"]], ["9", ["7", "9"]], ["maj9", ["maj", "7", "9"]],
     ["min7", ["min", "7"]], ["dim7", ["dim", "7"]], ["sus9", ["sus", "9"]],
+    ["sus4", ["sus"]], ["7sus", ["sus", "7"]], ["9sus", ["sus", "7", "9"]],
     ["aug", []], ["hdim7", []], ["add2", ["maj"]],
   ])("derives the pressed buttons from %s", (quality, expected) => {
     expect(mobileChordBuilder(quality).filter(({ pressed }) => pressed).map(({ key }) => key)).toEqual(expected)

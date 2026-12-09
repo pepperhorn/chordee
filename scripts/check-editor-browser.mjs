@@ -9,6 +9,7 @@ import { networkInterfaces } from 'node:os'
 import { extname, join, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { checkMobilePartials } from './check-mobile-partials.mjs'
+import { checkMobilePartialsExtended } from './check-mobile-partials-extended.mjs'
 import { checkMobilePartialsReview } from './check-mobile-partials-review.mjs'
 
 const dist = resolve(process.env.CHORDEE_DIST ?? 'dist')
@@ -79,6 +80,13 @@ async function checkEditor() {
   const evidence = { chromium: browser.version(), viewports: [] }
   const partialsHarness = { origin, proof, blockExternal, openSample, mobileDockGeometry, contrast, importMobileChart, exportMobileChart }
   try {
+    const extendedBaseline = process.argv.includes('--mobile-partials-extended-baseline')
+    if (extendedBaseline || process.argv.includes('--mobile-partials-extended')) {
+      const extended = await checkMobilePartialsExtended(browser, partialsHarness, extendedBaseline)
+      await writeFile(join(proof, 'mobile-partials-extended.json'), JSON.stringify(extended, null, 2) + '\n')
+      console.log(JSON.stringify(extended, null, 2))
+      return
+    }
     const partialsReviewBaseline = process.argv.includes('--mobile-partials-review-baseline')
     if (partialsReviewBaseline || process.argv.includes('--mobile-partials-review')) {
       const review = await checkMobilePartialsReview(browser, partialsHarness, partialsReviewBaseline)
@@ -472,6 +480,7 @@ async function checkEditor() {
     evidence.mobileEntry = await checkMobileEntry(browser)
     evidence.mobileReview = await checkMobileReviewFixes(browser)
     evidence.mobilePartials = await checkMobilePartials(browser, partialsHarness)
+    evidence.mobilePartialsExtended = await checkMobilePartialsExtended(browser, partialsHarness)
     evidence.mobilePartialsReview = await checkMobilePartialsReview(browser, partialsHarness)
     evidence.plainHttp = await checkHttpNewChart(browser)
     await writeFile(join(proof, 'browser-evidence.json'), JSON.stringify(evidence, null, 2) + '\n')
@@ -513,7 +522,7 @@ async function checkMobileQuality(page, sample) {
   const score = page.getByRole('img', { name: 'Chord chart: Autumn Leaves' })
   await selectFirstSlot(score)
   assert.equal(await selectedText(), 'Cm7')
-  await assertQualityButtonsEnabled(tools, ['maj', 'min', 'dim', '7', '9'])
+  await assertQualityButtonsEnabled(tools, ['maj', 'min', 'sus', 'dim', '7', '9'])
   assert.equal(await key('min').getAttribute('aria-pressed'), 'true')
   await button(tools, 'D').tap()
   await button(tools, 'Flat').tap()
@@ -1010,7 +1019,7 @@ async function checkMobileBuilder(page, fixture) {
   await expectShape('Cm7', ['min', '7'])
   await key('min').tap()
   await expectShape('C7', ['7'])
-  assert.equal(await key('sus').isDisabled(), true)
+  assert.equal(await key('sus').isEnabled(), true)
   await key('dim').tap()
   await expectShape('Cdim7', ['dim', '7'])
   assert.equal(await key('9').isDisabled(), true)
@@ -1019,11 +1028,13 @@ async function checkMobileBuilder(page, fixture) {
   await expectShape('Cdim', ['dim'])
   await key('sus').tap()
   await expectShape('Csus4', ['sus'])
-  assert.equal(await key('7').isDisabled(), true)
-  assert.equal(await tools.getByText('sus 7 unavailable', { exact: true }).count(), 0)
+  await key('7').tap()
+  await expectShape('C7sus', ['sus', '7'])
   await key('9').tap()
-  await expectShape('Csus9', ['sus', '9'])
+  await expectShape('C9sus', ['sus', '7', '9'])
   await key('9').tap()
+  await expectShape('C7sus', ['sus', '7'])
+  await key('7').tap()
   await expectShape('Csus4', ['sus'])
 
   await slot(4).tap()
@@ -1101,7 +1112,7 @@ async function checkMobileBuilder(page, fixture) {
   assert.equal(await chord.count(), 0)
   return { file, slashBass: 'C → C/E → C; inherited C → /Ab → C', actions: 'Clear → Undo → Redo',
     sequences: ['C7 → C9', 'C7 → Cmaj7 → Cmaj9 → Cmaj7 → C', 'C7 → Cm7 → Cm9 → Cm7',
-      'C7 → Cdim7 → Cdim → Csus4 → Csus9 → Csus4'],
+      'C7 → Cdim7 → Cdim → Csus4 → C7sus → C9sus → C7sus → Csus4'],
     modifiers: 'Direct ♭9/♯9, combined b9#9, fifth exclusivity, bass/slot preservation, and one Undo' }
 }
 

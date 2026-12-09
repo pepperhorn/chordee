@@ -89,7 +89,7 @@ export const CHORD_ROOTS = [
 export const CHORD_QUALITIES = [
   "maj", "min", "dim", "aug",
   "maj7", "min7", "dom7", "dim7", "hdim7", "minmaj7",
-  "aug7", "sus2", "sus4", "sus9",
+  "aug7", "sus2", "sus4", "7sus", "9sus", "sus9",
   "add2", "add9", "69", "6", "min6",
   "9", "maj9", "min9", "11", "13",
 ] as const
@@ -113,7 +113,8 @@ export const CHORD_ALIASES: [string, string][] = [
   // Augmented 7
   ["aug7", "aug7"], ["+7", "aug7"],
   // Suspended
-  ["sus2", "sus2"], ["sus4", "sus4"], ["sus9", "sus9"], ["sus", "sus4"],
+  ["sus2", "sus2"], ["sus4", "sus4"], ["7sus", "7sus"], ["9sus", "9sus"], ["sus", "sus4"],
+  ["sus4add9", "sus9"], ["sus9", "sus9"],
   // Add chords
   ["add2", "add2"], ["add9", "add9"],
   // 6th chords
@@ -183,7 +184,9 @@ export const QUALITY_SYMBOLS: Record<string, string> = {
   aug7: "aug7",
   sus2: "sus2",
   sus4: "sus4",
-  sus9: "sus9",
+  "7sus": "7sus",
+  "9sus": "9sus",
+  sus9: "sus4add9",
   add2: "add2",
   add9: "add9",
   "69": "6/9",

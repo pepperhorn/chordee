@@ -1,15 +1,19 @@
 type Partials = { quality?: string; extensions?: string[] }
 
 const NINTH_BASES = new Map([
-  ["9", "dom7"], ["maj9", "maj7"], ["min9", "min7"], ["sus9", "sus4"],
+  ["9", "dom7"], ["maj9", "maj7"], ["min9", "min7"], ["9sus", "7sus"], ["sus9", "sus4"],
 ])
 const ALTERED_NINTHS = ["b9", "#9", "b9#9"]
 const isAlteredNinth = (token: string) => ALTERED_NINTHS.includes(token)
+const UPPER_DEGREES = [
+  { natural: "11", added: "add11", altered: ["b11", "#11"], name: "eleventh" },
+  { natural: "13", added: "add13", altered: ["b13", "#13"], name: "thirteenth" },
+]
 const OMISSIONS = ["no3", "no5"]
 const ADDS = ["add2", "add4", "add9", "add11", "add13"]
 const FIFTHS = ["b5", "#5", "no5"]
 const SIX_NINE_BASES_WITH_PARTIALS = [
-  "dom7", "maj7", "min7", "dim7", "hdim7", "minmaj7", "aug7", "11", "13",
+  "dom7", "maj7", "min7", "dim7", "hdim7", "minmaj7", "aug7", "7sus", "11", "13",
 ]
 
 export const isAddQuality = (quality: string | undefined) => quality === "add2" || quality === "add9"
@@ -39,10 +43,21 @@ export function changeMobileQuality({ quality, extensions }: Partials, next: str
     extensions = ["add2", ...(extensions ?? []).filter((token) => token !== "add2")]
   }
 
-  return {
-    quality: next,
-    extensions: restoreNinth || NINTH_BASES.has(next) ? extensions?.filter((token) => !isAlteredNinth(token)) : extensions,
+  const upper = UPPER_DEGREES.find((degree) => degree.natural === next)
+  if (upper && !restoreNinth && extensions?.some((token) => upper.altered.includes(token))) {
+    extensions = extensions.filter((token) => !upper.altered.includes(token))
+    const previous = UPPER_DEGREES.find((degree) => degree !== upper && degree.natural === quality)
+    if (previous) {
+      // Restoring this degree uses the base quality. Carry the other natural degree as an add.
+      const rest = extensions.filter((token) => token !== upper.added && token !== previous.added)
+      if (rest.some((token) => ADDS.includes(token))) return null
+      extensions = [...rest, previous.added]
+    }
   }
+  if (restoreNinth || NINTH_BASES.has(next)) {
+    extensions = extensions?.filter((token) => !isAlteredNinth(token))
+  }
+  return { quality: next, extensions }
 }
 
 export function changeMobileExtension(
@@ -59,7 +74,8 @@ export function changeMobileExtension(
       quality: quality === token ? base : quality,
       extensions: extensions.filter((ext) => ext !== token),
     }
-    const rest = extensions.filter((ext) => !ADDS.includes(ext))
+    const upper = UPPER_DEGREES.find((degree) => degree.added === token)
+    const rest = extensions.filter((ext) => !ADDS.includes(ext) && !upper?.altered.includes(ext))
     // The shared model has no add9 extension.
     if (token === "add9") {
       if ((base && base !== "maj") || extensions.some(isAlteredNinth)) return null
@@ -82,6 +98,14 @@ export function changeMobileExtension(
 
   if (active) return { quality, extensions: extensions.filter((ext) => ext !== token) }
 
+  const upper = UPPER_DEGREES.find((degree) => degree.altered.includes(token))
+  if (upper) {
+    // 11 and 13 imply a dominant ninth, unless an explicit alteration replaces it.
+    const base = quality === upper.natural ? (extensions.some(isAlteredNinth) ? "dom7" : "9") : quality
+    const rest = extensions.filter((ext) => ext !== upper.added && !upper.altered.includes(ext))
+    return { quality: base, extensions: [...rest, token] }
+  }
+
   const conflicts = OMISSIONS.includes(token) ? OMISSIONS : variants
   const fifths = FIFTHS.includes(token) ? FIFTHS : []
   return { quality, extensions: [...extensions.filter((ext) => !conflicts.includes(ext) && !fifths.includes(ext)), token] }
@@ -92,6 +116,12 @@ export function mobilePartialError({ quality, extensions = [] }: Partials): stri
   if (((quality && (NINTH_BASES.has(quality) || quality === "add9")) || extensions.includes("add9")) &&
     extensions.some(isAlteredNinth)) {
     return "Choose a natural or altered ninth."
+  }
+  for (const { natural, added, altered, name } of UPPER_DEGREES) {
+    const count = altered.filter((token) => extensions.includes(token)).length
+    if (count > 1 || (count && (quality === natural || extensions.includes(added)))) {
+      return `Choose a natural or altered ${name}.`
+    }
   }
   if (extensions.filter((token) => OMISSIONS.includes(token)).length > 1) return "Use one omission."
   if (extensions.filter((token) => ADDS.includes(token)).length + Number(isAddQuality(quality)) > 1) return "Use one add."

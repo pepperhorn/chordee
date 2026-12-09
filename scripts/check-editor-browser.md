@@ -68,3 +68,12 @@ a local read-only share fixture and an imported 6/9 chord. Set `CHORDEE_DIST`
 to the build of `8854ec2ae104ff83749034754fdfa4ea01e4811e` and pass
 `--mobile-partials-review-baseline` to reproduce both review findings. The
 candidate replay is included in the default suite.
+
+Use `--mobile-partials-extended` for 0016 at 320×568 and 390×844. It checks
+upper-degree order and replacements, one-step Undo, unmodified imports and
+rejected text, suspended builder and typed entry, JSON and Markdown exports, and
+the notation rendered into the 390px PDF.
+The default suite also runs it. For the before comparison, set `CHORDEE_DIST`
+to a build of `44a31c637ef7696355ea267da88c565723e0eef6` and pass
+`--mobile-partials-extended-baseline` to reproduce both conflicting degrees,
+the old order, and the unavailable seventh.
