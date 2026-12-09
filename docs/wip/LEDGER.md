@@ -11,12 +11,12 @@ Next ID: 0018
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0016 | Extended and suspended chord notation | in-review | review node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-review-19afe2dd-r1 | codex/gpt-6.2-sol | `orch/0016-extended-and-suspended-chords` | [#19](https://github.com/pepperhorn/chordee/pull/19) | `t3-2f6b2a0f-217d089aaf398e31` | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1` | [Spec](../specs/0016-extended-and-suspended-chords.md) | [Plan](../plans/0016-extended-and-suspended-chords.md) | [Return](https://github.com/pepperhorn/chordee/blob/19afe2dd2e5fca40ffa9fa799c40c0d36d2e8b42/docs/handoffs/2026-12-09-0016-extended-and-suspended-chords--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0016 | Extended and suspended chord notation | [#19](https://github.com/pepperhorn/chordee/pull/19) | `1ad0ef8f4cb7e1e247c8734b781cf17f1a9af64` | [Approved](https://github.com/pepperhorn/chordee/pull/19#pullrequestreview-6255604238) and green at `19afe2dd`. Natural/altered 11/13 rules, 7sus/9sus, and legacy sus9 notes verified. Fresh Node, docs, PWA, all 187 tests and the combined six-viewport Chromium suite passed on merged main with #18. No physical device or acoustic proof. |
 | 0017 | Don’t repeat the boxed rehearsal mark | [#18](https://github.com/pepperhorn/chordee/pull/18) | `f14a3392dfa79f2b65aa82195ca7ee5618251239` | [Approved](https://github.com/pepperhorn/chordee/pull/18#pullrequestreview-6255448270) and green at `e23c8df9`. Browser replay confirmed a single boxed mark and preserved distinct names and selection. Reviewed app files match the merge; fresh Node, docs, PWA and 152 tests passed. |
 | 0015 | Clarify mobile quality keys and compatible chord partials | [#17](https://github.com/pepperhorn/chordee/pull/17) | `041b0b62fec477feee38c91c07694315f1a9af64` | Approved and green at `bb8d6d14`. Merged app and tests match the reviewed head. Fresh Node 22 install, type check, docs, PWA and all 152 tests passed. Six-viewport Chromium suite passed on the identical reviewed app and test files. Physical phone keyboards remain unverified. |
 | 0014 | Type or tap chords in the mobile editor | [#16](https://github.com/pepperhorn/chordee/pull/16) | `e93674ed9a604b71f040607a56f9539f03291350` | Approved and green at `2667c912`. Both review blockers fixed. Fresh merged-main Node checks, all 118 tests, and mobile-entry replay at 320/375/390px passed. The dock did not focus text on score selection or keypad Next. Physical phone keyboards remain unverified. |
@@ -67,6 +67,8 @@ Next ID: 0018
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0016 merged → closed — prior operator approval applied to exact green reviewed head. Squash `1ad0ef8`; merged-main Node and full Chromium verification passed with #18 also present.
 
 - 2026-12-09 0016 in-review — draft #19 at `19afe2dd2e5fca40ffa9fa799c40c0d36d2e8b42`; hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high). Prior operator merge authorization applies.
 
