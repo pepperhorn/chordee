@@ -31,3 +31,7 @@ CHORDEE_BROWSER_PORT=5390 CHORDEE_BROWSER_PROOF="$(mktemp -d)" node scripts/chec
 ## Decisions and follow-ups
 
 Kept the right Chord control as a native form submit and shared the existing Previous button styling. The final-beat change is an accessible label only. GBrain `projects/chordee` records the 0014 tap-first flow and opt-in keyboard behavior. No physical-phone keyboard or assistive technology tests, deployment, or live writes. No open implementation questions. Independent review and hosted CI remain with the lead.
+
+## Closeout
+
+Merged as `30406df`. Combined main passed 188 tests and the full browser suite. 0021 integration owns the historical Listen test locator update.
