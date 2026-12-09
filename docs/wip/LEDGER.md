@@ -69,6 +69,8 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-09 0018 scope clarified — operator also reports no audition when painting a chord after Clear or N.C. Verify that writing the same chord after either silent state plays without advancing.
+
 - 2026-12-09 0018 dispatched — investigate and fix missing chord audition after an extension is edited. Test actual playback requests; draft PR only.
 
 - 2026-12-09 0016 merged → closed — prior operator approval applied to exact green reviewed head. Squash `1ad0ef8`; merged-main Node and full Chromium verification passed with #18 also present.
