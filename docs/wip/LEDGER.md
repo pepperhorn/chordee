@@ -11,7 +11,7 @@ Next ID: 0019
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0018 | Re-audition after chord extension edits | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | — | T3 | — | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Dispatch](../handoffs/2026-12-09-0018-replay-chord-extension-edits--lead-to-codex.md) | 2026-12-09 |
+| 0018 | Re-audition after chord extension edits | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1 | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1` | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Dispatch](../handoffs/2026-12-09-0018-replay-chord-extension-edits--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
 
