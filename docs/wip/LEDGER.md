@@ -11,14 +11,14 @@ Next ID: 0025
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0024 | Set note durations on offbeat subdivisions | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | — | T3 | — | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Dispatch](../handoffs/2026-12-10-0024-offbeat-note-durations--lead-to-codex.md) | 2026-12-10 |
-| 0021 | Mobile extension spelling and availability | merged | lead: close after merged-main checks | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/3991d124a297ed67d311e424bdc3fbf5f80e1ff4/docs/handoffs/2026-12-09-0021-mobile-extension-integration--codex-to-lead.md) | 2026-12-09 |
-| 0020 | Mobile speaker replay with voicing cycle | changes-requested | lead: resume combined browser integration | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Integration](../handoffs/2026-12-10-0020-speaker-integration--lead-to-codex.md) | 2026-12-10 |
+| 0024 | Set note durations on offbeat subdivisions | changes-requested | lead: fix triplet engraving guard and rejected-edit feedback | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | [#26](https://github.com/pepperhorn/chordee/pull/26) | T3 (`t3-40b64abc-8ffac10a55760a1b`) | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Return](https://github.com/pepperhorn/chordee/blob/cae99e3d6831a48dc7fbd6b8fee1fb45183a0c37/docs/handoffs/2026-12-10-0024-offbeat-note-durations--codex-to-lead.md) | 2026-12-10 |
+| 0020 | Mobile speaker replay with voicing cycle | ready | human: approve merge #25 (diff exceeds automatic limit) | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/c99cf76372f4b3bf77a6be3662d35874c0e0430f/docs/handoffs/2026-12-10-0020-speaker-integration--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0021 | Mobile extension spelling and availability | [#22](https://github.com/pepperhorn/chordee/pull/22) | `335bda504f724d670f8996d6931dd42abb712f55` | [Approved](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) and CI green at `3991d12`. Merged production source and scripts match the browser-tested head. Fresh Node 22 install, type, docs, PWA and 245 tests passed. No physical audio, device or production proof. |
 | 0023 | Connect slash stems through beams | [#24](https://github.com/pepperhorn/chordee/pull/24) | `ab39701d12391842d117729980dedc2642645899` | [Approved](https://github.com/pepperhorn/chordee/pull/24#pullrequestreview-6257852343) and green at `51e4f2c`. The merged beam replay passed at 100% and 200% and in an actual PDF with the new page compositor. Physical printing was not checked. |
 | 0019 | Match mobile beat navigation chevrons | [#21](https://github.com/pepperhorn/chordee/pull/21) | `30406df7416fde44284a1adf51bfdbd3aa682199` | [Approved](https://github.com/pepperhorn/chordee/pull/21#pullrequestreview-6257922463) and green at `afc9ef7`. Combined main passed the full shared Chromium suite, including navigation and PDF. The one historical Listen test locator is tracked in the 0021 integration. |
 | 0018 | Re-audition after chord extension edits | [#20](https://github.com/pepperhorn/chordee/pull/20) | `4533aa51e671f2b212b76f230115a96f2d8fa812` | [Approved](https://github.com/pepperhorn/chordee/pull/20#pullrequestreview-6257947791) and green at `d807420`. Focused sampler replay passed on combined main after aligning the historical Next locator in a scratch copy. #22 will update the test locator. Physical audio was not checked. |
@@ -78,6 +78,16 @@ Next ID: 0025
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0024 changes requested at `cae99e3` — [review](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269315796) reproduced partial tuplets losing their label and rejected keyboard edits showing success. Lead adds narrow scope for truthful keyboard feedback.
+
+- 2026-12-10 0024 in review — [#26](https://github.com/pepperhorn/chordee/pull/26) at `cae99e3d6831a48dc7fbd6b8fee1fb45183a0c37`. CI green. Implementer proof includes 260 tests, focused editor/JSON/PDF and full Chromium. Exact-head claudeAgent/claude-sonnet-5-5 (high) review dispatched.
+
+- 2026-12-10 0020 ready — [#25](https://github.com/pepperhorn/chordee/pull/25) [approved](https://github.com/pepperhorn/chordee/pull/25#pullrequestreview-6269211958) and CI green at `c99cf76372f4b3bf77a6be3662d35874c0e0430f`. Shared suite and independent sampler proof passed on the integrated head. PR still needs operator merge approval.
+
+- 2026-12-10 0020 re-review — [#25](https://github.com/pepperhorn/chordee/pull/25) exact head `c99cf76372f4b3bf77a6be3662d35874c0e0430f` integrates merged #22 and tracked speaker browser assertions. 250 tests, two full Chromium runs, five historical baselines and focused speaker, Listen, spelling and promoted minor sampler proof pass. Hosted verify and fresh claudeAgent/claude-sonnet-5-5 (high) review pending at dispatch.
+
+- 2026-12-10 closed 0021 after merged-main verification: Node 22, 245 tests and source/scripts equal to the approved browser-tested head. Dispatched 0024 and resumed 0020 combined browser integration with codex/gpt-6.2-sol (high).
 
 - 2026-12-10 0021 merged as `335bda5` after operator authorization, exact-head CI and approval. Offbeat durations and speaker test integration can proceed.
 

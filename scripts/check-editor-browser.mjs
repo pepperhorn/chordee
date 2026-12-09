@@ -782,8 +782,10 @@ async function checkMobileEntry(browser, baseline = false) {
     const tools = page.locator('.mobile-keyboard')
     const field = chordField(tools)
     const menu = button(page, 'Editor menu')
-    const next = button(tools, 'Next beat')
-    const previous = button(tools, 'Previous beat')
+    const navigation = tools.locator('.mobile-kb-nav')
+    const next = button(navigation, 'Next beat')
+    const previous = button(navigation, 'Previous beat')
+    const speaker = button(navigation, 'Replay chord')
     const apply = button(tools, 'Apply chord')
     const undo = button(tools, 'Undo')
     const modes = tools.getByRole('group', { name: 'Editing mode' })
@@ -833,8 +835,10 @@ async function checkMobileEntry(browser, baseline = false) {
       for (const mode of ['Chord', 'Rhythm', 'Properties']) {
         await selectSlot(4)
         await pickMode(mode)
-        nav.push({ mode, ...await mobileNavGeometry(tools, previous, next, width, height) })
-        await tools.locator('.mobile-kb-nav').screenshot({ path: join(proof, `mobile-nav-${width}-${mode.toLowerCase()}.png`) })
+        const hasSpeaker = mode === 'Chord'
+        assert.equal(await speaker.count(), Number(hasSpeaker))
+        nav.push({ mode, ...await mobileNavGeometry(previous, next, width, height, hasSpeaker ? speaker : undefined) })
+        await navigation.screenshot({ path: join(proof, `mobile-nav-${width}-${mode.toLowerCase()}.png`) })
         await next.tap()
         assert.equal(await selectedId(), slots[5].id)
         assert.equal(await activeMode.textContent(), mode === 'Properties' ? 'Rhythm' : mode)
@@ -869,6 +873,8 @@ async function checkMobileEntry(browser, baseline = false) {
       await page.keyboard.press('Tab')
       await previous.focus()
       await isFocused(previous.and(page.locator(':focus-visible')))
+      await page.keyboard.press('Tab')
+      await isFocused(speaker.and(page.locator(':focus-visible')))
       await page.keyboard.press('Tab')
       await isFocused(field)
       await page.keyboard.press('Tab')
@@ -1014,13 +1020,15 @@ async function checkMobileEntry(browser, baseline = false) {
   }
 }
 
-async function mobileNavGeometry(tools, previous, next, width, height) {
+async function mobileNavGeometry(previous, next, width, height, speaker) {
   const left = await hitTarget(previous, width, height)
   const right = await hitTarget(next, width, height)
   assert.deepEqual([left.width, right.width, left.height, right.height], [44, 44, 44, 44])
   assert.equal(left.y, right.y)
+  assert.equal(left.x, 8)
   assert.equal(left.x, width - right.x - right.width)
-  assert.equal(await tools.locator('.mobile-kb-nav button').count(), 2)
+  const replay = speaker ? await hitTarget(speaker, width, height) : undefined
+  if (replay) assert.deepEqual(replay, { x: left.x + left.width + 4, y: left.y, width: 44, height: 44 })
   const readIcon = (button) => button.evaluate((el) => {
     const svg = el.querySelector('svg[aria-hidden="true"]')
     const path = svg.querySelector('path')
@@ -1040,7 +1048,7 @@ async function mobileNavGeometry(tools, previous, next, width, height) {
   assert.deepEqual([leftStyle.width, leftStyle.height, leftStyle.text], [22, 22, ''])
   assert.deepEqual(leftPoints, [[15, 18], [9, 12], [15, 6]])
   assert.deepEqual(rightPoints, leftPoints.map(([x, y]) => [24 - x, y]))
-  return { left, right, iconStyle: leftStyle, leftPoints, rightPoints }
+  return { left, right, replay, iconStyle: leftStyle, leftPoints, rightPoints }
 }
 
 async function checkMobileBuilder(page, fixture) {

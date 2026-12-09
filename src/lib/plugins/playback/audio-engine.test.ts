@@ -172,7 +172,55 @@ describe("MIDI sent by playChord", () => {
     expect(notesOn("bass")).toEqual([])
   })
 
-  it("keeps basic default and library voicings, including slash bass", async () => {
+  it.each([true, false])("keeps all four F7 pitch classes with Guitar and Bass %s", async (useBass) => {
+    const signatures = []
+    for (let index = 0; index <= 4; index++) {
+      played.length = 0
+      await playChord(chordFor("F7"), index, "guitar", useBass)
+      const notes = notesOn("guitar")
+      expect(notesOn("bass")).toEqual(useBass ? [41] : [])
+      if (!useBass) expect(notes[0]).toBe(53)
+      expect(new Set([...notes, ...notesOn("bass")].map((midi) => midi % 12))).toEqual(new Set([0, 3, 5, 9]))
+      signatures.push([...notes].sort((a, b) => a - b).join(","))
+    }
+    expect(new Set(signatures.slice(0, 4)).size).toBe(4)
+    expect(signatures[4]).toBe(signatures[0])
+  })
+
+  it("skips the Cm7b13 inversions that become identical after guitar fitting", async () => {
+    const chord = chordFor("Cm7b13")
+    const first = [48, 51, 55, 58, 68]
+    const guitarCycle = [first, [43, 46, 48, 51, 68], [46, 48, 51, 55, 68], first]
+    for (const [index, notes] of guitarCycle.entries()) {
+      played.length = 0
+      await playChord(chord, index, "guitar")
+      expect(notesOn("guitar")).toEqual(notes)
+      expect(notesOn("bass")).toEqual([36])
+    }
+  })
+
+  it("replays the only available voicing without adding a tone", async () => {
+    const chord = chordFor("Cno3no5")
+    for (let index = 0; index < 3; index++) {
+      played.length = 0
+      await playChord(chord, index, "guitar", false)
+      expect(notesOn("guitar")).toEqual([48, 60])
+      expect(notesOn("bass")).toEqual([])
+    }
+  })
+
+  it("resolves written B-sharp roots and bass notes at the sampler", async () => {
+    await playChord({ root: "B#", quality: "dom7" }, 0, "piano")
+    expect(notesOn("piano")).toEqual([60, 64, 67, 70])
+    expect(notesOn("bass")).toEqual([36])
+
+    played.length = 0
+    await playChord({ ...chordFor("F7"), bass: "B#" }, 0, "piano", false)
+    expect(notesOn("piano")[0]).toBe(48)
+    expect(notesOn("bass")).toEqual([])
+  })
+
+  it("keeps basic default and compatible library voicings, including slash bass", async () => {
     await playChord(chordFor("C"), 0, "piano")
     expect(notesOn("piano")).toEqual([60, 64, 67])
     played.length = 0
@@ -183,8 +231,8 @@ describe("MIDI sent by playChord", () => {
     played.length = 0
 
     await expect(playChord(chordFor("Dm7/A"), 1, "piano", false))
-      .resolves.toEqual({ voicingLabel: "Shell" })
-    expect(notesOn("piano")).toEqual([57, 50, 60])
+      .resolves.toEqual({ voicingLabel: "Drop 2" })
+    expect(notesOn("piano")).toEqual([57, 62, 65, 60])
     expect(notesOn("bass")).toEqual([])
   })
 })

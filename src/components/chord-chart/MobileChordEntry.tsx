@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Volume2 } from "lucide-react"
 import { resolveChordEntry } from "@/lib/chordParser"
 import { mobilePartialError } from "@/lib/mobileChordPartials"
 import { chordToNashville, formatNashville } from "@/lib/nashville"
+import { replaySelectedChord } from "@/lib/plugins/playback/useListenMode"
 import type { Chord } from "@/lib/schema"
 import { useChartStore, type ChartState } from "@/lib/store"
 import { formatChord, getInheritedChord } from "@/lib/utils"
@@ -81,9 +82,18 @@ export function MobileChordEntry({ previous, next }: {
   }
 
   return (
-    <form className="mobile-kb-nav" onSubmit={submit}>
+    <form className="mobile-kb-nav mobile-kb-nav--chord" onSubmit={submit}>
       <button type="button" className="mobile-kb-nav-btn" onClick={previous} disabled={!previous} aria-label="Previous beat">
         <ChevronLeft size={22} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="mobile-kb-nav-btn disabled:opacity-40"
+        onClick={replaySelectedChord}
+        disabled={!written}
+        aria-label="Replay chord"
+      >
+        <Volume2 size={22} aria-hidden="true" />
       </button>
       <label className="mobile-kb-entry">
         <span>Type chord</span>
