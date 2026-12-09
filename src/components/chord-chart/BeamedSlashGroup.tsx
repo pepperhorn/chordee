@@ -78,6 +78,7 @@ export function BeamedSlashGroup({
   if (levels === 0 || slotCount <= 1) return null
 
   const isUp = stemDirection === "up"
+  const beamDirection = isUp ? -1 : 1
   const slotWidth = width / slotCount
 
   const notes = Array.from({ length: slotCount }, (_, i) => ({
@@ -86,14 +87,16 @@ export function BeamedSlashGroup({
     isRest: rests[i] ?? false,
     articulation: articulations[i] ?? "none",
   }))
+  const activeNotes = notes.filter((note) => !note.isRest)
+  const drawnLevels = activeNotes.length >= 2 ? levels : 0
 
   const nhY = -NH_HEIGHT / 2
 
-  // Stem and beam positions depend on direction
   const stemStartY = isUp ? nhY : nhY + NH_HEIGHT
-  const beamY = isUp
-    ? nhY - STEM_LENGTH
-    : nhY + NH_HEIGHT + STEM_LENGTH
+  const beamY = stemStartY + beamDirection * STEM_LENGTH
+  const beamInnerY = (level: number) => beamY + beamDirection * level * BEAM_PITCH
+  const beamOuterY = (level: number) => beamInnerY(level) + beamDirection * BEAM_THICKNESS
+  const stemEndY = drawnLevels ? beamOuterY(drawnLevels - 1) : beamY
 
   // Stem attaches at right edge (up) or left edge (down) of notehead
   const stemAttachX = (nhX: number) => isUp ? nhX + NH_WIDTH : nhX
@@ -148,7 +151,7 @@ export function BeamedSlashGroup({
               x1={sx}
               y1={stemStartY}
               x2={sx}
-              y2={beamY}
+              y2={stemEndY}
               stroke="currentColor"
               strokeWidth={STEM_THICKNESS}
             />
@@ -197,28 +200,20 @@ export function BeamedSlashGroup({
       })}
 
       {/* Beam polygons */}
-      {Array.from({ length: levels }, (_, level) => {
-        const activeNotes = notes.filter((n) => !n.isRest)
-        if (activeNotes.length < 2) return null
-
+      {Array.from({ length: drawnLevels }, (_, level) => {
         const first = activeNotes[0]
         const last = activeNotes[activeNotes.length - 1]
 
-        const x1 = stemAttachX(first.cx - NH_WIDTH / 2)
-        const x2 = stemAttachX(last.cx - NH_WIDTH / 2)
-
-        // Stack beams away from noteheads
-        const levelY = isUp
-          ? beamY - level * BEAM_PITCH
-          : beamY + level * BEAM_PITCH
-
-        const thickness = isUp ? BEAM_THICKNESS : -BEAM_THICKNESS
+        const x1 = stemAttachX(first.cx - NH_WIDTH / 2) - STEM_THICKNESS / 2
+        const x2 = stemAttachX(last.cx - NH_WIDTH / 2) + STEM_THICKNESS / 2
+        const innerY = beamInnerY(level)
+        const outerY = beamOuterY(level)
 
         return (
           <polygon
             key={level}
             className={`beamed-slash-beam beamed-slash-beam--level-${level + 1}`}
-            points={`${x1},${levelY} ${x2},${levelY} ${x2},${levelY - thickness} ${x1},${levelY - thickness}`}
+            points={`${x1},${innerY} ${x2},${innerY} ${x2},${outerY} ${x1},${outerY}`}
             fill="currentColor"
           />
         )

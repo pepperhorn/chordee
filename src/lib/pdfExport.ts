@@ -1,6 +1,6 @@
 import { PDFDocument, rgb, StandardFonts, PDFName, PDFString, PDFArray } from "pdf-lib"
 import QRCode from "qrcode"
-import type { LayoutResult } from "./layout/types"
+import { PRINT_BRAND_CENTER, PRINT_QR_SIZE, type PdfPages } from "./pdfPages"
 
 // ── Paper sizes in PostScript points (1pt = 1/72 inch) ─────────────────
 
@@ -14,14 +14,8 @@ export type PaperSize = keyof typeof PAPER_SIZES_PT
 export type Orientation = "portrait" | "landscape"
 
 export interface PdfExportOptions {
-  paperSize: PaperSize
-  orientation: Orientation
-  marginPt: number
   title: string
   composer?: string
-  copyright?: string
-  headingFont: string
-  bodyFont: string
   /** Optional override for the QR target URL. When omitted, the QR points
    *  at the chordee.app home page. Pass a /c/<code> URL to make the QR
    *  open the specific chart this PDF was exported from. */
@@ -38,51 +32,6 @@ export function paperDimsPt(size: PaperSize, orient: Orientation) {
     : { width: base.height, height: base.width }
 }
 
-export interface PageGeometry {
-  paperWidthPt: number
-  paperHeightPt: number
-  marginPt: number
-  contentWidthPt: number
-  contentHeightPt: number
-  footerPt: number
-  subsequentHeaderPt: number
-  firstPageContentH: number
-  subsequentPageContentH: number
-}
-
-/** Computes all the page-geometry numbers used by both the exporter and the
- *  live preview so they stay in sync. `chartHeaderHeight` is the height of
- *  the chart's own title header (only rendered on page 1). */
-export function computePageGeometry(
-  paperSize: PaperSize,
-  orientation: Orientation,
-  marginPt: number,
-  chartHeaderHeight: number,
-  hasCopyright: boolean,
-): PageGeometry {
-  const { width: paperWidthPt, height: paperHeightPt } = paperDimsPt(
-    paperSize,
-    orientation,
-  )
-  const contentWidthPt = paperWidthPt - 2 * marginPt
-  const contentHeightPt = paperHeightPt - 2 * marginPt
-  const footerPt = hasCopyright ? 30 : 18
-  const subsequentHeaderPt = 28
-  const firstPageContentH = contentHeightPt - chartHeaderHeight - footerPt
-  const subsequentPageContentH = contentHeightPt - subsequentHeaderPt - footerPt
-  return {
-    paperWidthPt,
-    paperHeightPt,
-    marginPt,
-    contentWidthPt,
-    contentHeightPt,
-    footerPt,
-    subsequentHeaderPt,
-    firstPageContentH,
-    subsequentPageContentH,
-  }
-}
-
 // ── Font embedding ─────────────────────────────────────────────────────
 
 const FONT_URLS = [
@@ -92,6 +41,11 @@ const FONT_URLS = [
   { name: "Bravura", url: "/fonts/Bravura.woff2" },
   { name: "BravuraText", url: "/fonts/BravuraText.woff2" },
 ] as const
+
+export async function loadPdfLayoutFonts() {
+  await Promise.allSettled(FONT_URLS.map(({ name }) => document.fonts.load(`16px "${name}"`, "A0\uE030")))
+  await document.fonts.ready
+}
 
 let fontFaceCssCache: string | null = null
 
@@ -155,223 +109,6 @@ async function svgStringToPngBytes(
   }
 }
 
-// ── Pagination ─────────────────────────────────────────────────────────
-
-export interface PageSpec {
-  pageNum: number
-  startLine: number
-  endLine: number // exclusive
-}
-
-export function paginate(
-  layout: LayoutResult,
-  firstPageContentH: number,
-  subsequentPageContentH: number,
-): PageSpec[] {
-  const pages: PageSpec[] = []
-  const lines = layout.lines
-  if (lines.length === 0) {
-    return [{ pageNum: 1, startLine: 0, endLine: 0 }]
-  }
-
-  let i = 0
-  let pageNum = 1
-  while (i < lines.length) {
-    const available = pageNum === 1 ? firstPageContentH : subsequentPageContentH
-    const startY = lines[i].y
-    let j = i
-    while (j < lines.length) {
-      const lineBottom = lines[j].y + lines[j].height - startY
-      if (lineBottom > available) break
-      j++
-    }
-    // ensure progress: at least one line per page
-    if (j === i) j = i + 1
-    pages.push({ pageNum, startLine: i, endLine: j })
-    i = j
-    pageNum++
-  }
-  return pages
-}
-
-// ── Per-page SVG construction ──────────────────────────────────────────
-
-const SVG_NS = "http://www.w3.org/2000/svg"
-
-function createSvgText(
-  x: number,
-  y: number,
-  text: string,
-  fontSize: number,
-  opts: {
-    anchor?: "start" | "middle" | "end"
-    fontFamily?: string
-    fontWeight?: number
-    opacity?: number
-  } = {},
-): SVGTextElement {
-  const el = document.createElementNS(SVG_NS, "text")
-  el.setAttribute("x", String(x))
-  el.setAttribute("y", String(y))
-  if (opts.anchor) el.setAttribute("text-anchor", opts.anchor)
-  el.setAttribute("font-size", String(fontSize))
-  if (opts.fontFamily) el.setAttribute("font-family", opts.fontFamily)
-  if (opts.fontWeight != null) el.setAttribute("font-weight", String(opts.fontWeight))
-  if (opts.opacity != null) el.setAttribute("opacity", String(opts.opacity))
-  el.setAttribute("fill", "#000")
-  el.textContent = text
-  return el
-}
-
-function stripSelectionArtifacts(root: Element): void {
-  root
-    .querySelectorAll<SVGElement>(
-      '[class*="selection"],[class*="selected"],[class*="highlight"]',
-    )
-    .forEach((el) => el.remove())
-}
-
-interface BuildPageSvgArgs {
-  sourceSvg: SVGSVGElement
-  layout: LayoutResult
-  chartHeaderHeight: number
-  page: PageSpec
-  totalPages: number
-  paperWidthPt: number
-  paperHeightPt: number
-  marginPt: number
-  contentWidthPt: number
-  subsequentHeaderPt: number
-  footerPt: number
-  opts: PdfExportOptions
-  fontFaceCss: string
-}
-
-function buildPageSvg({
-  sourceSvg,
-  layout,
-  chartHeaderHeight,
-  page,
-  totalPages,
-  paperWidthPt,
-  paperHeightPt,
-  marginPt,
-  contentWidthPt,
-  subsequentHeaderPt,
-  footerPt,
-  opts,
-  fontFaceCss,
-}: BuildPageSvgArgs): string {
-  const svg = document.createElementNS(SVG_NS, "svg")
-  svg.setAttribute("xmlns", SVG_NS)
-  svg.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink")
-  svg.setAttribute("width", String(paperWidthPt))
-  svg.setAttribute("height", String(paperHeightPt))
-  svg.setAttribute("viewBox", `0 0 ${paperWidthPt} ${paperHeightPt}`)
-  svg.setAttribute("style", "color:#000;background:#fff;")
-
-  // Font-face <defs><style>
-  const defs = document.createElementNS(SVG_NS, "defs")
-  const styleEl = document.createElementNS(SVG_NS, "style")
-  styleEl.setAttribute("type", "text/css")
-  styleEl.textContent = fontFaceCss
-  defs.appendChild(styleEl)
-  svg.appendChild(defs)
-
-  // White background
-  const bg = document.createElementNS(SVG_NS, "rect")
-  bg.setAttribute("x", "0")
-  bg.setAttribute("y", "0")
-  bg.setAttribute("width", String(paperWidthPt))
-  bg.setAttribute("height", String(paperHeightPt))
-  bg.setAttribute("fill", "#ffffff")
-  svg.appendChild(bg)
-
-  // Content wrapper, offset by margins
-  const content = document.createElementNS(SVG_NS, "g")
-  content.setAttribute("transform", `translate(${marginPt}, ${marginPt})`)
-  svg.appendChild(content)
-
-  let bodyStartY = 0
-
-  if (page.pageNum === 1) {
-    // Clone chart-header from source (contains title, subtitle, composer, tempo)
-    const sourceHeader = sourceSvg.querySelector(".chart-header")
-    if (sourceHeader) {
-      const clone = sourceHeader.cloneNode(true) as SVGGElement
-      stripSelectionArtifacts(clone)
-      content.appendChild(clone)
-    }
-    bodyStartY = chartHeaderHeight
-  } else {
-    // Page header: page number top-left, smaller centered title in far-right area
-    const pageNumText = createSvgText(
-      0,
-      12,
-      `${page.pageNum} / ${totalPages}`,
-      10,
-      { anchor: "start", fontFamily: `${opts.bodyFont}, sans-serif`, opacity: 0.7 },
-    )
-    content.appendChild(pageNumText)
-
-    if (opts.title) {
-      const titleRepeat = createSvgText(
-        contentWidthPt,
-        12,
-        opts.title,
-        11,
-        {
-          anchor: "end",
-          fontFamily: `${opts.headingFont}, serif`,
-          fontWeight: 700,
-          opacity: 0.75,
-        },
-      )
-      content.appendChild(titleRepeat)
-    }
-
-    bodyStartY = subsequentHeaderPt
-  }
-
-  // Lines for this page
-  const firstLineY = layout.lines[page.startLine]?.y ?? 0
-  const bodyOffsetY = bodyStartY - firstLineY
-  const body = document.createElementNS(SVG_NS, "g")
-  body.setAttribute("transform", `translate(0, ${bodyOffsetY})`)
-
-  const sourceBody = sourceSvg.querySelector(".chart-body")
-  if (sourceBody) {
-    for (let i = page.startLine; i < page.endLine; i++) {
-      const lineEl = sourceBody.querySelector(`[data-line-index="${i}"]`)
-      if (lineEl) {
-        const clone = lineEl.cloneNode(true) as SVGGElement
-        stripSelectionArtifacts(clone)
-        body.appendChild(clone)
-      }
-    }
-  }
-  content.appendChild(body)
-
-  // Footer: copyright drawn in the SVG; the chordee brand line (logo + text
-  // + QR + clickable link) is drawn as pdf-lib vector overlay after the
-  // raster page image is embedded. That keeps the URL clickable.
-  const contentHeightPt = paperHeightPt - 2 * marginPt
-  const footerTop = contentHeightPt - footerPt
-
-  if (opts.copyright) {
-    const copyText = createSvgText(
-      contentWidthPt / 2,
-      footerTop + 10,
-      opts.copyright,
-      9,
-      { anchor: "middle", fontFamily: `${opts.bodyFont}, sans-serif`, opacity: 0.6 },
-    )
-    content.appendChild(copyText)
-  }
-
-  return new XMLSerializer().serializeToString(svg)
-}
-
 // ── Overlay assets (logo + QR) ─────────────────────────────────────────
 
 async function fetchPngBytes(url: string): Promise<Uint8Array> {
@@ -402,39 +139,11 @@ export interface ExportResult {
   pageCount: number
 }
 
-export async function exportChartToPdf(args: {
-  sourceSvg: SVGSVGElement
-  layout: LayoutResult
-  chartHeaderHeight: number
+export async function exportChartToPdf({ pages, opts }: {
+  pages: PdfPages
   opts: PdfExportOptions
 }): Promise<ExportResult> {
-  const { sourceSvg, layout, chartHeaderHeight, opts } = args
-
-  // Ensure fonts have loaded in main document
-  if ((document as Document & { fonts?: FontFaceSet }).fonts) {
-    try {
-      await (document as Document & { fonts: FontFaceSet }).fonts.ready
-    } catch {
-      /* no-op */
-    }
-  }
-
-  const { width: paperWidthPt, height: paperHeightPt } = paperDimsPt(
-    opts.paperSize,
-    opts.orientation,
-  )
-  const marginPt = opts.marginPt
-  const contentWidthPt = paperWidthPt - 2 * marginPt
-  const contentHeightPt = paperHeightPt - 2 * marginPt
-
-  // Reserve space at the bottom for footer (copyright + chordee line)
-  const footerPt = opts.copyright ? 30 : 18
-  const subsequentHeaderPt = 28
-
-  const firstPageContentH = contentHeightPt - chartHeaderHeight - footerPt
-  const subsequentPageContentH = contentHeightPt - subsequentHeaderPt - footerPt
-
-  const pages = paginate(layout, firstPageContentH, subsequentPageContentH)
+  const { width: paperWidthPt, height: paperHeightPt, margin: marginPt } = pages
   const fontFaceCss = await getFontFaceCss()
 
   const pdfDoc = await PDFDocument.create()
@@ -468,22 +177,12 @@ export async function exportChartToPdf(args: {
 
   const pixelRatio = 3
 
-  for (const page of pages) {
-    const svgString = buildPageSvg({
-      sourceSvg,
-      layout,
-      chartHeaderHeight,
-      page,
-      totalPages: pages.length,
-      paperWidthPt,
-      paperHeightPt,
-      marginPt,
-      contentWidthPt,
-      subsequentHeaderPt,
-      footerPt,
-      opts,
-      fontFaceCss,
-    })
+  for (const artwork of pages.artwork) {
+    const svg = artwork.cloneNode(true) as SVGSVGElement
+    const style = document.createElementNS(svg.namespaceURI, "style")
+    style.textContent = fontFaceCss
+    svg.prepend(style)
+    const svgString = new XMLSerializer().serializeToString(svg)
 
     const pngBytes = await svgStringToPngBytes(
       svgString,
@@ -503,12 +202,12 @@ export async function exportChartToPdf(args: {
     // ── Brand overlay: logo + clickable chordee.app + QR ──────────────
     // NOTE: pdf-lib uses a bottom-up coordinate system (y=0 at bottom).
     //
-    // Footer strip is positioned just inside the bottom margin.
+    // Footer strip sits inside the printable area.
     const linkLabel = "Created at chordee.app"
     const linkFontSize = 9
     const logoHeight = 10
     const gap = 4
-    const brandCenterY = marginPt / 2 + 3 // small lift from the very bottom
+    const brandCenterY = marginPt + PRINT_BRAND_CENTER
 
     // Measure widths (logo aspect ratio ~5:1 like the 200x40 source)
     const logoWidth = logoPng ? (logoPng.width / logoPng.height) * logoHeight : 0
@@ -574,10 +273,10 @@ export async function exportChartToPdf(args: {
 
     // QR code — bottom-right corner, inside margin
     if (qrPng) {
-      const qrSize = 40
+      const qrSize = PRINT_QR_SIZE
       pdfPage.drawImage(qrPng, {
         x: paperWidthPt - marginPt - qrSize,
-        y: marginPt,
+        y: marginPt + 10,
         width: qrSize,
         height: qrSize,
       })
@@ -586,8 +285,8 @@ export async function exportChartToPdf(args: {
       const qrLabel = opts.qrCaption || "chordee.app"
       const qrLabelW = helveticaFont.widthOfTextAtSize(qrLabel, 7)
       pdfPage.drawText(qrLabel, {
-        x: paperWidthPt - marginPt - qrSize + (qrSize - qrLabelW) / 2,
-        y: marginPt - 8,
+        x: paperWidthPt - marginPt - Math.max(qrLabelW, (qrSize + qrLabelW) / 2),
+        y: marginPt + 2,
         size: 7,
         font: helveticaFont,
         color: rgb(0.35, 0.35, 0.35),
@@ -596,5 +295,5 @@ export async function exportChartToPdf(args: {
   }
 
   const bytes = await pdfDoc.save()
-  return { bytes, pageCount: pages.length }
+  return { bytes, pageCount: pages.artwork.length }
 }

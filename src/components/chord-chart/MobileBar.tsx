@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react"
 import { useChartStore } from "@/lib/store"
-import { ChevronUp, ChevronDown, ChevronLeft } from "lucide-react"
+import { ChevronUp, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react"
 import type { LayoutResult } from "@/lib/layout/types"
 import { MobileChordEntry } from "./MobileChordEntry"
 import { TouchControls } from "./TouchControls"
@@ -82,7 +82,9 @@ export function MobileBar({ layout }: MobileBarProps) {
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
           <span className="text-center text-xs text-muted-foreground">{selection ? "Selection tools" : "Tap a beat"}</span>
-          <button type="button" className="mobile-kb-next" onClick={next} disabled={!next}>Next</button>
+          <button type="button" className="mobile-kb-nav-btn" onClick={next} disabled={!next} aria-label="Next beat">
+            <ChevronRight size={22} aria-hidden="true" />
+          </button>
         </div>
       )}
       <div className="mobile-kb-modes" role="group" aria-label="Editing mode">

@@ -5,21 +5,24 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0022
+Next ID: 0025
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0021 | Mobile extension spelling and availability | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | — | T3 | — | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Dispatch](../handoffs/2026-12-09-0021-mobile-extension-spelling--lead-to-codex.md) | 2026-12-09 |
+| 0024 | Set note durations on offbeat subdivisions | planned | dependency: 0021 mobile drawer and 0023 beam joins | — | `orch/0024-offbeat-note-durations` | — | — | — | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | — | 2026-12-09 |
+| 0023 | [quick] Connect slash stems through beams | ready | human: approve merge #24 (diff exceeds automatic limit) | codex/gpt-6.2-sol | `orch/0023-connect-beam-stems` | [#24](https://github.com/pepperhorn/chordee/pull/24) | T3 (`t3-b2bd7b2d-aa580bc24f5a878c`) | `thread:delegated-task:command%3Amcp%3Ab6801848-b3dd-455f-aee4-53275e8902be%3Adelegate-task%3Achordee-0023-connect-beam-stems-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/51e4f2c8c4106d9fa6b84e62ce3460eed6b71bc4/docs/handoffs/2026-12-09-0023-connect-beam-stems--codex-to-lead.md) | 2026-12-09 |
+| 0021 | Mobile extension spelling and availability | blocked | dependency: #21 navigation landing, then shared browser integration and review | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Return](https://github.com/pepperhorn/chordee/blob/d37999d706487d99e2ed1474734061b92c02a6b3/docs/handoffs/2026-12-09-0021-mobile-extension-spelling--codex-to-lead.md) | 2026-12-09 |
 | 0020 | Mobile speaker replay with voicing cycle | planned | dependency: 0018 and 0019 | — | `orch/0020-replay-chord-voicing` | — | — | — | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | — | 2026-12-09 |
-| 0019 | [quick] Match mobile beat navigation chevrons | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1 | codex/gpt-6.2-sol | `orch/0019-mobile-navigation-icons` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-09-0019-mobile-navigation-icons--lead-to-codex.md) | 2026-12-09 |
-| 0018 | Re-audition after chord extension edits | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1 | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1` | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Dispatch](../handoffs/2026-12-09-0018-replay-chord-extension-edits--lead-to-codex.md) | 2026-12-09 |
+| 0019 | [quick] Match mobile beat navigation chevrons | ready | human: approve merge #21 (diff exceeds automatic limit) | codex/gpt-6.2-sol | `orch/0019-mobile-navigation-icons` | [#21](https://github.com/pepperhorn/chordee/pull/21) | T3 (`t3-19095925-9e357bfac291b791`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/afc9ef7acb9547c62db7f24d6150f9b036b467ba/docs/handoffs/2026-12-09-0019-mobile-navigation-icons--codex-to-lead.md) | 2026-12-09 |
+| 0018 | Re-audition after chord extension edits | ready | human: approve merge #20 (diff exceeds automatic limit) | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | [#20](https://github.com/pepperhorn/chordee/pull/20) | T3 (`t3-ff0be3ee-efe2d07157f49367`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1` | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Return](https://github.com/pepperhorn/chordee/blob/d807420aad771cce210eca81ada9c79f0dbdecd8/docs/handoffs/2026-12-09-0018-replay-chord-extension-edits--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0022 | PDF page fit and optional scaling | [#23](https://github.com/pepperhorn/chordee/pull/23) | `245d7236554a2fb8c6b4f9cd45652c47208e6bf3` | [Approved](https://github.com/pepperhorn/chordee/pull/23#pullrequestreview-6257827686) and CI green on `7d4b68b`. Merged app and scripts match the reviewed head. Fresh Node 22 install, type check, docs, PWA and 187 tests passed; the identical app tree passed focused and shared Chromium. Physical printing, production and live sign-in were not verified. |
 | 0016 | Extended and suspended chord notation | [#19](https://github.com/pepperhorn/chordee/pull/19) | `1ad0ef8f4cb7e1e247c8734b781cf17f1a9af64` | [Approved](https://github.com/pepperhorn/chordee/pull/19#pullrequestreview-6255604238) and green at `19afe2dd`. Natural/altered 11/13 rules, 7sus/9sus, and legacy sus9 notes verified. Fresh Node, docs, PWA, all 187 tests and the combined six-viewport Chromium suite passed on merged main with #18. No physical device or acoustic proof. |
 | 0017 | Don’t repeat the boxed rehearsal mark | [#18](https://github.com/pepperhorn/chordee/pull/18) | `f14a3392dfa79f2b65aa82195ca7ee5618251239` | [Approved](https://github.com/pepperhorn/chordee/pull/18#pullrequestreview-6255448270) and green at `e23c8df9`. Browser replay confirmed a single boxed mark and preserved distinct names and selection. Reviewed app files match the merge; fresh Node, docs, PWA and 152 tests passed. |
 | 0015 | Clarify mobile quality keys and compatible chord partials | [#17](https://github.com/pepperhorn/chordee/pull/17) | `041b0b62fec477feee38c91c07694315f1a9af64` | Approved and green at `bb8d6d14`. Merged app and tests match the reviewed head. Fresh Node 22 install, type check, docs, PWA and all 152 tests passed. Six-viewport Chromium suite passed on the identical reviewed app and test files. Physical phone keyboards remain unverified. |
@@ -66,11 +69,50 @@ Next ID: 0022
 | S20 | Notation | Define whether re-entry from N.C. preserves the hidden notation representation. | PR #16 review saw A minor re-entered in Chords as `6m` on a formerly numeric beat. Harmony and Undo are correct. | S/M | Keeps visible spelling predictable | PR #16 review | new |
 | S21 | Test tooling | Split mobile browser fixtures into their own module. | `scripts/check-editor-browser.mjs` reached 1497 lines on PR #16. | M | Makes browser coverage easier to maintain without weakening it | PR #16 review | new |
 | S22 | Notation | Preserve harmony when ambiguous panel chord spellings are retyped. | PR #17 review notes `F` with `#9` formats as `F#9` and parses as F♯ ninth; see `src/lib/utils.ts:117-124`. Predates #17. | M | Avoids a chord change when editing the displayed text | PR #17 review | new |
-| S23 | Export | Keep sections and measures in PDF when selected in the editor. | 0017 and 0016 browser proof reproduced selected-header and selected-measure removal; `stripSelectionArtifacts` matches the selected wrapper in `src/lib/pdfExport.ts`. | S/M | PDF output no longer depends on editor selection | 0017 return handoff | new |
+| S23 | Export | Keep sections and measures in PDF when selected in the editor. | 0017 and 0016 browser proof reproduced selected-header and selected-measure removal; `stripSelectionArtifacts` matches the selected wrapper in `src/lib/pdfExport.ts`. | S/M | PDF output no longer depends on editor selection | 0017 return handoff | done → 0022 |
+| S24 | Playback | Keep alternate voicings inside the written harmony. Skip incompatible library presets and vary register/inversion instead. | F7 guitar + bass on click 5 sends guitar `[57,63,67,71,74]` plus bass 41, with B as a tritone and no C. Four of ten presets add notes. 564 of 1,800 sampled voicings on each instrument add unwritten pitches. Reproduces on main and #20. See `src/lib/voicings/variants.ts` and `src/lib/voicings/library.ts:178`. | M | A replay changes voicing without silently changing harmony | Operator F7 report and sampler audit | new |
+| S25 | Export | Wrap unusually long PDF headings at a readable size. | [#23 review](https://github.com/pepperhorn/chordee/pull/23#pullrequestreview-6257827686) measured 17% at about 136 characters and a 216-character case reaching past the margin. Ordinary 56-character title regression is fixed. | M | Keeps extreme headings legible and within margins | 0022 review | new |
+| S26 | Rendering | Place marcato outside the stacked beams. | [#24 review](https://github.com/pepperhorn/chordee/pull/24#pullrequestreview-6257852343) saw overlap on base and candidate in `BeamedSlashGroup.tsx`. The stem fix did not move it. | S | Avoids overlapping articulation glyphs | 0023 review | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0018 ready — [#20](https://github.com/pepperhorn/chordee/pull/20) [approved](https://github.com/pepperhorn/chordee/pull/20#pullrequestreview-6257947791) and CI green at `d807420aad771cce210eca81ada9c79f0dbdecd8`. Independent baseline/candidate sampler replay and 188 tests pass, including merged-tree check and tests. No real device audio. The 493-line diff waits for merge approval; S24 unwritten voicings remain separate.
+
+- 2026-12-09 0019 ready — [#21](https://github.com/pepperhorn/chordee/pull/21) [approved](https://github.com/pepperhorn/chordee/pull/21#pullrequestreview-6257922463) and CI green at `afc9ef7acb9547c62db7f24d6150f9b036b467ba`. 187 tests and independent full Chromium passed, with three mobile widths. Main's PDF merge is clean and code-disjoint. The 158-line diff requires operator merge approval.
+
+- 2026-12-09 0022 merged and closed — operator-authorized squash `245d723` from approved green `7d4b68b`. Clean Node verification on merged main passed. Main's application and scripts match the browser-tested reviewed head.
+
+- 2026-12-09 0023 ready — #24 approved and green at `51e4f2c8`. Independent replay and 50 geometry combinations passed. Waiting on approval because the PR exceeds the quick auto-merge size limit.
+
+- 2026-12-09 0018 and 0019 — exact-head review retries dispatched after the Claude quota reset, using claudeAgent/claude-sonnet-5-5 (high). No merge authorization inferred.
+
+- 2026-12-09 0024 corrected — no pattern shortcut. Choose Quarter, Eighth, or Sixteenth after selecting the offbeat subdivision. Accept quarter on either 1& or 3& and the smaller derivative figures.
+
+- 2026-12-09 0023 in review — [#24](https://github.com/pepperhorn/chordee/pull/24) at `51e4f2c8c4106d9fa6b84e62ce3460eed6b71bc4`. Hosted verify passed. Beam geometry and PDF raster reviewed by claudeAgent/claude-sonnet-5-5 (high) next.
+
+- 2026-12-09 0022 re-review — [#23](https://github.com/pepperhorn/chordee/pull/23) at `7d4b68b1b67154946c2b5ab89e6d529cb46913b5` fits long titles independently. The prior head fails the exact new regression; candidate downloads the complete 16 bars on one A4 page, with four unscaled music rows. Standard 187 tests, focused PDF and desktop checks, and shared Chromium passed. Fresh review with claudeAgent/claude-sonnet-5-5 (high).
+
+- 2026-12-09 0024 planned — operator confirmed the exact eighth–quarter–eighth figure across beats 1 and 2. Queue behind the overlapping drawer, PDF and beam changes.
+
+- 2026-12-09 0023 dispatched — phone screenshots show disconnected outer beam on sixteenths and stepped joins. Fix existing slash-beam geometry.
+
+- 2026-12-09 0022 changes requested at `8cba061` — [review](https://github.com/pepperhorn/chordee/pull/23#pullrequestreview-6257650867) reproduced a 50-character title blocking an otherwise fitting chart in Auto. Fit the header independently of the bar-scaling toggle, add the focused regression and rerun exact-head verification.
+
+- 2026-12-09 0022 merge authorized when green — operator approved [#23](https://github.com/pepperhorn/chordee/pull/23) conditional on CI and independent review. Updated branch to `b838f24` (only ledger changes over prior tested head). New head `8cba061cb6702c3c1cc8f11450af15f5a915694f`, exact-head review with claudeAgent/claude-sonnet-5-5 (high), fresh CI triggered.
+
+- 2026-12-09 0022 tracked — [#23](https://github.com/pepperhorn/chordee/pull/23) at `4c9a68aa152a294a716c58adbaba8e1f7d164f19`. Hosted verify is green. Checked the downloaded sample is one 595.28 × 841.89 pt page. Return evidence covers native 4–4 / 4–4 at 18 pt margins, dense scaling, selection, and offline. Independent review awaits the same reported 20:00 Sydney quota reset as 0018 and 0019.
+
+- 2026-12-09 0021 tracked — [#22](https://github.com/pepperhorn/chordee/pull/22) at `d37999d706487d99e2ed1474734061b92c02a6b3`. CI green and exact-head focused Chromium evidence at 320px and 390px. Full shared browser verification awaits #21 and assertion updates; no review or merge yet.
+
+- 2026-12-09 0018 and 0019 review blocked — both Claude review runs reached the weekly usage limit before a verdict. Hosted verify passed on #20 `d807420` and #21 `afc9ef7`. Retry exact-head reviews after the reported 20:00 Australia/Sydney reset. No merge.
+
+- 2026-12-09 0022 dispatched — operator reports PDF cuts at pages and A4 cannot fit four bars at a quarter-inch margin. Opt-in scale and matched preview/download, including S23 selected notation loss.
+
+- 2026-12-09 0018 and 0019 exact-head reviews dispatched to claudeAgent/claude-sonnet-5-5 (high). [#21](https://github.com/pepperhorn/chordee/pull/21) at `afc9ef7acb9547c62db7f24d6150f9b036b467ba` has local Node and browser proof.
+
+- 2026-12-09 0018 in-review — [#20](https://github.com/pepperhorn/chordee/pull/20) head `d807420aad771cce210eca81ada9c79f0dbdecd8`, hosted verify passes. Implementation reports 188 tests and focused and shared Chromium proof. Exact-head review pending.
 
 - 2026-12-09 0021 dispatched — mobile upper adds, omission and fifth gating, augmented spelling, and Slash bass / Over. Shared browser script integration follows 0019.
 

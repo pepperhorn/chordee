@@ -1,5 +1,8 @@
+import { Fragment } from "react"
 import type { LayoutBar } from "@/lib/layout/types"
 import { BeatSlotGroup } from "./BeatSlotGroup"
+import { ChordSymbol } from "./ChordSymbol"
+import { getStaveMetrics } from "@/lib/layout/constants"
 import { Barline } from "./Barline"
 import { TimeSignatureDisplay } from "./TimeSignatureDisplay"
 import { ClefKeySignature } from "./ClefKeySignature"
@@ -22,10 +25,11 @@ import {
 interface BarGroupProps {
   bar: LayoutBar
   lineY: number
+  print?: boolean
 }
 
-export function BarGroup({ bar, lineY }: BarGroupProps) {
-  const selection = useChartStore((s) => s.ui.selection)
+export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
+  const selection = useChartStore((s) => print ? null : s.ui.selection)
   const cycleBarline = useChartStore((s) => s.cycleBarline)
   const openEndingPicker = useChartStore((s) => s.openEndingPicker)
   const isSelected = selection?.measureId === bar.measureId
@@ -45,12 +49,12 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
   // "Don't forget to close this repeat" hint — only on the offending bar.
   // Pulled from live store state instead of subscribing to the whole chart.
   const startBarUnclosed = useChartStore((s) =>
-    bar.startBarline === "repeatStart"
+    !print && bar.startBarline === "repeatStart"
       ? isUnclosedRepeatStart(s.chart, bar.sectionId, bar.measureId, "start")
       : false,
   )
   const endBarUnclosed = useChartStore((s) =>
-    bar.endBarline === "repeatStart"
+    !print && bar.endBarline === "repeatStart"
       ? isUnclosedRepeatStart(s.chart, bar.sectionId, bar.measureId, "end")
       : false,
   )
@@ -59,12 +63,12 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
   // close delimits an ending) are NOT orphans and don't trigger the hint.
   // Also suppressed when the bar is already part of an ending structure.
   const startBarOrphanEndRaw = useChartStore((s) =>
-    bar.startBarline === "repeatEnd"
+    !print && bar.startBarline === "repeatEnd"
       ? isOrphanedRepeatEnd(s.chart, bar.sectionId, bar.measureId, "start")
       : false,
   )
   const endBarOrphanEndRaw = useChartStore((s) =>
-    bar.endBarline === "repeatEnd"
+    !print && bar.endBarline === "repeatEnd"
       ? isOrphanedRepeatEnd(s.chart, bar.sectionId, bar.measureId, "end")
       : false,
   )
@@ -128,7 +132,7 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
 
   const chordScale = useEffectiveScale("chordSize")
   const clefScale = useEffectiveScale("clefSize")
-  const staveY = Math.round(14 * chordScale) + 6
+  const { chordBaseline, staveY } = getStaveMetrics(chordScale)
 
   const showKeySig = useChartStore((s) => s.chart.meta.showKeySignature ?? true)
   const shouldShowClef = !!bar.showClef && showClefSetting
@@ -138,12 +142,12 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
   // Clef + key sig width for offset calculation
   const clefFontSize = Math.round(32 * clefScale)
   const clefKeySigWidth = shouldShowAnything
-    ? estimateClefKeySigWidth(chartKey, clef, clefFontSize) - (shouldShowClef ? 0 : clefFontSize * 1.0)
+    ? bar.printClefKeySigWidth ?? (estimateClefKeySigWidth(chartKey, clef, clefFontSize) - (shouldShowClef ? 0 : clefFontSize))
     : 0
 
   // Time sig offset: after clef+keysig if present
   const timeSigX = -(clefKeySigWidth + (bar.timeSignature ? 24 : 0))
-  const clefX = -(clefKeySigWidth + 4)
+  const clefX = -(clefKeySigWidth + 4 + (bar.printTimeSignatureWidth ?? 0))
 
   return (
     <g
@@ -184,7 +188,7 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
         <TimeSignatureDisplay
           beats={bar.timeSignature.beats}
           beatUnit={bar.timeSignature.beatUnit}
-          x={timeSigX + clefKeySigWidth}
+          x={print ? -(bar.printTimeSignatureWidth ?? 0) / 2 : timeSigX + clefKeySigWidth}
           y={staveY}
           height={32}
         />
@@ -197,23 +201,38 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
           x={0}
           height={32}
           yOffset={staveY}
-          onCycle={cycleStartBarline}
+          onCycle={print ? undefined : cycleStartBarline}
         />
       )}
 
       {/* Beats */}
       {bar.beats.map((beat) => (
-        <BeatSlotGroup
-          key={beat.beatId}
-          beat={beat}
-          barX={bar.x}
-          lineY={lineY}
-          sectionId={bar.sectionId}
-          measureId={bar.measureId}
-          showSlashes={showSlashes}
-          showDynamics={showDynamics}
-          showLyrics={showLyrics}
-        />
+        <Fragment key={beat.beatId}>
+          <BeatSlotGroup
+            beat={beat}
+            barX={bar.x}
+            lineY={lineY}
+            sectionId={bar.sectionId}
+            measureId={bar.measureId}
+            showSlashes={showSlashes}
+            showDynamics={showDynamics}
+            showLyrics={showLyrics}
+          />
+          {/* The editor hides the active desktop chord behind its input. */}
+          {print && (
+            <g transform={`translate(${beat.x}, 0)`}>
+              {beat.slots.map((slot) => slot.chord && (
+                <ChordSymbol
+                  key={slot.slotId}
+                  text={slot.chord.displayText}
+                  x={slot.x + slot.width / 2}
+                  y={chordBaseline}
+                  centered
+                />
+              ))}
+            </g>
+          )}
+        </Fragment>
       ))}
 
       {/* End barline */}
@@ -223,7 +242,7 @@ export function BarGroup({ bar, lineY }: BarGroupProps) {
           x={bar.width}
           height={32}
           yOffset={staveY}
-          onCycle={cycleEndBarline}
+          onCycle={print ? undefined : cycleEndBarline}
         />
       )}
 

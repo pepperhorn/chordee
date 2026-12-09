@@ -228,17 +228,12 @@
   }
 
   .mobile-kb-nav {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
 
   .mobile-kb-nav-btn,
-  .mobile-kb-next,
   .mobile-kb-modes button {
     @apply flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium;
-  }
-
-  .mobile-kb-next {
-    @apply bg-primary px-4 text-primary-foreground;
   }
 
   .mobile-kb-entry {

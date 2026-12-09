@@ -113,22 +113,21 @@ function selectChordVoicing(chord: Chord, index: number) {
  * @param chord - The chord from the chart schema
  * @param voicingIndex - Which voicing variant to use (cycles through available variants)
  * @param instrument - "piano" or "guitar" for the chord voicing instrument
- * @returns Info about which voicing was used
+ * @returns The voicing used, or null if the audition did not play
  */
 export async function playChord(
   chord: Chord,
   voicingIndex: number,
   instrument: "piano" | "guitar",
-  useBass: boolean = true
-): Promise<PlayChordResult> {
-  if (!loaded || !audioContext || !bass) {
-    return { voicingLabel: "Not loaded" }
-  }
-
-  // Resume AudioContext if suspended (browser autoplay policy)
-  if (audioContext.state === "suspended") {
+  useBass: boolean = true,
+  isCurrent: () => boolean = () => true
+): Promise<PlayChordResult | null> {
+  // Resume from the tap before waiting on the samples.
+  if (audioContext?.state === "suspended") {
     await audioContext.resume()
   }
+  if (!loaded && loadingPromise) await loadingPromise
+  if (!isCurrent() || !loaded || !audioContext || !bass) return null
 
   const chordInstrument = instrument === "piano" ? piano : guitar
 

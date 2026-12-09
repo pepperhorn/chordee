@@ -374,7 +374,7 @@ async function checkEditor() {
     await mobileScore.locator('.slot-hit-area').first().tap()
     await button(mobile, 'Properties').tap()
     await tools.getByLabel('Lyrics', { exact: true }).waitFor()
-    await button(mobile, 'Next').tap()
+    await button(mobile, 'Next beat').tap()
     await root.waitFor()
     assert.equal(await tools.locator('.mobile-kb-tools').evaluate((el) => el.scrollTop), 0)
 
@@ -441,7 +441,7 @@ async function checkEditor() {
     await button(tools, 'Sharp').tap()
     await tools.getByText('C♯ → quality', { exact: true }).waitFor()
     assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
-    await button(tools, 'Next').tap()
+    await button(tools, 'Next beat').tap()
     await assertQualityButtonsEnabled(tools)
     assert.equal(await mobile.locator('#chart-area .chord-symbol').count(), 0)
     evidence.mobileQuality = await checkMobileQuality(mobile, importedJson)
@@ -468,7 +468,7 @@ async function checkEditor() {
     assert.equal((await sharedScore.locator('.chord-symbol').first().textContent()).trim(), 'Cm7')
     await extensions(sharedTools).locator('summary').click()
     assert.equal(await sharedTools.getByLabel('Slash bass', { exact: true }).isDisabled(), true)
-    await button(sharedTools, 'Next').click()
+    await button(sharedTools, 'Next beat').click()
     assert.equal(await chordField(sharedTools).getAttribute('placeholder'), 'Inherited: Cm7')
     await button(shared, 'Editor menu').click()
     assert.equal(await button(shared, 'Undo').isDisabled(), true)
@@ -476,7 +476,7 @@ async function checkEditor() {
     await button(shared, 'Export JSON').click()
     const readOnlyExport = JSON.parse(await readFile(await (await readOnlyDownload).path(), 'utf8'))
     assert.deepEqual(readOnlyExport.sections, importedJson.sections)
-    evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; text, root, accidental, quality and bass controls disabled. Next navigated, Undo stayed disabled, and exported sections matched the fixture.'
+    evidence.readOnly = '16-bar unsigned local share fixture; no section bar buttons; text, root, accidental, quality and bass controls disabled. Next beat navigated, Undo stayed disabled, and exported sections matched the fixture.'
     evidence.mobileEntry = await checkMobileEntry(browser)
     evidence.mobileReview = await checkMobileReviewFixes(browser)
     evidence.mobilePartials = await checkMobilePartials(browser, partialsHarness)
@@ -538,13 +538,13 @@ async function checkMobileQuality(page, sample) {
   assert.equal(await selectedText(), 'Dbmaj7b9')
   assert.equal(await key('maj').getAttribute('aria-pressed'), 'true')
 
-  await button(tools, 'Next').tap()
+  await button(tools, 'Next beat').tap()
   assert.equal(await chordField(tools).getAttribute('placeholder'), 'Inherited: Dbmaj7b9')
   await assertQualityButtonsEnabled(tools)
   await button(tools, 'G').tap()
   await tools.getByText('G → quality', { exact: true }).waitFor()
   assert.equal(await page.locator('#chart-area .slot-group--selected .chord-symbol').count(), 0)
-  await button(tools, 'Next').tap()
+  await button(tools, 'Next beat').tap()
   assert.equal(await chordField(tools).inputValue(), 'F7')
   await button(tools, 'Previous beat').tap()
   assert.equal(await chordField(tools).getAttribute('placeholder'), 'Inherited: Dbmaj7b9')
@@ -778,9 +778,13 @@ async function checkMobileEntry(browser, baseline = false) {
     const tools = page.locator('.mobile-keyboard')
     const field = chordField(tools)
     const menu = button(page, 'Editor menu')
-    const next = button(tools, 'Next')
+    const next = button(tools, 'Next beat')
     const previous = button(tools, 'Previous beat')
+    const apply = button(tools, 'Apply chord')
     const undo = button(tools, 'Undo')
+    const modes = tools.getByRole('group', { name: 'Editing mode' })
+    const pickMode = (mode) => button(modes, mode).tap()
+    const activeMode = modes.locator('[aria-pressed="true"]')
     const selectSlot = (index) => page.locator('#chart-area .slot-hit-area').nth(index).tap()
     const selected = page.locator('#chart-area .slot-group--selected')
     const selectedId = () => selected.getAttribute('data-slot-id')
@@ -821,10 +825,50 @@ async function checkMobileEntry(browser, baseline = false) {
     for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) {
       await openSample(page, width, height)
       await importMobileChart(page, fixture, 'mobile-entry.json')
+      const nav = []
+      for (const mode of ['Chord', 'Rhythm', 'Properties']) {
+        await selectSlot(4)
+        await pickMode(mode)
+        nav.push({ mode, ...await mobileNavGeometry(tools, previous, next, width, height) })
+        await tools.locator('.mobile-kb-nav').screenshot({ path: join(proof, `mobile-nav-${width}-${mode.toLowerCase()}.png`) })
+        await next.tap()
+        assert.equal(await selectedId(), slots[5].id)
+        assert.equal(await activeMode.textContent(), mode === 'Properties' ? 'Rhythm' : mode)
+        assert.equal(await field.and(page.locator(':focus')).count(), 0)
+        await pickMode(mode)
+        await previous.tap()
+        assert.equal(await selectedId(), slots[4].id)
+        assert.equal(await field.and(page.locator(':focus')).count(), 0)
+        await selectSlot(0)
+        await pickMode(mode)
+        assert.equal(await previous.isDisabled(), true)
+        assert.equal(await next.isEnabled(), true)
+        await selectSlot(7)
+        await pickMode(mode)
+        assert.equal(await previous.isEnabled(), true)
+        assert.equal(await next.isDisabled(), true)
+      }
+      await pickMode('Chord')
+      await field.fill('Am7')
+      assert.equal(await next.count(), 0)
+      await apply.tap()
+      assert.equal(await scoreText(7), 'Am7')
+      assert.equal(await selectedId(), slots[7].id)
+      assert.equal(await next.isDisabled(), true)
+      assert.equal(await field.and(page.locator(':focus')).count(), 0)
+      await undo.tap()
+      assert.equal(await field.inputValue(), '')
       await selectSlot(4)
       assert.equal(await field.inputValue(), 'C')
       const before = await mobileDockGeometry(page)
       await page.screenshot({ path: join(proof, `mobile-entry-${width}.png`) })
+      await page.keyboard.press('Tab')
+      await previous.focus()
+      await isFocused(previous.and(page.locator(':focus-visible')))
+      await page.keyboard.press('Tab')
+      await isFocused(field)
+      await page.keyboard.press('Tab')
+      await isFocused(next.and(page.locator(':focus-visible')))
       await field.tap()
       await isFocused(field)
       await field.fill('C/E')
@@ -843,7 +887,7 @@ async function checkMobileEntry(browser, baseline = false) {
       await undo.tap()
       await page.getByRole('img', { name: 'Chord chart: Autumn Leaves' }).waitFor()
       assert.equal(await undo.isDisabled(), true)
-      viewports.push({ width, height, before, after, typedSlash: file, undo: 'C/E → C' })
+      viewports.push({ width, height, nav, before, after, typedSlash: file, undo: 'C/E → C' })
     }
 
     await importMobileChart(page, fixture, 'mobile-entry-guards.json')
@@ -878,6 +922,7 @@ async function checkMobileEntry(browser, baseline = false) {
     await next.tap()
     assert.equal(await selectedId(), slots[4].id)
     assert.equal(await field.getAttribute('aria-invalid'), 'true')
+    assert.equal(await field.inputValue(), 'Q-invalid')
     assert.match(await tools.getByRole('alert').textContent(), /Invalid/i)
     assert.equal(await scoreText(4), 'C')
 
@@ -963,6 +1008,35 @@ async function checkMobileEntry(browser, baseline = false) {
   } finally {
     await phone.close()
   }
+}
+
+async function mobileNavGeometry(tools, previous, next, width, height) {
+  const left = await hitTarget(previous, width, height)
+  const right = await hitTarget(next, width, height)
+  assert.deepEqual([left.width, right.width, left.height, right.height], [44, 44, 44, 44])
+  assert.equal(left.y, right.y)
+  assert.equal(left.x, width - right.x - right.width)
+  assert.equal(await tools.locator('.mobile-kb-nav button').count(), 2)
+  const readIcon = (button) => button.evaluate((el) => {
+    const svg = el.querySelector('svg[aria-hidden="true"]')
+    const path = svg.querySelector('path')
+    const { width, height } = svg.getBoundingClientRect()
+    const { backgroundColor, color, opacity } = getComputedStyle(el)
+    const { stroke, strokeWidth } = getComputedStyle(path)
+    const points = [0, 0.5, 1].map((position) => {
+      const { x, y } = path.getPointAtLength(path.getTotalLength() * position)
+      return [x, y]
+    })
+    return { width, height, text: el.textContent.trim(), backgroundColor, color, opacity, stroke, strokeWidth, points }
+  })
+  const { points: leftPoints, ...leftStyle } = await readIcon(previous)
+  const { points: rightPoints, ...rightStyle } = await readIcon(next)
+  assert.deepEqual(leftStyle, rightStyle)
+  assert.equal(leftStyle.backgroundColor, 'rgba(0, 0, 0, 0)')
+  assert.deepEqual([leftStyle.width, leftStyle.height, leftStyle.text], [22, 22, ''])
+  assert.deepEqual(leftPoints, [[15, 18], [9, 12], [15, 6]])
+  assert.deepEqual(rightPoints, leftPoints.map(([x, y]) => [24 - x, y]))
+  return { left, right, iconStyle: leftStyle, leftPoints, rightPoints }
 }
 
 async function checkMobileBuilder(page, fixture) {
@@ -1164,7 +1238,7 @@ async function checkMobileReviewFixes(browser, baseline = false) {
     await importMobileChart(page, fixture, 'review-bass-walk.json')
     await selectSlot(0)
     await field.fill('C')
-    await button(tools, 'Next').tap()
+    await button(tools, baseline ? 'Next' : 'Next beat').tap()
     await extensionSummary.tap()
     await bass.selectOption('E')
     if (!baseline) {
@@ -1232,7 +1306,7 @@ async function checkMobileReviewFixes(browser, baseline = false) {
     await importMobileChart(page, numbers, 'review-numbers.json')
     await selectSlot(0)
     await field.fill('4m7')
-    await button(tools, 'Next').tap()
+    await button(tools, baseline ? 'Next' : 'Next beat').tap()
     await display('Nashville')
     await selectSlot(0)
     assert.deepEqual(await shown(), ['4m7', '4m7'])

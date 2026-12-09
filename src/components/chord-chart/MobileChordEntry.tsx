@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type SubmitEvent } from "react"
-import { ChevronLeft } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { resolveChordEntry } from "@/lib/chordParser"
 import { mobilePartialError } from "@/lib/mobileChordPartials"
 import { chordToNashville, formatNashville } from "@/lib/nashville"
@@ -54,6 +54,7 @@ export function MobileChordEntry({ previous, next }: {
 
   const text = normalize(edited?.value ?? written)
   const hasEdit = text !== normalize(written)
+  const canApply = !readOnly && hasEdit
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const live = useChartStore.getState()
@@ -101,7 +102,14 @@ export function MobileChordEntry({ previous, next }: {
           onChange={(event) => setDraft({ selection, chart, value: event.target.value })}
         />
       </label>
-      <button type="submit" className="mobile-kb-next" disabled={!next && (readOnly || !hasEdit)}>Next</button>
+      <button
+        type="submit"
+        className="mobile-kb-nav-btn"
+        disabled={!next && !canApply}
+        aria-label={!next && canApply ? "Apply chord" : "Next beat"}
+      >
+        <ChevronRight size={22} aria-hidden="true" />
+      </button>
       {!written && <span id="mobile-chord-status" className="sr-only">{placeholder}</span>}
       {edited?.error && <p id="mobile-chord-error" role="alert">{edited.error}</p>}
     </form>

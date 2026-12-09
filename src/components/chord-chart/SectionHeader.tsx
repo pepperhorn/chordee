@@ -1,18 +1,20 @@
 import type { LayoutSectionHeader } from "@/lib/layout/types"
 import { useChartStore } from "@/lib/store"
 import { useFontConfigField, useEffectiveScale } from "@/lib/fontConfigContext"
+import { printTextMeasurer } from "@/lib/layout/printWidths"
 import { useGlyphMetrics } from "@/lib/glyphs/useGlyphMetrics"
 
 interface SectionHeaderProps {
   header: LayoutSectionHeader
+  print?: boolean
 }
 
-export function SectionHeader({ header }: SectionHeaderProps) {
+export function SectionHeader({ header, print = false }: SectionHeaderProps) {
   const rehearsalFont = useFontConfigField("rehearsal")
   const rehearsalSize = useFontConfigField("rehearsalSize")
   const rehearsalColor = useFontConfigField("rehearsalColor")
   const setSelection = useChartStore((s) => s.setSelection)
-  const selection = useChartStore((s) => s.ui.selection)
+  const selection = useChartStore((s) => print ? null : s.ui.selection)
 
   const isSelected = selection?.sectionId === header.sectionId && selection?.type === "section"
   const showSectionName = !header.rehearsalMark || header.text.trim() !== header.rehearsalMark.trim()
@@ -22,6 +24,10 @@ export function SectionHeader({ header }: SectionHeaderProps) {
   const rehearsalFontSize = Math.round(metrics.rehearsalFontSize * scale)
   const boxSize = Math.round(20 * scale)
   const boxPadding = Math.round(4 * scale)
+  const markWidth = print && header.rehearsalMark
+    ? Math.max(boxSize, printTextMeasurer()(header.rehearsalMark, `700 ${rehearsalFontSize}px ${rehearsalFont}, serif`))
+    : boxSize
+  const boxWidth = markWidth + boxPadding * 2
 
   const handleClick = () => {
     setSelection({
@@ -60,7 +66,7 @@ export function SectionHeader({ header }: SectionHeaderProps) {
             className="section-rehearsal-box"
             x={0}
             y={0}
-            width={boxSize + boxPadding * 2}
+            width={boxWidth}
             height={boxSize}
             fill="none"
             stroke="currentColor"
@@ -69,7 +75,7 @@ export function SectionHeader({ header }: SectionHeaderProps) {
           />
           <text
             className="section-rehearsal-label"
-            x={(boxSize + boxPadding * 2) / 2}
+            x={boxWidth / 2}
             y={boxSize - boxPadding}
             textAnchor="middle"
             fontSize={rehearsalFontSize}
@@ -86,7 +92,7 @@ export function SectionHeader({ header }: SectionHeaderProps) {
       {showSectionName && (
         <text
           className="section-name"
-          x={header.rehearsalMark ? boxSize + boxPadding * 2 + 8 : 0}
+          x={header.rehearsalMark ? boxWidth + 8 : 0}
           y={Math.round(boxSize * 0.8)}
           fontSize={sectionFontSize}
           fontWeight={700}
@@ -103,7 +109,7 @@ export function SectionHeader({ header }: SectionHeaderProps) {
           className="section-navigation-mark"
           data-navigation={header.navigation}
           x={header.width - 8}
-          y={Math.round(boxSize * 0.8)}
+          y={print && showSectionName ? boxSize + Math.round(12 * scale) + 4 : Math.round(boxSize * 0.8)}
           textAnchor="end"
           fontSize={Math.round(12 * scale)}
           fontStyle="italic"
