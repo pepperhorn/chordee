@@ -4,7 +4,7 @@
 - **Docs:** [Spec](../specs/0016-extended-and-suspended-chords.md) · [Plan](../plans/0016-extended-and-suspended-chords.md) · [Dispatch and ack](2026-12-09-0016-extended-and-suspended-chords--lead-to-codex.md)
 - **Branch:** `orch/0016-extended-and-suspended-chords` · **Worktree:** T3 · **Port:** 5360 (local proof, stopped)
 - **Base:** `44a31c637ef7696355ea267da88c565723e0eef6` (dispatch tree) · **Ack:** `51e684e`
-- **PR:** Draft for the feature branch.
+- **PR:** [Draft #19](https://github.com/pepperhorn/chordee/pull/19) · **Tested implementation:** `a72080cc616fcd8a8df01acf43791e2802d16789`. The following commit only records the PR link.
 - **Outcome:** done for implementation and local proof. Independent review and hosted verification belong to the lead.
 
 ## What changed
