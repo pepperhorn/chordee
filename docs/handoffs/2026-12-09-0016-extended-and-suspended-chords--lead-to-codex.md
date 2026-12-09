@@ -10,3 +10,10 @@ The live screenshot showed 13 selected together with ♯13 in the mobile drawer,
 The plan owns files and lists required before/after local browser, notation and sampler proof. No secrets, live account edits, deploy, or merge.
 
 ## Receiver ack
+
+Ack (Codex): I will make 11 and 13 exclusive with their altered variants in the
+mobile editor, group each degree in the drawer, and carry dominant 7sus and 9sus
+through entry, display, export, and playback. Saved `sus9` remains the old
+no-seventh harmony. I will verify the pinned baseline and candidate locally,
+keep 0017 and schema/store changes out, and hand back a draft PR only. No open
+questions. GBrain context: `projects/chordee`.
