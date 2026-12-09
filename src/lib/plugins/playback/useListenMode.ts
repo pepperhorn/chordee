@@ -20,56 +20,87 @@ function selectedHarmony({ chart, ui: { selection } }: ChartState) {
   if (!chord) return null
 
   const extensions = [...new Set(chord.extensions)].sort()
-  return { chord, key: JSON.stringify([chord.root, chord.quality, chord.bass || chord.root, extensions]) }
+  return { chord, key: JSON.stringify([chord.root, chord.quality, chord.bass || null, extensions]) }
+}
+
+type Harmony = NonNullable<ReturnType<typeof selectedHarmony>>
+type AuditionSource = "listen" | "replay"
+let active: { source: AuditionSource } | null = null
+let lastPlayed: { key: string; index: number } | null = null
+
+function cancelAudition() {
+  active = null
+  stopAll()
+}
+
+function loadSounds() {
+  const { setLoading } = usePlaybackStore.getState()
+  void ensureLoaded(() => setLoading(true), () => setLoading(false)).catch(() => setLoading(false))
+}
+
+function audition(harmony: Harmony, source: AuditionSource) {
+  cancelAudition()
+  const request = { source }
+  active = request
+  const isCurrent = () => active === request
+  const { instrument, useBass, setVoicingLabel } = usePlaybackStore.getState()
+  const index = lastPlayed?.key === harmony.key ? lastPlayed.index + 1 : 0
+
+  loadSounds()
+  void playChord(harmony.chord, index, instrument, useBass, isCurrent).then((result) => {
+    if (!result || !isCurrent()) return
+    lastPlayed = { key: harmony.key, index }
+    setVoicingLabel(result.voicingLabel)
+  }, () => {
+    if (isCurrent()) setVoicingLabel(null)
+  })
+}
+
+export function replaySelectedChord() {
+  const harmony = selectedHarmony(useChartStore.getState())
+  if (harmony) audition(harmony, "replay")
 }
 
 export function useListenMode() {
-  const listenMode = usePlaybackStore((s) => s.listenMode)
-
   useEffect(() => {
-    if (!listenMode) return
+    if (usePlaybackStore.getState().listenMode) loadSounds()
 
-    const playback = usePlaybackStore.getState()
-    void ensureLoaded(
-      () => playback.setLoading(true),
-      () => playback.setLoading(false)
-    ).catch(() => playback.setLoading(false))
-
-    let latest = 0
-    const unsubscribe = useChartStore.subscribe((state, previous) => {
+    const unsubscribeChart = useChartStore.subscribe((state, previous) => {
       const selectionChanged = state.ui.selection !== previous.ui.selection
       if (!selectionChanged && state.chart === previous.chart) return
-      if (!usePlaybackStore.getState().listenMode) return
-
       const harmony = selectedHarmony(state)
-      if (!selectionChanged && harmony?.key === selectedHarmony(previous)?.key) return
+      const harmonyChanged = harmony?.key !== selectedHarmony(previous)?.key
+      if (!selectionChanged && !harmonyChanged) return
 
-      const request = ++latest
-      const isCurrent = () => request === latest && usePlaybackStore.getState().listenMode
-      stopAll()
+      const { listenMode, setVoicingLabel } = usePlaybackStore.getState()
+      if (harmonyChanged || !harmony) {
+        lastPlayed = null
+        setVoicingLabel(null)
+      }
 
       // Switching notation can change the source without editing the chord.
       const displayChanged = state.chart.meta.notationDisplay !== previous.chart.meta.notationDisplay
-      if (!harmony || (!selectionChanged && displayChanged)) {
-        usePlaybackStore.setState({ lastPlayedChord: null, currentVoicingIndex: 0, currentVoicingLabel: null })
-        return
-      }
+      if (listenMode && harmony && (selectionChanged || !displayChanged)) audition(harmony, "listen")
+      else cancelAudition()
+    })
 
-      if (selectionChanged) playback.resetVoicing(harmony.key)
-      else usePlaybackStore.setState({ lastPlayedChord: harmony.key, currentVoicingIndex: 0 })
-      const { currentVoicingIndex, instrument, useBass } = usePlaybackStore.getState()
-      void playChord(harmony.chord, currentVoicingIndex, instrument, useBass, isCurrent)
-        .then((result) => {
-          if (result && isCurrent()) playback.setVoicingLabel(result.voicingLabel)
-        }, () => {
-          if (isCurrent()) playback.setVoicingLabel(null)
-        })
+    const unsubscribePlayback = usePlaybackStore.subscribe((state, previous) => {
+      if (state.instrument !== previous.instrument || state.useBass !== previous.useBass) {
+        cancelAudition()
+        lastPlayed = null
+        state.setVoicingLabel(null)
+      }
+      if (state.listenMode !== previous.listenMode) {
+        if (state.listenMode) loadSounds()
+        else if (active?.source === "listen") cancelAudition()
+      }
     })
 
     return () => {
-      latest++
-      unsubscribe()
-      stopAll()
+      unsubscribeChart()
+      unsubscribePlayback()
+      cancelAudition()
+      lastPlayed = null
     }
-  }, [listenMode])
+  }, [])
 }
