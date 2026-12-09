@@ -39,3 +39,7 @@ node scripts/check-editor-browser.mjs
 ```
 
 For the sampler runs, serve the candidate with `npm run dev -- --host 0.0.0.0 --port 5400`, then run `node scripts/check-speaker-replay.mjs` and `CHORDEE_LISTEN_PORT=5400 node scripts/check-listen-replay.mjs`. For the spelling replay, serve `dist` with `node scripts/check-editor-browser.mjs --serve` and run `node scripts/check-mobile-extension-spelling.mjs candidate` with the matching `CHORDEE_BROWSER_PORT` and `CHORDEE_BUILD_SHA`.
+
+## Closeout
+
+Merged as `a46fda8` after [approval](https://github.com/pepperhorn/chordee/pull/25#pullrequestreview-6269211958) and green CI at `c99cf76`. App and test sources match the reviewed head. Fresh Node 22.23.5 verification passed all 250 tests. No production or acoustic check.

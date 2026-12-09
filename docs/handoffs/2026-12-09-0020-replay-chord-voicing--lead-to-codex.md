@@ -1,6 +1,6 @@
 # Handoff 0020 — Speaker replay and voicing cycle (lead → Codex)
 
-- **Date:** 2026-12-09 · **Type:** dispatch · **Status:** open
+- **Date:** 2026-12-09 · **Type:** dispatch · **Status:** closed
 - **Ledger:** 0020 · **Spec:** [Speaker replay](../specs/0020-replay-chord-voicing.md) · **Plan:** [Implementation](../plans/0020-replay-chord-voicing.md)
 - **Branch:** `orch/0020-replay-chord-voicing` · **Worktree:** created by T3 · **Port:** 5400
 - **Base:** `ab39701d12391842d117729980dedc2642645899`, includes 0018 `4533aa5` and 0019 `30406df`

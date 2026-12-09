@@ -1,6 +1,6 @@
 # Handoff 0020 — Integrate speaker browser checks (lead → Codex)
 
-- **Date:** 2026-12-10 · **Type:** dispatch · **Status:** open
+- **Date:** 2026-12-10 · **Type:** dispatch · **Status:** closed
 - **Ledger:** 0020 · **PR:** [#25](https://github.com/pepperhorn/chordee/pull/25)
 - **Reviewed head:** `b1c23b70e87b1067092d76287f88826f80fc6f79`
 - **Pinned main:** `335bda504f724d670f8996d6931dd42abb712f55`
