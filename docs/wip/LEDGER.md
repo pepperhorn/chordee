@@ -12,7 +12,7 @@ Next ID: 0018
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0016 | Extended and suspended chord notation | dispatched | child node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1 | codex/gpt-6.2-sol | `orch/0016-extended-and-suspended-chords` | — | T3 | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1` | [Spec](../specs/0016-extended-and-suspended-chords.md) | [Plan](../plans/0016-extended-and-suspended-chords.md) | [Dispatch](../handoffs/2026-12-09-0016-extended-and-suspended-chords--lead-to-codex.md) | 2026-12-09 |
-| 0017 | [quick] Don't repeat the boxed rehearsal mark | dispatched | child node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-impl-r1 | codex/gpt-6.2-sol | `orch/0017-rehearsal-label` | — | T3 | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-09-0017-rehearsal-label--lead-to-codex.md) | 2026-12-09 |
+| 0017 | [quick] Don't repeat the boxed rehearsal mark | in-review | review node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-review-e23c8df9-r1 | codex/gpt-6.2-sol | `orch/0017-rehearsal-label` | [#18](https://github.com/pepperhorn/chordee/pull/18) | `t3-a7d7c1c4-f7754993cd0548ce` | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/e23c8df9c0d13f3817e5297c82f90a8c5e940d55/docs/handoffs/2026-12-09-0017-rehearsal-label--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -62,10 +62,13 @@ Next ID: 0018
 | S20 | Notation | Define whether re-entry from N.C. preserves the hidden notation representation. | PR #16 review saw A minor re-entered in Chords as `6m` on a formerly numeric beat. Harmony and Undo are correct. | S/M | Keeps visible spelling predictable | PR #16 review | new |
 | S21 | Test tooling | Split mobile browser fixtures into their own module. | `scripts/check-editor-browser.mjs` reached 1497 lines on PR #16. | M | Makes browser coverage easier to maintain without weakening it | PR #16 review | new |
 | S22 | Notation | Preserve harmony when ambiguous panel chord spellings are retyped. | PR #17 review notes `F` with `#9` formats as `F#9` and parses as F♯ ninth; see `src/lib/utils.ts:117-124`. Predates #17. | M | Avoids a chord change when editing the displayed text | PR #17 review | new |
+| S23 | Export | Keep a section header in PDF when it is selected in the editor. | 0017 browser proof reproduced whole-header removal on base and candidate; `stripSelectionArtifacts` matches the selected wrapper in `src/lib/pdfExport.ts`. | S/M | PDF output no longer depends on editor selection | 0017 return handoff | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0017 in-review — draft #18 at `e23c8df9c0d13f3817e5297c82f90a8c5e940d55`; hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high). Operator already authorized merge once green.
 
 - 2026-12-09 0016 and 0017 — operator authorized merging both once each current PR head has passed independent review and hosted CI. No additional approval needed for these two items.
 
