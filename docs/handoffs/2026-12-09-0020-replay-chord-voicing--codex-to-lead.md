@@ -4,7 +4,7 @@
 - **Dispatch:** [acknowledged handoff](2026-12-09-0020-replay-chord-voicing--lead-to-codex.md) · **Spec:** [0020](../specs/0020-replay-chord-voicing.md) · **Plan:** [0020](../plans/0020-replay-chord-voicing.md)
 - **Branch:** `orch/0020-replay-chord-voicing` · **Port:** 5400 · **Implementer:** codex/gpt-6.2-sol (high)
 - **Pinned dispatch:** `4f5c7228af1e1ec66efe2b0f4e3eccf23091a7b8` · **Tested app commit:** `78211f67595d1e9a16481e3fa6a06991b5018777`
-- **PR:** See the draft PR that contains this handoff.
+- **PR:** [#25](https://github.com/pepperhorn/chordee/pull/25)
 
 ## Goal and scope
 
