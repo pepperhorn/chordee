@@ -3,6 +3,7 @@ import { formatChord } from "../utils"
 import { chordToNashville, formatNashville } from "../nashville"
 import { measurementCache } from "./cache"
 import { justifyLine } from "./justify"
+import { printTextMeasurer } from "./printWidths"
 import {
   DIVISION_MULTIPLIERS,
   MIN_BEAT_WIDTH,
@@ -16,7 +17,6 @@ import type {
   LayoutBeat,
   LayoutSlot,
   LayoutSectionHeader,
-  PositionMap,
   PositionEntry,
 } from "./types"
 
@@ -138,6 +138,10 @@ interface BarInfo {
   naturalWidth: number
   /** Tightest width before chord text / lyrics collide — used for line breaking. */
   minWidth: number
+  print?: {
+    timeSignature?: LayoutBar["timeSignature"]
+    timeWidth: number
+  }
 }
 
 function computeBarWidths(
@@ -174,6 +178,78 @@ function computeBarWidths(
   }
 
   return bars
+}
+
+function computePrintBars(chart: ChordChart, config: LayoutConfig, print: NonNullable<LayoutConfig["print"]>): BarInfo[] {
+  const textWidth = printTextMeasurer()
+  const bars: BarInfo[] = []
+  let previousMeter = ""
+  for (const section of chart.sections) {
+    let meter = section.timeSignature
+    for (const [i, measure] of section.measures.entries()) {
+      meter = measure.timeSignature ?? meter
+      const meterKey = `${meter.beats}/${meter.beatUnit}`
+      const override = i === 0 ? section.showTimeSignature : "auto"
+      const showMeter = override === "always" || (override !== "never" && meterKey !== previousMeter)
+      previousMeter = meterKey
+      const timeWidth = showMeter
+        ? Math.max(textWidth(String(meter.beats), print.timeSignature), textWidth(String(meter.beatUnit), print.timeSignature)) + 8
+        : 0
+      const beatWidths = measure.beats.map((beat) => {
+        // The renderer gives every subdivision in one beat the same width.
+        const slotWidth = Math.max(12, ...beat.slots.map((slot) => {
+          const nashville = config.notationDisplay === "chords" ? "" : getSlotNashvilleText(slot, config.chartKey)
+          const chord = config.notationDisplay === "nashville" ? "" : getSlotChordText(slot)
+          const chordWidth = textWidth(chord, `${config.fonts.chord}, serif`)
+          const numberWidth = config.notationDisplay === "chords" ? 0
+            : textWidth(nashville || (slot.noChord && config.notationDisplay === "nashville" ? "N.C." : ""), print.nashville)
+          return Math.max(chordWidth, numberWidth) + 4
+        }))
+        return Math.max(slotWidth * beat.slots.length,
+          print.showLyrics ? textWidth(beat.lyrics ?? "", config.fonts.lyric) + 8 : 0,
+          print.showDynamics ? textWidth(beat.dynamics ?? "", config.fonts.dynamic) + 4 : 0)
+      })
+      const { start, end } = getMeasureBarlineWidths(measure)
+      const width = beatWidths.reduce((sum, beat) => sum + beat, 0) + start + end + config.spacing.barPaddingX * 2
+      bars.push({
+        sectionId: section.id, section, measureId: measure.id, measure, beatWidths,
+        minWidth: width, naturalWidth: width, print: { timeSignature: showMeter ? meter : undefined, timeWidth },
+      })
+    }
+  }
+  return bars
+}
+
+function printBarsWidth(bars: BarInfo[], equal: boolean) {
+  const widths = bars.map((bar) => bar.minWidth)
+  const barWidth = equal ? Math.max(...widths) * bars.length : widths.reduce((sum, width) => sum + width, 0)
+  return bars.reduce((sum, bar) => sum + bar.print!.timeWidth, barWidth)
+}
+
+function printEdgeInset(measure: Measure, edge: "start" | "end", config: LayoutConfig) {
+  // Large repeat glyphs paint beyond their barline anchor.
+  const width = getMeasureBarlineWidths(measure)[edge]
+  return config.spacing.chartPaddingX + Math.max(0, width * config.print!.barlineScale - 1)
+}
+
+function breakPrintLines(bars: BarInfo[], config: LayoutConfig): BarInfo[][] {
+  const limit = config.measuresPerLine === "auto" ? 4 : Math.min(config.measuresPerLine, 6)
+  const { clefKeySigWidth } = config.spacing
+  const lines: BarInfo[][] = []
+  for (let start = 0; start < bars.length;) {
+    const newSection = start === 0 || bars[start - 1].sectionId !== bars[start].sectionId
+    const clefWidth = lineShowsClef(lines.length, newSection, config.clefDisplay) ? clefKeySigWidth : 0
+    const available = config.containerWidth - printEdgeInset(bars[start].measure, "start", config) - clefWidth
+    let end = start + 1
+    while (end < bars.length && end - start < limit && bars[end].sectionId === bars[start].sectionId) {
+      const right = printEdgeInset(bars[end].measure, "end", config)
+      if (!config.print?.allowScaling && printBarsWidth(bars.slice(start, end + 1), config.justification === "equal") > available - right) break
+      end++
+    }
+    lines.push(bars.slice(start, end))
+    start = end
+  }
+  return lines
 }
 
 // ── Step 5: Line breaking ──────────────────────────────────────────────
@@ -304,8 +380,13 @@ function buildLayoutResult(
       /* "start" */ isFirstLine
 
     // Per-line margin: only reserve clef space when clef is shown
-    const leftMargin = chartPaddingX + (shouldShowClef ? clefKeySigWidth : 0)
-    const availableWidth = config.containerWidth - leftMargin - chartPaddingX
+    const leftInset = config.print ? printEdgeInset(barLine[0].measure, "start", config) : chartPaddingX
+    const rightInset = config.print ? printEdgeInset(barLine[barLine.length - 1].measure, "end", config) : chartPaddingX
+    const leftMargin = leftInset + (shouldShowClef ? clefKeySigWidth : 0)
+    const regularWidth = config.containerWidth - leftMargin - rightInset
+    const availableWidth = config.print
+      ? Math.max(regularWidth, printBarsWidth(barLine, config.justification === "equal"))
+      : regularWidth
 
     // Section header when section changes
     if (sectionId !== lastSectionId) {
@@ -317,8 +398,8 @@ function buildLayoutResult(
         elements: [
           {
             type: "section-header" as const,
-            x: leftMargin,
-            width: availableWidth,
+            x: config.print ? chartPaddingX : leftMargin,
+            width: config.print ? config.containerWidth - chartPaddingX * 2 : availableWidth,
             text: section.name,
             rehearsalMark: section.rehearsalMark,
             sectionId,
@@ -335,7 +416,7 @@ function buildLayoutResult(
     // Justify bars in this line
     const justified = justifyLine(
       barLine.map((bar, i) => ({ index: i, naturalWidth: bar.naturalWidth })),
-      availableWidth,
+      availableWidth - barLine.reduce((sum, bar) => sum + (bar.print?.timeWidth ?? 0), 0),
       config.justification
     )
 
@@ -367,9 +448,11 @@ function buildLayoutResult(
     const elements: LayoutBar[] = []
 
     let isFirstBarInLine = true
+    let timeOffset = 0
     for (const jBar of justified) {
       const bar = barLine[jBar.index]
-      const barX = leftMargin + jBar.x
+      timeOffset += bar.print?.timeWidth ?? 0
+      const barX = leftMargin + jBar.x + timeOffset
 
       // Distribute beat widths proportionally within justified bar width
       const totalNaturalBeat = bar.beatWidths.reduce((s, w) => s + w, 0)
@@ -492,7 +575,11 @@ function buildLayoutResult(
         startBarline: bar.measure.barlineStart,
         endBarline: bar.measure.barlineEnd,
         wholeRest: bar.measure.wholeRest,
-        timeSignature: (() => {
+        ...(bar.print && {
+          printClefKeySigWidth: isFirstBarInLine && shouldShowClef ? clefKeySigWidth : 0,
+          printTimeSignatureWidth: bar.print.timeWidth,
+        }),
+        timeSignature: bar.print ? bar.print.timeSignature : (() => {
           // Effective meter at this bar = section's starting meter unless
           // this bar (or a prior bar in the section) carries a measure-
           // level override. The override propagates forward inside the
@@ -552,6 +639,10 @@ export function computeLayout(
   chart: ChordChart,
   config: LayoutConfig
 ): LayoutResult {
+  if (config.print) {
+    return buildLayoutResult(breakPrintLines(computePrintBars(chart, config, config.print), config), config)
+  }
+
   // Step 1: Collect unique strings
   const { chords, lyrics, nashvilles } = collectUniqueStrings(chart, config.chartKey)
 

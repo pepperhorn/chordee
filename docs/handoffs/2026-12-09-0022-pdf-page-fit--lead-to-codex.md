@@ -30,4 +30,4 @@ None blocking. If an extreme fixture cannot be reasonably rendered, keep the rep
 
 ## Receiver ack
 
-Pending.
+Acknowledged. I will reproduce the clipped and underfilled A4 output at the pinned dispatch, then use one print layout for preview and download. I will keep native size by default, make shrinking opt-in, and preserve editor selection and all printed notation. I will stay within the plan’s owned files and return local preview and downloaded-PDF evidence plus a draft PR. No blocking questions. GBrain: `default:projects/chordee`.

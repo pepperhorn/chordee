@@ -1,5 +1,15 @@
+export interface PrintLayoutOptions {
+  allowScaling: boolean
+  showLyrics: boolean
+  showDynamics: boolean
+  nashville: string
+  timeSignature: string
+  barlineScale: number
+}
+
 export interface LayoutConfig {
   containerWidth: number
+  print?: PrintLayoutOptions
   fonts: {
     chord: string
     lyric: string
@@ -75,6 +85,8 @@ export interface LayoutBar {
   wholeRest?: boolean
   timeSignature?: { beats: number; beatUnit: number }
   showClef?: boolean
+  printClefKeySigWidth?: number
+  printTimeSignatureWidth?: number
 }
 
 export interface LayoutBeat {
