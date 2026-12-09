@@ -57,7 +57,7 @@ export async function checkMobilePartialsExtended(browser, {
   }
   const enter = async (text) => {
     await field.fill(text)
-    await button(tools, 'Next').tap()
+    await button(tools, baseline ? 'Next' : 'Next beat').tap()
   }
 
   const evidence = []
