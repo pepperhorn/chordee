@@ -1,4 +1,4 @@
-<!-- ph-orch:begin v9 — managed by orch-init -->
+<!-- ph-orch:begin v10 — managed by orch-init -->
 @AGENTS.md
 
 ## Claude-specific notes

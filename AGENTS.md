@@ -1,4 +1,4 @@
-<!-- ph-orch:begin v9 — managed by orch-init; customise via .ph-orch.json, edit outside these markers, or re-run orch-init to upgrade -->
+<!-- ph-orch:begin v10 — managed by orch-init; customise via .ph-orch.json, edit outside these markers, or re-run orch-init to upgrade -->
 # Agent Operating Manual
 
 Every agent working in this repo (Claude, Codex, or anything else) reads this first.
@@ -117,7 +117,8 @@ Related words: **"park"** means write a handoff addressed to `future` and set th
 
 ## 6. Definition of done (implementer)
 
-- [ ] The return handoff records the evidence or gap for each acceptance criterion. If a required pre-merge criterion remains unproven, report `partial`, or `blocked` if you cannot proceed
+- [ ] The return handoff records the evidence or gap for each acceptance criterion. If required pre-merge proof is missing, report `partial`, or `blocked` if you cannot proceed
+- [ ] For a must-not-break check named in the handoff, record the expected failure on the broken base or local fixture and the passing result on the candidate, or state what could not be verified
 - [ ] Changed user journeys were exercised on the running preview, with actions and observed outcomes recorded under **Proof of done**
 - [ ] Verification commands pass: `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test`
 - [ ] Only the files you own were changed (`git diff --stat main...HEAD`)

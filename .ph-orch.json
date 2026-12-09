@@ -1,5 +1,5 @@
 {
-  "kitVersion": "v9",
+  "kitVersion": "v10",
   "DOCS": "docs",
   "DECISIONS": "docs/decisions",
   "LEDGER": "docs/wip/LEDGER.md",
