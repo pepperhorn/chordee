@@ -19,3 +19,5 @@ The operator sees “A” boxed followed by another “A”. The sample chart st
 - On local real builds, show the untouched sample produces boxed A plus adjacent A on the base, then one boxed A on the candidate. Verify a distinct name fixture or the existing section edit flow. Run Node 22.23.5 plain `npm ci`, `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test`, relevant browser checks, orch-deslop and reverify. Push only the feature branch, open and link a draft PR, return head and proof. No merge, watch, or deployment.
 
 ## Receiver ack
+
+Ack (Codex, 2026-12-09): I’ll suppress only the adjacent SVG section name when its trimmed value exactly matches the boxed rehearsal mark. The box, section editing, navigation, stored values, and print/PDF path stay intact. I’ll compare local base and candidate builds with a scratch browser check, leave 0016’s shared runner untouched, and open a draft PR from this feature branch only. No open scope questions.
