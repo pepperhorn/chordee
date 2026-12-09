@@ -14,7 +14,7 @@ Next ID: 0022
 | 0021 | Mobile extension spelling and availability | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1 | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Dispatch](../handoffs/2026-12-09-0021-mobile-extension-spelling--lead-to-codex.md) | 2026-12-09 |
 | 0020 | Mobile speaker replay with voicing cycle | planned | dependency: 0018 and 0019 | — | `orch/0020-replay-chord-voicing` | — | — | — | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | — | 2026-12-09 |
 | 0019 | [quick] Match mobile beat navigation chevrons | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1 | codex/gpt-6.2-sol | `orch/0019-mobile-navigation-icons` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0019-mobile-navigation-icons-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-09-0019-mobile-navigation-icons--lead-to-codex.md) | 2026-12-09 |
-| 0018 | Re-audition after chord extension edits | dispatched | child node:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1 | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | — | T3 | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1` | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Dispatch](../handoffs/2026-12-09-0018-replay-chord-extension-edits--lead-to-codex.md) | 2026-12-09 |
+| 0018 | Re-audition after chord extension edits | in-review | lead: review | codex/gpt-6.2-sol | `orch/0018-replay-chord-extension-edits` | [#20](https://github.com/pepperhorn/chordee/pull/20) | T3 (`t3-ff0be3ee-efe2d07157f49367`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0018-replay-chord-extension-edits-impl-r1` | [Spec](../specs/0018-replay-chord-extension-edits.md) | [Plan](../plans/0018-replay-chord-extension-edits.md) | [Return](https://github.com/pepperhorn/chordee/blob/d807420aad771cce210eca81ada9c79f0dbdecd8/docs/handoffs/2026-12-09-0018-replay-chord-extension-edits--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -71,6 +71,8 @@ Next ID: 0022
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0018 in-review — [#20](https://github.com/pepperhorn/chordee/pull/20) head `d807420aad771cce210eca81ada9c79f0dbdecd8`, hosted verify passes. Implementation reports 188 tests and focused and shared Chromium proof. Exact-head review pending.
 
 - 2026-12-09 0021 dispatched — mobile upper adds, omission and fifth gating, augmented spelling, and Slash bass / Over. Shared browser script integration follows 0019.
 
