@@ -11,7 +11,7 @@ Next ID: 0025
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0024 | Set note durations on offbeat subdivisions | changes-requested | lead: fix triplet engraving guard and rejected-edit feedback | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | [#26](https://github.com/pepperhorn/chordee/pull/26) | T3 (`t3-40b64abc-8ffac10a55760a1b`) | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Return](https://github.com/pepperhorn/chordee/blob/cae99e3d6831a48dc7fbd6b8fee1fb45183a0c37/docs/handoffs/2026-12-10-0024-offbeat-note-durations--codex-to-lead.md) | 2026-12-10 |
+| 0024 | Set note durations on offbeat subdivisions | in-review | review node:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-review-963327c-r2 | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | [#26](https://github.com/pepperhorn/chordee/pull/26) | T3 (`t3-40b64abc-8ffac10a55760a1b`) | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Return and review fixes](https://github.com/pepperhorn/chordee/blob/963327c15e56c5dcf276aaf51f4c591d57b3772e/docs/handoffs/2026-12-10-0024-offbeat-note-durations--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -78,6 +78,8 @@ Next ID: 0025
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0024 re-review — [#26](https://github.com/pepperhorn/chordee/pull/26) at `963327c15e56c5dcf276aaf51f4c591d57b3772e` includes merged speaker work. The old head reproduces both blockers; fixed combined build passed 266 tests, full shared Chromium, focused mobile/rhythm and PDF. Fresh CI and exact-head Claude review gate any merge under the operator's 'Merge anything green' direction.
 
 - 2026-12-10 0020 merged and closed — operator authorized green merges. Squashed approved green `c99cf76` as `a46fda8`. Main matches reviewed app and scripts, and fresh Node verification passed all 250 tests. PR #26 had outstanding review findings and was not merged.
 
