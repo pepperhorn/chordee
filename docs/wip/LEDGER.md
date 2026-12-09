@@ -11,7 +11,7 @@ Next ID: 0025
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0024 | Set note durations on offbeat subdivisions | in-review | review node:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-review-cae99e3-r1 | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | [#26](https://github.com/pepperhorn/chordee/pull/26) | T3 (`t3-40b64abc-8ffac10a55760a1b`) | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Return](https://github.com/pepperhorn/chordee/blob/cae99e3d6831a48dc7fbd6b8fee1fb45183a0c37/docs/handoffs/2026-12-10-0024-offbeat-note-durations--codex-to-lead.md) | 2026-12-10 |
+| 0024 | Set note durations on offbeat subdivisions | changes-requested | lead: fix triplet engraving guard and rejected-edit feedback | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | [#26](https://github.com/pepperhorn/chordee/pull/26) | T3 (`t3-40b64abc-8ffac10a55760a1b`) | `thread:delegated-task:command%3Amcp%3A0f7d1c9b-9765-45bf-ab5c-f90df45090f1%3Adelegate-task%3Achordee-0024-offbeat-note-durations-impl-r1` | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Return](https://github.com/pepperhorn/chordee/blob/cae99e3d6831a48dc7fbd6b8fee1fb45183a0c37/docs/handoffs/2026-12-10-0024-offbeat-note-durations--codex-to-lead.md) | 2026-12-10 |
 | 0020 | Mobile speaker replay with voicing cycle | ready | human: approve merge #25 (diff exceeds automatic limit) | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/c99cf76372f4b3bf77a6be3662d35874c0e0430f/docs/handoffs/2026-12-10-0020-speaker-integration--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
@@ -78,6 +78,8 @@ Next ID: 0025
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0024 changes requested at `cae99e3` — [review](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269315796) reproduced partial tuplets losing their label and rejected keyboard edits showing success. Lead adds narrow scope for truthful keyboard feedback.
 
 - 2026-12-10 0024 in review — [#26](https://github.com/pepperhorn/chordee/pull/26) at `cae99e3d6831a48dc7fbd6b8fee1fb45183a0c37`. CI green. Implementer proof includes 260 tests, focused editor/JSON/PDF and full Chromium. Exact-head claudeAgent/claude-sonnet-5-5 (high) review dispatched.
 
