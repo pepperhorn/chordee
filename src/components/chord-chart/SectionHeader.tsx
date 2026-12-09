@@ -15,6 +15,7 @@ export function SectionHeader({ header }: SectionHeaderProps) {
   const selection = useChartStore((s) => s.ui.selection)
 
   const isSelected = selection?.sectionId === header.sectionId && selection?.type === "section"
+  const showSectionName = !header.rehearsalMark || header.text.trim() !== header.rehearsalMark.trim()
   const scale = useEffectiveScale("rehearsalSize")
   const metrics = useGlyphMetrics()
   const sectionFontSize = Math.round(metrics.sectionFontSize * scale)
@@ -82,17 +83,19 @@ export function SectionHeader({ header }: SectionHeaderProps) {
       )}
 
       {/* Section name */}
-      <text
-        className="section-name"
-        x={header.rehearsalMark ? boxSize + boxPadding * 2 + 8 : 0}
-        y={Math.round(boxSize * 0.8)}
-        fontSize={sectionFontSize}
-        fontWeight={700}
-        fontFamily={`${rehearsalFont}, serif`}
-        fill={rehearsalColor ?? "currentColor"}
-      >
-        {header.text}
-      </text>
+      {showSectionName && (
+        <text
+          className="section-name"
+          x={header.rehearsalMark ? boxSize + boxPadding * 2 + 8 : 0}
+          y={Math.round(boxSize * 0.8)}
+          fontSize={sectionFontSize}
+          fontWeight={700}
+          fontFamily={`${rehearsalFont}, serif`}
+          fill={rehearsalColor ?? "currentColor"}
+        >
+          {header.text}
+        </text>
+      )}
 
       {/* Navigation mark */}
       {header.navigation && (
