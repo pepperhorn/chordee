@@ -19,3 +19,5 @@ The left control is a chevron while the right is a filled text “Next” button
 - Node 22.23.5 plain `npm ci`, `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test`, and existing mobile-entry/full local browser suite. Confirm the visual mismatch on the pinned base and matching icons / functionality on the candidate. Scope changes to the nav, test only what changed, run orch-deslop, reverify, push only feature branch and open/link a draft PR. No watch, merge, or deploy.
 
 ## Receiver ack
+
+I’ll match the mobile Previous and Next chevrons in Chord, Rhythm, and Properties while keeping the Chord arrow a form submit and preserving focus, validation, and chart-boundary behavior. I’ll capture the baseline and candidate browser evidence at 320px and 390px, rerun the documented checks after orch-deslop, and return a draft PR. This task excludes 0018, desktop changes, merge, and deployment. No open questions.
