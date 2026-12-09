@@ -5,12 +5,14 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0016
+Next ID: 0018
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0016 | Extended and suspended chord notation | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0016-extended-and-suspended-chords` | — | T3 | — | [Spec](../specs/0016-extended-and-suspended-chords.md) | [Plan](../plans/0016-extended-and-suspended-chords.md) | [Dispatch](../handoffs/2026-12-09-0016-extended-and-suspended-chords--lead-to-codex.md) | 2026-12-09 |
+| 0017 | [quick] Don't repeat the boxed rehearsal mark | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0017-rehearsal-label` | — | T3 | — | — | — | [Dispatch](../handoffs/2026-12-09-0017-rehearsal-label--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
 
@@ -64,6 +66,10 @@ Next ID: 0016
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0017 dispatched — hide the adjacent name when it duplicates the boxed rehearsal mark, preserve distinct names and existing document data.
+
+- 2026-12-09 0016 dispatched — operator reported conflicting natural/altered extensions and requested degree ordering and 7sus/9sus spelling. Draft PR only.
 
 - 2026-12-09 0015 merged → closed — operator approved PR #17. Squash merge `041b0b6` preserves reviewed app and test files. All merged-main checks passed.
 
