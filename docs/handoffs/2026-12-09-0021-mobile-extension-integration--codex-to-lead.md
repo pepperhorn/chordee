@@ -40,3 +40,7 @@ CHORDEE_BROWSER_MODULES=/path/to/runner/node_modules node scripts/check-editor-b
 For the focused replay, serve the candidate build with the shared runner's `--serve`, then run [the 0021 script](../../scripts/check-mobile-extension-spelling.mjs) in candidate mode with that port and `CHORDEE_BUILD_SHA`. For Listen, run `npm run dev -- --host 0.0.0.0 --port 5443` and then `CHORDEE_LISTEN_PORT=5443 node scripts/check-listen-replay.mjs` with the same Playwright install.
 
 Orch-deslop kept the slash-bass locator keyed by its exact label, including when the drawer is closed, and left the shared navigation and export checks intact. The final verification repeats the requested checks before push. GBrain project context is `[default:projects/chordee]`. No implementer write-back.
+
+## Closeout
+
+Merged as `335bda5` after [approval](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) and green CI at `3991d12`. Source and scripts on main match the reviewed head. A clean Node 22.23.5 verify passed with 245 tests. This releases the shared browser scripts for the speaker integration and the Rhythm controls for offbeat duration editing.

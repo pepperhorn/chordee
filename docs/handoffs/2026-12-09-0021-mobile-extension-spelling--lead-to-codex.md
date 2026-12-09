@@ -6,7 +6,7 @@
 - **Branch:** `orch/0021-mobile-extension-spelling` · **Worktree:** created by T3
 - **PR:** pending
 - **Base commit:** `28482f930a1e68dbad7d6bc877cfd1651abce1b2`
-- **Port:** 5410 · **Status:** open
+- **Port:** 5410 · **Status:** closed
 - **Implementer route:** codex/gpt-6.2-sol (high)
 
 ## Goal

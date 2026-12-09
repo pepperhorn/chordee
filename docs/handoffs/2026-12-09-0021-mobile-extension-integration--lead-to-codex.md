@@ -1,6 +1,6 @@
 # Handoff 0021 — Refresh combined browser coverage (lead → Codex)
 
-- **Date:** 2026-12-09 · **Type:** dispatch · **Status:** open
+- **Date:** 2026-12-09 · **Type:** dispatch · **Status:** closed
 - **Ledger:** 0021 · **Branch:** `orch/0021-mobile-extension-spelling` · **PR:** [#22](https://github.com/pepperhorn/chordee/pull/22)
 - **Current PR head:** `d37999d706487d99e2ed1474734061b92c02a6b3`
 - **Required main base:** `ab39701d12391842d117729980dedc2642645899), which includes navigation `30406df`
