@@ -258,7 +258,7 @@ try {
 
       const enter = async (text) => {
         await field.fill(text)
-        await button(tools, 'Next').tap()
+        await button(tools, 'Next beat').tap()
       }
       const reselect = () => hit.tap()
       await load(minor)
