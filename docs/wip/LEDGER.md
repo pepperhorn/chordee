@@ -12,12 +12,12 @@ Next ID: 0018
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0016 | Extended and suspended chord notation | dispatched | child node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1 | codex/gpt-6.2-sol | `orch/0016-extended-and-suspended-chords` | — | T3 | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1` | [Spec](../specs/0016-extended-and-suspended-chords.md) | [Plan](../plans/0016-extended-and-suspended-chords.md) | [Dispatch](../handoffs/2026-12-09-0016-extended-and-suspended-chords--lead-to-codex.md) | 2026-12-09 |
-| 0017 | [quick] Don't repeat the boxed rehearsal mark | in-review | review node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-review-e23c8df9-r1 | codex/gpt-6.2-sol | `orch/0017-rehearsal-label` | [#18](https://github.com/pepperhorn/chordee/pull/18) | `t3-a7d7c1c4-f7754993cd0548ce` | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/e23c8df9c0d13f3817e5297c82f90a8c5e940d55/docs/handoffs/2026-12-09-0017-rehearsal-label--codex-to-lead.md) | 2026-12-09 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0017 | Don’t repeat the boxed rehearsal mark | [#18](https://github.com/pepperhorn/chordee/pull/18) | `f14a3392dfa79f2b65aa82195ca7ee5618251239` | [Approved](https://github.com/pepperhorn/chordee/pull/18#pullrequestreview-6255448270) and green at `e23c8df9`. Browser replay confirmed a single boxed mark and preserved distinct names and selection. Reviewed app files match the merge; fresh Node, docs, PWA and 152 tests passed. |
 | 0015 | Clarify mobile quality keys and compatible chord partials | [#17](https://github.com/pepperhorn/chordee/pull/17) | `041b0b62fec477feee38c91c07694315f1a9af64` | Approved and green at `bb8d6d14`. Merged app and tests match the reviewed head. Fresh Node 22 install, type check, docs, PWA and all 152 tests passed. Six-viewport Chromium suite passed on the identical reviewed app and test files. Physical phone keyboards remain unverified. |
 | 0014 | Type or tap chords in the mobile editor | [#16](https://github.com/pepperhorn/chordee/pull/16) | `e93674ed9a604b71f040607a56f9539f03291350` | Approved and green at `2667c912`. Both review blockers fixed. Fresh merged-main Node checks, all 118 tests, and mobile-entry replay at 320/375/390px passed. The dock did not focus text on score selection or keypad Next. Physical phone keyboards remain unverified. |
 | 0013 | Petaluma keypad accidentals | [#15](https://github.com/pepperhorn/chordee/pull/15) | `9ef21db73fda9fcadec33502b4592a989ea100f4` | Reviewed `df3db2f` and hosted verify green. The mobile and compact keypad share the score’s glyphs. Merged application and tester files match the reviewed head. Fresh Node 22 install, typecheck, docs, PWA, and all 80 tests passed. |
@@ -67,6 +67,8 @@ Next ID: 0018
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0017 merged → closed — prior operator approval applied to the green, reviewed head. Squash merge `f14a339` and merged-main verification passed.
 
 - 2026-12-09 0017 in-review — draft #18 at `e23c8df9c0d13f3817e5297c82f90a8c5e940d55`; hosted verify green. Exact-head review delegated to claudeAgent/claude-sonnet-5-5 (high). Operator already authorized merge once green.
 

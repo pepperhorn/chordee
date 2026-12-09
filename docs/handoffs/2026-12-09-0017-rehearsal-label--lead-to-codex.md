@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09 · **Type:** quick · **Ledger:** 0017
 - **Branch:** `orch/0017-rehearsal-label` · **Worktree:** T3 · **Port:** 5370
-- **Base:** `c89f6d45917a79d08f9431d1dbed08c30a4b3649` · **Status:** open
+- **Base:** `c89f6d45917a79d08f9431d1dbed08c30a4b3649` · **Status:** closed
 
 ## Goal
 
