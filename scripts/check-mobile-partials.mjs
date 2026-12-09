@@ -281,7 +281,7 @@ export async function checkMobilePartials(browser, {
     await importMobileChart(page, fixture, 'nashville-partials.json')
     await selectSlot()
     await field.fill('4m9b9')
-    await button(tools, 'Next').tap()
+    await button(tools, 'Next beat').tap()
     assert.equal(await tools.getByRole('alert').textContent(), 'Choose a natural or altered ninth.')
     assert.equal(await page.locator('#chart-area .slot-group--selected .nashville-number').textContent(), '49')
     await showDrawer()
