@@ -4,7 +4,7 @@
 - **Spec:** [PDF page fit](../specs/0022-pdf-page-fit.md) · **Plan:** [Implementation](../plans/0022-pdf-page-fit.md)
 - **Branch:** `orch/0022-pdf-page-fit` · **Worktree:** created by T3
 - **Base commit:** `3cef26cc0a0146d79e0b3980d13fa67d43657e37` · **Port:** 5420
-- **Status:** open · **Implementer:** codex/gpt-6.2-sol (high)
+- **Status:** closed · **Implementer:** codex/gpt-6.2-sol (high)
 
 ## Goal
 

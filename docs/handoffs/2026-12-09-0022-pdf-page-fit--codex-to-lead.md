@@ -24,3 +24,7 @@
 ## Review fix — long titles in Auto
 
 The title fits independently of the bar-scaling toggle. A 56-character wide title at A4 and 0.25″ previously blocked export in Auto at `8cba061`. The new browser check reproduced that alert on the reviewed build. On the candidate it downloaded one page, retained the full title and all 16 bars, scaled the header to 45.7%, and kept all four notation rows at 100%. Poppler confirmed ink inside the margins and both edge barlines. All 187 tests, the full focused PDF replay (including desktop selection), and the shared Chromium suite passed. Source code changes are confined to the scaling checks in `pdfPages.ts` and the focused browser regression.
+
+## Closeout
+
+Merged as `245d723` after [independent approval](https://github.com/pepperhorn/chordee/pull/23#pullrequestreview-6257827686) and green CI at `7d4b68b`. Main has the same source and scripts. Clean Node 22.23.5 verification passed with 187 tests. Physical printing, production and live sign-in were not checked. Ledger S25 tracks unusually long headings.
