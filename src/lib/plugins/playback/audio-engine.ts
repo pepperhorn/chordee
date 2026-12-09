@@ -12,9 +12,9 @@ import { generateWrittenVariants } from "../../voicings/variants"
 import { TonePriority } from "../../voicings/bridge"
 
 let audioContext: AudioContext | null = null
-let piano: any = null
-let guitar: any = null
-let bass: any = null
+let piano: Soundfont | null = null
+let guitar: Soundfont | null = null
+let bass: Soundfont | null = null
 let loaded = false
 let loadingPromise: Promise<void> | null = null
 
@@ -47,6 +47,8 @@ export async function ensureLoaded(
 export interface PlayChordResult {
   voicingLabel: string
 }
+
+type Voicing = { label: string; midiNotes: number[]; priorities?: Map<number, number> }
 
 // Guitar practical range: E2 (40) to E5 (76), chord voicings mostly E3–B4
 const GUITAR_RANGE = { min: 40, max: 76 }
@@ -83,28 +85,69 @@ function adaptForGuitar(midiNotes: number[], priorities?: Map<number, number>): 
   ]
 }
 
-function selectChordVoicing(chord: Chord, index: number) {
+function chordVoicings(chord: Chord): Voicing[] {
   const written = generateWrittenVariants(chord)
   if (written) {
-    const { label, notes } = written[index % written.length]
-    return {
+    return written.map(({ label, notes }) => ({
       label,
       midiNotes: notes.map(({ midi }) => midi),
       priorities: new Map(notes.map(({ midi, priority }) => [midi, priority])),
-    }
+    }))
   }
 
+  const root = noteToMidi(`${chord.root}4`)
+  if (root == null) return []
   const quality = chordQualityToVoicing(chord.quality)
   const pitchClasses = chordToPitchClasses(chord.root, chord.quality)
-  const variants = generateVariants(chord.root, quality, pitchClasses, 10)
-  const variant = variants[index % variants.length]
-
-  const entry = variant.source === "library" && VOICING_LIBRARY.find((v) => v.id === variant.id)
-  const realized = entry ? realizeVoicingFull(chord.root, entry, 3).map((n) => n.midi) : []
-  const midiNotes = realized.length ? realized : variant.notes
+  const midiNotes = pitchClasses
     .map((pc) => noteToMidi(`${pc}4`))
     .filter((m): m is number => m != null)
-  return { label: variant.label, midiNotes }
+  const variants: Voicing[] = [{ label: "Root position", midiNotes }]
+  for (const variant of generateVariants(chord.root, quality, pitchClasses, 10)) {
+    if (variant.source !== "library") continue
+    const entry = VOICING_LIBRARY.find(({ id }) => id === variant.id)
+    if (entry) variants.push({ label: variant.label, midiNotes: realizeVoicingFull(chord.root, entry, 3).map(({ midi }) => midi) })
+  }
+
+  const rootPosition = midiNotes.map((midi) => midi < root ? midi + 12 : midi)
+  const inversionLabels = ["1st inv", "2nd inv", "3rd inv"]
+  for (let i = 1; i < rootPosition.length && i <= inversionLabels.length; i++) {
+    variants.push({
+      label: inversionLabels[i - 1],
+      midiNotes: [...rootPosition.slice(i).map((midi) => midi - 12), ...rootPosition.slice(0, i)],
+    })
+  }
+  return variants
+}
+
+function pitchSignature(notes: number[], bassMidi: number | null) {
+  const classes = new Set(notes.map((midi) => midi % 12))
+  if (bassMidi != null) classes.add(bassMidi % 12)
+  return [...classes].sort((a, b) => a - b).join(",")
+}
+
+function audibleVoicings(chord: Chord, instrument: "piano" | "guitar", bassMidi: number | null, useBass: boolean) {
+  const voicings = chordVoicings(chord).map(({ label, midiNotes, priorities }) => {
+    const fitted = instrument === "guitar" ? adaptForGuitar(midiNotes, priorities) : midiNotes
+    // A slash note must stay below the chord even when Bass is off.
+    const aboveSlash = chord.bass && bassMidi != null
+      ? fitted.map((note) => note + 12 * Math.max(0, Math.ceil((bassMidi - note) / 12)))
+      : fitted
+    return { label, midiNotes: [...new Set(aboveSlash)].filter((note) => useBass || note !== bassMidi) }
+  })
+  const first = voicings[0]
+  if (!first) return voicings
+
+  // Match the written voicing's fitted pitch classes, including the bass.
+  const written = pitchSignature(first.midiNotes, bassMidi)
+  const heard = new Set<string>()
+  return voicings.filter(({ midiNotes }) => {
+    if (pitchSignature(midiNotes, bassMidi) !== written) return false
+    const signature = [...midiNotes].sort((a, b) => a - b).join(",")
+    if (heard.has(signature)) return false
+    heard.add(signature)
+    return true
+  })
 }
 
 /**
@@ -127,38 +170,23 @@ export async function playChord(
     await audioContext.resume()
   }
   if (!loaded && loadingPromise) await loadingPromise
-  if (!isCurrent() || !loaded || !audioContext || !bass) return null
-
   const chordInstrument = instrument === "piano" ? piano : guitar
+  if (!isCurrent() || !loaded || !audioContext || !bass || !chordInstrument) return null
 
-  // Bass note: slash chord bass or root, in octave 2
-  const bassRoot = chord.bass || chord.root
-  const bassMidi = noteToMidi(`${bassRoot}2`)
+  const root = chord.root === "B#" ? "C" : chord.root
+  const bassRoot = chord.bass === "B#" ? "C" : chord.bass || root
+  const bassMidi = noteToMidi(`${bassRoot}${useBass ? 2 : 3}`)
+  const voicings = audibleVoicings(root === chord.root ? chord : { ...chord, root }, instrument, bassMidi, useBass)
+  if (!voicings.length) return null
+  const { label, midiNotes } = voicings[voicingIndex % voicings.length]
 
-  const { label, midiNotes, priorities } = selectChordVoicing(chord, voicingIndex)
-  const chordMidiNotes = instrument === "guitar" ? adaptForGuitar(midiNotes, priorities) : midiNotes
-
-  // Play bass note on bass instrument or add root to chord instrument
-  let chordBassMidi: number | null = null
   if (bassMidi != null) {
-    if (useBass) {
-      bass.start({ note: bassMidi, velocity: 90, duration: 2.5 })
-    } else {
-      // Play root on the chord instrument in a lower octave
-      chordBassMidi = noteToMidi(`${bassRoot}3`)
-      if (chordBassMidi != null) {
-        chordInstrument.start({ note: chordBassMidi, velocity: 85, duration: 2.5 })
-      }
-    }
+    (useBass ? bass : chordInstrument).start({ note: bassMidi, velocity: useBass ? 90 : 85, duration: 2.5 })
   }
 
-  // A written voicing can already contain the Bass-off note after octave fitting.
-  const arpeggioNotes = priorities && chordBassMidi != null
-    ? chordMidiNotes.filter((midi) => midi !== chordBassMidi)
-    : chordMidiNotes
   const now = audioContext.currentTime
   const bassDelay = 0.05 // offset chord notes slightly after bass
-  arpeggioNotes.forEach((midi, i) => {
+  midiNotes.forEach((midi, i) => {
     chordInstrument.start({
       note: midi,
       velocity: 70,

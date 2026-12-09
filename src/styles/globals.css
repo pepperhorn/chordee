@@ -231,6 +231,10 @@
     grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
 
+  .mobile-kb-nav--chord {
+    grid-template-columns: 44px 44px minmax(0, 1fr) 44px;
+  }
+
   .mobile-kb-nav-btn,
   .mobile-kb-modes button {
     @apply flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium;
@@ -257,7 +261,7 @@
   }
 
   #mobile-chord-error {
-    @apply col-start-2 col-end-4 break-words text-xs text-destructive;
+    @apply col-start-3 col-end-5 break-words text-xs text-destructive;
   }
 
   .mobile-kb-modes {
