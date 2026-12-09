@@ -33,4 +33,4 @@ None blocking. If a proposed implementation would discard unrelated notes or alt
 
 ## Receiver ack
 
-Pending.
+I will keep the mobile drawer keyboard-free and make structural extensions, omissions, fifth alterations, augmented spelling and the slash-bass label agree with the chart and its exported data. I will prove the broken base and candidate separately at phone widths, preserve stored chords and playback, and leave the shared browser scripts to 0019. No blocking questions.
