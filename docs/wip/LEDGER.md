@@ -12,7 +12,7 @@ Next ID: 0025
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0024 | Set note durations on offbeat subdivisions | planned | dependency: 0021 mobile drawer | — | `orch/0024-offbeat-note-durations` | — | — | — | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | — | 2026-12-09 |
-| 0021 | Mobile extension spelling and availability | changes-requested | child node:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Athread-send%3Achordee-0021-mobile-extension-spelling-integrate-r2 | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Integration](../handoffs/2026-12-09-0021-mobile-extension-integration--lead-to-codex.md) | 2026-12-09 |
+| 0021 | Mobile extension spelling and availability | in-review | review node:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-review-3991d12-r1 | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/3991d124a297ed67d311e424bdc3fbf5f80e1ff4/docs/handoffs/2026-12-09-0021-mobile-extension-integration--codex-to-lead.md) | 2026-12-09 |
 | 0020 | Mobile speaker replay with voicing cycle | dispatched | child node:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1 | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | — | T3 | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Dispatch](../handoffs/2026-12-09-0020-replay-chord-voicing--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
@@ -77,6 +77,8 @@ Next ID: 0025
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-09 0021 in review — [#22](https://github.com/pepperhorn/chordee/pull/22) at `3991d124a297ed67d311e424bdc3fbf5f80e1ff4` includes merged main `ab39701` and updated shared browser assertions and Listen locator. 245 tests, full local Chromium, historical baseline and focused spelling/Listen/PDF/beam replays passed. Hosted verify is green. Exact-head review dispatched to claudeAgent/claude-sonnet-5-5 (high).
 
 - 2026-12-09 closed 0018, 0019 and 0023 after combined `ab39701` verification: clean Node 22, 188 tests, full shared Chromium suite and beam PDF raster pass. Listen sampler replay passes on merged code using the test-only updated Next locator; 0021 integration owns the durable selector change.
 
