@@ -4,7 +4,7 @@
 - **Ledger:** 0024 · [Spec](../specs/0024-eighth-quarter-eighth.md) · [Plan](../plans/0024-eighth-quarter-eighth.md) · [Dispatch and ack](2026-12-10-0024-offbeat-note-durations--lead-to-codex.md)
 - **Branch:** `orch/0024-offbeat-note-durations` · **Worktree:** `t3-40b64abc-8ffac10a55760a1b` · **Preview port:** 5440
 - **Dispatch:** `a9701aee060942907253bc24da454aee43169b25` · **Tested app commit:** `c272e6834b29ff9af9906d95c25846b6a4d854c2`
-- **PR:** Draft to be linked when opened.
+- **PR:** [Draft #26](https://github.com/pepperhorn/chordee/pull/26).
 
 ## Result and scope
 
