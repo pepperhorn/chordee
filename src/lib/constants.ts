@@ -92,6 +92,7 @@ export const CHORD_QUALITIES = [
   "aug7", "sus2", "sus4", "7sus", "9sus", "sus9",
   "add2", "add9", "69", "6", "min6",
   "9", "maj9", "min9", "11", "13",
+  "min11", "min13", "maj11", "maj13", "11sus", "13sus",
 ] as const
 
 // ── Chord Aliases (sorted longest-first for greedy matching) ───────────
@@ -122,6 +123,8 @@ export const CHORD_ALIASES: [string, string][] = [
   // Extended
   ["maj9", "maj9"], ["min9", "min9"], ["m9", "min9"],
   ["9", "9"], ["11", "11"], ["13", "13"],
+  ["min11", "min11"], ["m11", "min11"], ["min13", "min13"], ["m13", "min13"],
+  ["maj11", "maj11"], ["maj13", "maj13"], ["11sus", "11sus"], ["13sus", "13sus"],
   // Basic triads
   ["major", "maj"], ["minor", "min"], ["min", "min"], ["m", "min"],
   ["dim", "dim"], ["°", "dim"],
@@ -197,4 +200,10 @@ export const QUALITY_SYMBOLS: Record<string, string> = {
   min9: "m9",
   "11": "11",
   "13": "13",
+  min11: "m11",
+  min13: "m13",
+  maj11: "maj11",
+  maj13: "maj13",
+  "11sus": "11sus",
+  "13sus": "13sus",
 }

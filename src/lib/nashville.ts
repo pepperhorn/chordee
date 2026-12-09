@@ -1,5 +1,6 @@
 import { QUALITY_SYMBOLS } from "./constants"
 import type { Chord, NashvilleChord } from "./schema"
+import { isLegacyAugmentedTriad } from "./utils"
 
 // Pitch-class index (0 = C). Sharps and flats both map to the same pc.
 const PITCH_CLASSES: Record<string, number> = {
@@ -78,6 +79,7 @@ export function nashvilleToChord(nash: NashvilleChord, key: string): Chord {
 
 /** Format a Nashville chord into its display string, e.g. "4m7" or "b7". */
 export function formatNashville(nash: NashvilleChord): string {
+  if (isLegacyAugmentedTriad(nash.quality, nash.extensions)) return nash.degree + qualitySuffix("aug")
   const quality =
     nash.quality && nash.quality !== "maj" ? qualitySuffix(nash.quality) : ""
   return nash.degree + quality + (nash.extensions?.join("") ?? "")
