@@ -11,8 +11,8 @@ Next ID: 0018
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0016 | Extended and suspended chord notation | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0016-extended-and-suspended-chords` | — | T3 | — | [Spec](../specs/0016-extended-and-suspended-chords.md) | [Plan](../plans/0016-extended-and-suspended-chords.md) | [Dispatch](../handoffs/2026-12-09-0016-extended-and-suspended-chords--lead-to-codex.md) | 2026-12-09 |
-| 0017 | [quick] Don't repeat the boxed rehearsal mark | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0017-rehearsal-label` | — | T3 | — | — | — | [Dispatch](../handoffs/2026-12-09-0017-rehearsal-label--lead-to-codex.md) | 2026-12-09 |
+| 0016 | Extended and suspended chord notation | dispatched | child node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1 | codex/gpt-6.2-sol | `orch/0016-extended-and-suspended-chords` | — | T3 | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0016-extended-and-suspended-chords-impl-r1` | [Spec](../specs/0016-extended-and-suspended-chords.md) | [Plan](../plans/0016-extended-and-suspended-chords.md) | [Dispatch](../handoffs/2026-12-09-0016-extended-and-suspended-chords--lead-to-codex.md) | 2026-12-09 |
+| 0017 | [quick] Don't repeat the boxed rehearsal mark | dispatched | child node:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-impl-r1 | codex/gpt-6.2-sol | `orch/0017-rehearsal-label` | — | T3 | `thread:delegated-task:command%3Amcp%3Abf68d86f-c915-4fdb-aa6b-b3cdfb3d55bc%3Adelegate-task%3Achordee-0017-rehearsal-label-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-09-0017-rehearsal-label--lead-to-codex.md) | 2026-12-09 |
 
 ## Done / closed
 
