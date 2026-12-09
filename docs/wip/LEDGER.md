@@ -11,9 +11,9 @@ Next ID: 0025
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0024 | Set note durations on offbeat subdivisions | planned | dependency: 0021 mobile drawer | — | `orch/0024-offbeat-note-durations` | — | — | — | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | — | 2026-12-09 |
-| 0021 | Mobile extension spelling and availability | ready | human: approve merge #22 (diff exceeds automatic limit) | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/3991d124a297ed67d311e424bdc3fbf5f80e1ff4/docs/handoffs/2026-12-09-0021-mobile-extension-integration--codex-to-lead.md) | 2026-12-09 |
-| 0020 | Mobile speaker replay with voicing cycle | in-review | review node:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-speaker-voicing-review-b1c23b7-r1 | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Return](https://github.com/pepperhorn/chordee/blob/b1c23b70e87b1067092d76287f88826f80fc6f79/docs/handoffs/2026-12-09-0020-replay-chord-voicing--codex-to-lead.md) | 2026-12-09 |
+| 0024 | Set note durations on offbeat subdivisions | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0024-offbeat-note-durations` | — | T3 | — | [Spec](../specs/0024-eighth-quarter-eighth.md) | [Plan](../plans/0024-eighth-quarter-eighth.md) | [Dispatch](../handoffs/2026-12-10-0024-offbeat-note-durations--lead-to-codex.md) | 2026-12-10 |
+| 0021 | Mobile extension spelling and availability | merged | lead: close after merged-main checks | codex/gpt-6.2-sol | `orch/0021-mobile-extension-spelling` | [#22](https://github.com/pepperhorn/chordee/pull/22) | T3 (`t3-ca66b48b-fd986de1cdb86d0c`) | `thread:delegated-task:command%3Amcp%3A9f46253e-e8c6-49ae-82e2-707da9e519a7%3Adelegate-task%3Achordee-0021-mobile-extension-spelling-impl-r1` | [Spec](../specs/0021-mobile-extension-spelling.md) | [Plan](../plans/0021-mobile-extension-spelling.md) | [Integration return](https://github.com/pepperhorn/chordee/blob/3991d124a297ed67d311e424bdc3fbf5f80e1ff4/docs/handoffs/2026-12-09-0021-mobile-extension-integration--codex-to-lead.md) | 2026-12-09 |
+| 0020 | Mobile speaker replay with voicing cycle | changes-requested | lead: resume combined browser integration | codex/gpt-6.2-sol | `orch/0020-replay-chord-voicing` | [#25](https://github.com/pepperhorn/chordee/pull/25) | T3 (`t3-85aa8a90-2f11c9076e663740`) | `thread:delegated-task:command%3Amcp%3A57d1de65-34b7-47fa-8fd8-9120cfc4c780%3Adelegate-task%3Achordee-0020-replay-chord-voicing-impl-r1` | [Spec](../specs/0020-replay-chord-voicing.md) | [Plan](../plans/0020-replay-chord-voicing.md) | [Integration](../handoffs/2026-12-10-0020-speaker-integration--lead-to-codex.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -78,6 +78,10 @@ Next ID: 0025
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0021 merged as `335bda5` after operator authorization, exact-head CI and approval. Offbeat durations and speaker test integration can proceed.
+
+- 2026-12-10 0020 approved at `b1c23b7` [on focused scope](https://github.com/pepperhorn/chordee/pull/25#pullrequestreview-6268972117); the tracked shared tests still need integration and a new exact-head review. No merge authorized for #25 in this round.
 
 - 2026-12-09 0021 ready — [#22](https://github.com/pepperhorn/chordee/pull/22) [approved](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) and CI green at `3991d124a297ed67d311e424bdc3fbf5f80e1ff4`. 245 tests, full Chromium, focused old/new spelling replay and Listen MIDI passed independently. The 764-line diff waits on operator merge approval.
 
