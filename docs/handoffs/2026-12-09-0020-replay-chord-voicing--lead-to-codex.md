@@ -28,4 +28,4 @@ GBrain `projects/chordee` records the keyboard-optional speaker request. Ledger 
 
 ## Receiver ack
 
-Pending.
+Acknowledged at dispatch `4f5c7228af1e1ec66efe2b0f4e3eccf23091a7b8`. I will add mobile speaker replay through the existing audition engine and cycle distinct sampler MIDI voicings while preserving the written pitches, including F7 with Guitar and Bass. I own the Chord row, scoped CSS, playback and separate fixtures only. The shared browser scripts and chord-quality bridge stay with 0021. I will return a verified draft PR without merging, watching, deploying or testing against live services. No open questions.
