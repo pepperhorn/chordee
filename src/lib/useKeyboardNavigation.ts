@@ -359,10 +359,10 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
           e.preventDefault()
           const slot = getSelectedSlot()
           if (!slot) return
-          updateSlot(selection.sectionId, selection.measureId!, selection.beatId!, selection.slotId, {
+          const updated = updateSlot(selection.sectionId, selection.measureId!, selection.beatId!, selection.slotId, {
             slash: { ...slot.slash, rest: !slot.slash.rest },
           })
-          showToast(slot.slash.rest ? "Rest removed" : "Rest added", "info")
+          if (updated) showToast(slot.slash.rest ? "Rest removed" : "Rest added", "info")
           return
         }
 
@@ -372,11 +372,11 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
           const slot = getSelectedSlot()
           if (!slot) return
           const newNC = !slot.noChord
-          updateSlot(selection.sectionId, selection.measureId!, selection.beatId!, selection.slotId, {
+          const updated = updateSlot(selection.sectionId, selection.measureId!, selection.beatId!, selection.slotId, {
             noChord: newNC,
             chord: newNC ? null : slot.chord, // clear chord if setting N.C.
           })
-          showToast(newNC ? "N.C." : "N.C. removed", "info")
+          if (updated) showToast(newNC ? "N.C." : "N.C. removed", "info")
           return
         }
 
@@ -390,8 +390,8 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
 
           // If already a triplet, revert to base
           if (UNTRIPLET_MAP[currentDiv]) {
-            setBeatDivision(selection.sectionId, selection.measureId, selection.beatId, UNTRIPLET_MAP[currentDiv])
-            showToast(`Triplet removed → ${UNTRIPLET_MAP[currentDiv]}`, "info")
+            const updated = setBeatDivision(selection.sectionId, selection.measureId, selection.beatId, UNTRIPLET_MAP[currentDiv])
+            if (updated) showToast(`Triplet removed → ${UNTRIPLET_MAP[currentDiv]}`, "info")
             return
           }
 
@@ -408,8 +408,8 @@ export function useKeyboardNavigation(layout: LayoutResult | null) {
             return
           }
 
-          setBeatDivision(selection.sectionId, selection.measureId, selection.beatId, tripletDiv)
-          showToast(`Triplet: ${currentDiv} → ${tripletDiv}`, "info")
+          const updated = setBeatDivision(selection.sectionId, selection.measureId, selection.beatId, tripletDiv)
+          if (updated) showToast(`Triplet: ${currentDiv} → ${tripletDiv}`, "info")
           return
         }
 

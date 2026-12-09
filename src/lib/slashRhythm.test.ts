@@ -52,12 +52,31 @@ describe("authored slash durations", () => {
   it.each([
     ["sixteenth", "eighth", [[0, 24], [1, 48], [3, 24]]],
     ["thirtySecond", "sixteenth", [[0, 12], [1, 24], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12]]],
-    ["eighthTriplet", "eighth", [[0, 32], [1, 48]]],
   ] as const)("uses the %s grid as onset coordinates for a %s", (division, duration, expected) => {
     const { section, measure } = context()
     store().setBeatDivision(section.id, measure.id, measure.beats[0].id, division)
     context().set(0, 1, duration)
     expect(figure()[0]).toEqual(expected)
+  })
+
+  it("declines authored notes within a triplet and partial holds into a triplet", () => {
+    const { section, measure } = context()
+    store().setBeatDivision(section.id, measure.id, measure.beats[1].id, "eighthTriplet")
+    const before = store().chart
+    context().set(1, 1, "eighth")
+    context().set(0, 1, "quarter")
+    expect(store().chart).toBe(before)
+    expect(figure()[1]).toEqual([[0, 32], [1, 32], [2, 32]])
+  })
+
+  it("can hold across an entire empty triplet beat from an earlier subdivision", () => {
+    const chart = structuredClone(store().chart)
+    const section = chart.sections[0]
+    section.timeSignature = { beats: 4, beatUnit: 8 }
+    section.measures[0].beats[1] = createBeat("eighthTriplet")
+    store().openLocalDocument(chart)
+    context().set(0, 1, "quarter")
+    expect(figure()).toEqual([[[0, 24], [1, 96]], [], [[1, 24]], [[0, 24], [1, 24]]])
   })
 
   it.each([
@@ -106,7 +125,7 @@ describe("authored slash durations", () => {
     grid("sixteenth")
     expect(context().measure.beats[0].slots[2]).toMatchObject({ id: slotId, slash: { duration: "quarter" } })
     expect(figure()[0]).toEqual([[0, 24], [1, 24], [2, 96]])
-    grid("eighthTriplet")
+    expect(grid("eighthTriplet")).toBe(false)
     expect(context().measure.beats[0].division).toBe("sixteenth")
     expect(store().historyIndex).toBe(2)
   })

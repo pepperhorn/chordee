@@ -333,13 +333,56 @@ async function replay(browser, width, height) {
   }
 }
 
+async function reviewCases(browser) {
+  const context = await contextFor(browser, candidate, 390, 844)
+  try {
+    const page = await context.newPage()
+    await page.goto(candidate)
+    await scoreFor(page, { meta: { title: 'Autumn Leaves' } }).waitFor()
+    const fixture = structuredClone(chart)
+    fixture.sections[0].measures[0].beats[0] = beat('a1', 'eighth', 2)
+    fixture.sections[0].measures[0].beats[1] = beat('a2', 'eighthTriplet', 3)
+    await loadChart(page, fixture)
+    const score = scoreFor(page, fixture)
+    await select(score, 'a2', 1)
+    await button(page, 'Rhythm').tap()
+    assert.ok(await button(rhythm(page), 'Eighth').isDisabled(), 'A plain duration must not hide a triplet')
+    await select(score, 'a1', 1)
+    assert.ok(await button(rhythm(page), 'Quarter').isDisabled(), 'A hold must not leave an unlabeled partial tuplet')
+    const triplet = score.locator('[data-beat-id="a2"] .beamed-slash-triplet-number')
+    assert.equal(await triplet.textContent(), '3')
+
+    // Reset only the fixture's triplet grid so the straight offbeat hold fits.
+    fixture.sections[0].measures[0].beats[1] = beat('a2', 'eighth', 2)
+    await loadChart(page, fixture)
+    await select(score, 'a1', 1)
+    await button(page, 'Rhythm').tap()
+    await button(rhythm(page), 'Quarter').tap()
+    const toast = page.locator('.toast-message')
+    await select(score, 'a2')
+    for (const key of ['r', 'n', 't']) {
+      await page.keyboard.press(key)
+      await toast.filter({ hasText: 'This edit conflicts with a written note duration' }).waitFor()
+      assert.equal(await slot(score, 'a2', 0).getAttribute('data-held'), 'true')
+      assert.equal(await slot(score, 'a2', 0).locator('..').getAttribute('data-division'), 'eighth')
+    }
+    await saveChart(page, join(proof, 'review-feedback.json'))
+  } finally {
+    await context.close()
+  }
+}
+
 await mkdir(proof, { recursive: true })
 const browser = await chromium.launch()
 try {
-  await baselineReplay(browser)
-  const mobile = [await replay(browser, 390, 844), await replay(browser, 320, 568)]
-  await writeFile(join(proof, 'evidence.json'), JSON.stringify({ chromium: browser.version(), baseline, mobile }, null, 2))
-  console.log('Baseline reproduced. Touch editing and JSON reopen passed at 390×844 and 320×568. Read-only and PDF raster checks passed at 390×844.')
+  await reviewCases(browser)
+  console.log('Triplet engraving and blocked keyboard edits passed.')
+  if (!process.argv.includes('--review-only')) {
+    await baselineReplay(browser)
+    const mobile = [await replay(browser, 390, 844), await replay(browser, 320, 568)]
+    await writeFile(join(proof, 'evidence.json'), JSON.stringify({ chromium: browser.version(), baseline, mobile }, null, 2))
+    console.log('Baseline reproduced. Touch editing and JSON reopen passed at 390×844 and 320×568. Read-only and PDF raster checks passed at 390×844.')
+  }
 } finally {
   await browser.close()
 }

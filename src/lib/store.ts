@@ -185,12 +185,12 @@ export interface ChartState {
 
   // Beat operations
   updateBeat: (sectionId: string, measureId: string, beatId: string, updates: Partial<Beat>) => void
-  setBeatDivision: (sectionId: string, measureId: string, beatId: string, division: Division) => void
+  setBeatDivision: (sectionId: string, measureId: string, beatId: string, division: Division) => boolean
 
   // Slot operations
   setSlashDuration: (sectionId: string, measureId: string, beatId: string, slotId: string, duration?: SlashDuration) => void
-  updateSlot: (sectionId: string, measureId: string, beatId: string, slotId: string, updates: Partial<BeatSlot>) => void
-  setSlotChord: (sectionId: string, measureId: string, beatId: string, slotId: string, chord: Chord | null) => void
+  updateSlot: (sectionId: string, measureId: string, beatId: string, slotId: string, updates: Partial<BeatSlot>) => boolean
+  setSlotChord: (sectionId: string, measureId: string, beatId: string, slotId: string, chord: Chord | null) => boolean
   setSlotNashville: (sectionId: string, measureId: string, beatId: string, slotId: string, nashvilleChord: NashvilleChord | null) => void
   applyRawChordEntry: (
     sectionId: string,
@@ -649,13 +649,13 @@ export const useChartStore = create<ChartState>()(
       },
 
       setBeatDivision: (sectionId, measureId, beatId, division) => {
-        mutateChart("Change division", (chart) => {
+        return mutateChart("Change division", (chart) => {
           const section = findSection(chart, sectionId)
-          if (!section) return
+          if (!section) return false
           const measure = findMeasure(section, measureId)
-          if (!measure) return
+          if (!measure) return false
           const beat = findBeat(measure, beatId)
-          if (!beat) return
+          if (!beat) return false
 
           const newSlotCount = DIVISIONS[division].slots
           if (hasAuthoredDuration(measure)) {
@@ -701,28 +701,30 @@ export const useChartStore = create<ChartState>()(
       },
 
       updateSlot: (sectionId, measureId, beatId, slotId, updates) => {
-        mutateChart("Update slot", (chart) => {
+        return mutateChart("Update slot", (chart) => {
           const section = findSection(chart, sectionId)
-          if (!section) return
+          if (!section) return false
           const measure = findMeasure(section, measureId)
-          if (!measure) return
+          if (!measure) return false
           const beat = findBeat(measure, beatId)
-          if (!beat) return
+          if (!beat) return false
           const slot = findSlot(beat, slotId)
-          if (slot) Object.assign(slot, updates)
+          if (!slot) return false
+          Object.assign(slot, updates)
         })
       },
 
       setSlotChord: (sectionId, measureId, beatId, slotId, chord) => {
-        mutateChart("Set chord", (chart) => {
+        return mutateChart("Set chord", (chart) => {
           const section = findSection(chart, sectionId)
-          if (!section) return
+          if (!section) return false
           const measure = findMeasure(section, measureId)
-          if (!measure) return
+          if (!measure) return false
           const beat = findBeat(measure, beatId)
-          if (!beat) return
+          if (!beat) return false
           const slot = findSlot(beat, slotId)
-          if (slot) slot.chord = chord
+          if (!slot) return false
+          slot.chord = chord
         })
       },
 

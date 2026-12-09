@@ -267,10 +267,12 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
       ...(draft.bass && { bass: draft.bass }),
       ...partials,
     }
+    let updated: boolean
     if (numericSource) {
-      updateSlot(sectionId, measureId, beatId, slotId, { nashvilleChord: chordToNashville(chord, chart.meta.key), noChord: false })
-    } else if (isNC) updateSlot(sectionId, measureId, beatId, slotId, { chord, noChord: false })
-    else setSlotChord(sectionId, measureId, beatId, slotId, chord)
+      updated = updateSlot(sectionId, measureId, beatId, slotId, { nashvilleChord: chordToNashville(chord, chart.meta.key), noChord: false })
+    } else if (isNC) updated = updateSlot(sectionId, measureId, beatId, slotId, { chord, noChord: false })
+    else updated = setSlotChord(sectionId, measureId, beatId, slotId, chord)
+    if (!updated) return
     if (compact) showToast(formatChord(chord), "info")
     setRootDraft(null)
   }
@@ -289,10 +291,11 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
   const handleNoChord = () => {
     if (!isLiveChordSelection() || !selection?.slotId || !selection.measureId || !selection.beatId || !currentSlot) return
     const newNC = !currentSlot.noChord
-    updateSlot(selection.sectionId, selection.measureId, selection.beatId, selection.slotId, {
+    const updated = updateSlot(selection.sectionId, selection.measureId, selection.beatId, selection.slotId, {
       noChord: newNC,
       chord: newNC ? null : currentSlot.chord,
     })
+    if (!updated) return
     if (compact) showToast(newNC ? "N.C." : "N.C. removed", "info")
     else setRootDraft(null)
   }

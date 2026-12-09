@@ -35,10 +35,17 @@ export function measureRhythm(measure: Measure, meter: TimeSignature) {
     return { slot, start: bi * beatTicks + si * step, step }
   }))
 
+  const tripletBeats = measure.beats.flatMap((beat, index) =>
+    beat.division.endsWith("Triplet") ? [index * beatTicks] : [])
+
   function canSet(id: string, duration: SlashDuration) {
     const target = slots.find(({ slot }) => slot.id === id)
     if (measure.wholeRest || !target || target.slot.slash.rest || target.slot.slash.tied) return false
     const stop = target.start + DURATION_TICKS[duration]
+    // Mixed tuplets need their own engraving. A full hold can replace an
+    // entire otherwise-empty triplet beat without leaving a partial group.
+    if (tripletBeats.some((start) => target.start < start + beatTicks && stop > start &&
+      (target.start >= start || stop < start + beatTicks))) return false
     return stop <= end && !slots.some(({ slot, start }) => {
       if (start < target.start) {
         return slot.slash.duration !== undefined && start + DURATION_TICKS[slot.slash.duration] > target.start
