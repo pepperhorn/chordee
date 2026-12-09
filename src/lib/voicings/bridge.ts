@@ -31,6 +31,12 @@ const QUALITY_MAP: Record<string, VoicingQuality> = {
   min9: "min7",
   "11": "dom7",
   "13": "dom7",
+  min11: "min7",
+  min13: "min7",
+  maj11: "maj7",
+  maj13: "maj7",
+  "11sus": "sus4",
+  "13sus": "sus4",
 }
 
 export function chordQualityToVoicing(quality: string): VoicingQuality | undefined {
@@ -64,6 +70,12 @@ const QUALITY_INTERVALS: Record<string, number[]> = {
   min9: [0, 3, 7, 10, 14],
   "11": [0, 4, 7, 10, 14, 17],
   "13": [0, 4, 7, 10, 14, 21],
+  min11: [0, 3, 7, 10, 14, 17],
+  min13: [0, 3, 7, 10, 14, 21],
+  maj11: [0, 4, 7, 11, 14, 17],
+  maj13: [0, 4, 7, 11, 14, 21],
+  "11sus": [0, 5, 7, 10, 14, 17],
+  "13sus": [0, 5, 7, 10, 14, 21],
 }
 
 /**

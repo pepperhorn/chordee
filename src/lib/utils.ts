@@ -114,13 +114,18 @@ export function createEmptyChart(): ChordChart {
 
 // ── Formatting ─────────────────────────────────────────────────────────
 
+export function isLegacyAugmentedTriad(quality?: string, extensions?: string[]) {
+  return quality === "maj" && extensions?.length === 1 && extensions[0] === "#5"
+}
+
 export function formatChord(chord: Chord): string {
   // Bass-walk shorthand: show only "/Bb" — the carried-over root/quality is
   // implied by the preceding chord and intentionally not repeated.
   if (chord.bassOnly && chord.bass) return `/${chord.bass}`
-  const quality = QUALITY_SYMBOLS[chord.quality] ?? chord.quality
-  const ext = chord.extensions?.join("") ?? ""
   const bass = chord.bass ? `/${chord.bass}` : ""
+  if (isLegacyAugmentedTriad(chord.quality, chord.extensions)) return `${chord.root}aug${bass}`
+  const quality = getQualitySymbol(chord.quality)
+  const ext = chord.extensions?.join("") ?? ""
   return `${chord.root}${quality}${ext}${bass}`
 }
 

@@ -4,19 +4,21 @@ import { changeMobileExtension, changeMobileQuality, mobileNinthToRestore, mobil
 
 const alter = (quality: string, token: "b9" | "#9", extensions = ["#11"]) =>
   changeMobileExtension({ quality, extensions }, token, ["b9", "#9", "b9#9"])
+const tap = (quality: string | undefined, token: string, extensions?: string[]) =>
+  changeMobileExtension({ quality, extensions }, token, [token])
 
 describe("mobile chord partials", () => {
   it.each([
     ["9", "dom7"], ["maj9", "maj7"], ["min9", "min7"], ["sus9", "sus4"],
     ["9sus", "7sus"],
-    ["11", "11"], ["13", "13"],
+    ["11", "11"], ["13", "13"], ["min11", "min11"], ["min13", "min13"],
   ])("alters %s without adding an explicit natural ninth", (quality, base) => {
     expect(alter(quality, "#9")).toEqual({ quality: base, extensions: ["#11", "#9"] })
     expect(alter(base, "b9", ["#11", "#9"])).toEqual({ quality: base, extensions: ["#11", "b9#9"] })
     expect(alter(base, "#9", ["#11", "b9#9"])).toEqual({ quality: base, extensions: ["#11", "b9"] })
   })
 
-  it.each(["9", "maj9", "min9", "sus9", "9sus", "11", "13"])("can select a natural ninth on %s again", (quality) => {
+  it.each(["9", "maj9", "min9", "sus9", "9sus", "11", "13", "min11", "min13"])("can select a natural ninth on %s again", (quality) => {
     const extensions = ["b9#9", "add4"]
     expect(mobileNinthToRestore(quality, extensions)).toBe(quality)
     expect(changeMobileQuality({ quality, extensions }, quality, true)).toEqual({ quality, extensions: ["add4"] })
@@ -35,16 +37,75 @@ describe("mobile chord partials", () => {
     })
   })
 
-  it("replaces omissions without changing unrelated extensions", () => {
-    expect(changeMobileExtension({ quality: "dom7", extensions: ["no3", "add4", "#5"] }, "no5", ["no5"])).toEqual({
-      quality: "dom7", extensions: ["add4", "no5"],
+  it.each([["no3", "no5"], ["no5", "no3"]])("requires removing %s before adding %s", (active, other) => {
+    expect(tap("dom7", other, [active, "add4"])).toBeNull()
+    expect(tap("dom7", active, [active, "add4"])).toEqual({ quality: "dom7", extensions: ["add4"] })
+    expect(tap("dom7", other, ["add4"])).toEqual({ quality: "dom7", extensions: ["add4", other] })
+  })
+
+  it.each(["b5", "#5"])("allows a written %s to be removed and never adds no5 alongside it", (token) => {
+    expect(tap("maj", "no5", [token])).toBeNull()
+    expect(tap("maj", token, [token])).toEqual({ quality: "maj", extensions: [] })
+    expect(tap("9", "no5", [token])).toBeNull()
+    expect(tap("9", token, ["no5", "#11"])).toEqual({ quality: "9", extensions: ["#11", token] })
+  })
+
+  it.each(["dim", "dim7", "hdim7", "aug", "aug7"])("keeps no5 unavailable over the named alteration in %s", (quality) => {
+    expect(tap(quality, "no5")).toBeNull()
+    expect(tap(quality, "no5", ["no5"])).toEqual({ quality, extensions: [] })
+  })
+
+  it.each([undefined, "maj", "min", "dom7", "maj7", "min7", "7sus"])("greys both fifth keys on %s without an upper degree", (quality) => {
+    for (const fifth of ["b5", "#5"]) {
+      expect(tap(quality, fifth)).toBeNull()
+      expect(tap(quality, fifth, ["add4"])).toBeNull()
+    }
+  })
+
+  it.each([
+    { quality: "9" }, { quality: "min11" }, { quality: "13" }, { quality: "add9" },
+    ...["b9", "#9", "b9#9", "add11", "b11", "#11", "add13", "b13", "#13"].map((token) => ({
+      quality: "dom7", extensions: [token],
+    })),
+  ] as { quality: string; extensions?: string[] }[])("unlocks both fifth keys with written upper tones in %j", ({ quality, extensions = [] }) => {
+    for (const fifth of ["b5", "#5"]) {
+      expect(tap(quality, fifth, extensions)).toEqual({ quality, extensions: [...extensions, fifth] })
+    }
+  })
+
+  it.each([
+    ["9", "11", "11"], ["min9", "11", "min11"], ["maj9", "11", "maj11"], ["9sus", "11", "11sus"],
+    ["min9", "13", "min13"], ["min7", "13", "min13"],
+  ])("uses a structural %s → %s while retaining the family and unrelated extensions", (quality, token, target) => {
+    const extensions = token === "13" ? ["#11", "add13", "no5"] : ["add11", "no5"]
+    expect(tap(quality, `add${token}`, extensions.filter((ext) => !ext.startsWith("add")))).toBeNull()
+    expect(changeMobileQuality({ quality, extensions }, token)).toEqual({
+      quality: target, extensions: extensions.filter((ext) => !ext.startsWith("add")),
     })
-    expect(changeMobileExtension({ quality: "dom7", extensions: ["no5", "add4"] }, "#5", ["b5", "#5"])).toEqual({
-      quality: "dom7", extensions: ["add4", "#5"],
+  })
+
+  it.each(["11", "min11", "maj11", "11sus"])("keeps the natural 11 of %s when promoting to 13", (quality) => {
+    expect(tap(quality, "add13")).toBeNull()
+    expect(changeMobileQuality({ quality, extensions: ["no5"] }, "13")?.extensions).toEqual(["no5", "add11"])
+    expect(changeMobileQuality({ quality, extensions: ["add4"] }, "13")).toBeNull()
+  })
+
+  it("preserves useful single adds and lets a legacy redundant add be removed", () => {
+    expect(tap("min", "add11")).toEqual({ quality: "min", extensions: ["add11"] })
+    expect(tap("min", "add13")).toEqual({ quality: "min", extensions: ["add13"] })
+    expect(tap("min9", "add13", ["b11"])).toBeNull()
+    expect(tap("min9", "add13", ["add11"])).toBeNull()
+    expect(tap("min13", "add13")).toBeNull()
+    expect(tap("min9", "add13", ["#11", "add13"])).toEqual({ quality: "min9", extensions: ["#11"] })
+    expect(tap("min13", "add13", ["add13"])).toEqual({ quality: "min13", extensions: [] })
+    expect(changeMobileQuality({ quality: "min13", extensions: ["add13"] }, "13")).toEqual({
+      quality: "min13", extensions: [],
     })
-    expect(changeMobileExtension({ quality: "dom7", extensions: ["no5", "add4"] }, "no3", ["no3"])).toEqual({
-      quality: "dom7", extensions: ["add4", "no3"],
-    })
+  })
+
+  it("does not replace a named augmented fifth with a perfect fifth to promote an 11", () => {
+    expect(tap("aug", "add13", ["#11"])).toBeNull()
+    expect(changeMobileQuality({ quality: "aug", extensions: ["#11"] }, "13")).toBeNull()
   })
 
   it.each([
@@ -63,7 +124,7 @@ describe("mobile chord partials", () => {
     expect(changeMobileQuality(altered!, natural)).toEqual({
       quality: natural, extensions: ["#9", unrelated],
     })
-    expect(changeMobileExtension(altered!, add, [add])).toEqual({
+    expect(changeMobileExtension(altered!, add, [add])).toEqual(natural === "13" ? null : {
       quality: "dom7", extensions: ["#9", unrelated, add],
     })
     expect(changeMobileExtension({ quality: "min", extensions: [add, unrelated] }, sharp, variants)).toEqual({
@@ -141,6 +202,8 @@ describe("mobile chord partials", () => {
     ["F7add4add11", false, "Use one add."],
     ["F7b5no5", false, "Use one fifth change."],
     ["F11#11", false, "Choose a natural or altered eleventh."],
+    ["Fm11#11", false, "Choose a natural or altered eleventh."],
+    ["5m13b13", true, "Choose a natural or altered thirteenth."],
     ["F7add11b11", false, "Choose a natural or altered eleventh."],
     ["F7b11#11", false, "Choose a natural or altered eleventh."],
     ["513b13", true, "Choose a natural or altered thirteenth."],
@@ -150,6 +213,8 @@ describe("mobile chord partials", () => {
     ["Fsus4b9", false, undefined],
     ["F13#9no3add13", false, undefined],
     ["F13#9b11", false, undefined],
+    ["Abm9#11add13/Eb", false, undefined],
+    ["Dm#5add11", false, undefined],
     ["F6/9/A", false, undefined],
   ])("validates resolved mobile text %s", (text, nashville, error) => {
     const parsed = resolveChordEntry(text, null, nashville)
