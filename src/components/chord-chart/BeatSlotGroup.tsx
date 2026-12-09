@@ -1,19 +1,36 @@
 import { memo } from "react"
 import type { LayoutBeat } from "@/lib/layout/types"
 import { Slash } from "./Slash"
-import { BeamedSlashGroup } from "./BeamedSlashGroup"
+import { BeamedSlashGroup, beamLevels, type FigureNote } from "./BeamedSlashGroup"
 import { ChordSymbol } from "./ChordSymbol"
 import { useChartStore } from "@/lib/store"
 import { useFontConfigField, useEffectiveScale } from "@/lib/fontConfigContext"
 import { getStaveMetrics } from "@/lib/layout/constants"
 
-const BEAMED_DIVISIONS = new Set([
-  "eighth",
-  "eighthTriplet",
-  "sixteenth",
-  "sixteenthTriplet",
-  "thirtySecond",
-])
+function mixedFigures(beat: LayoutBeat) {
+  const figures: { notes: FigureNote[]; direction: "up" | "down" }[] = []
+  for (const [index, slot] of beat.slots.entries()) {
+    const slash = slot.slash
+    if (!slash || slash.rhythm?.covered) continue
+    const duration = slash.rhythm?.duration
+    const levels = beamLevels(duration ?? beat.division)
+    if (!levels) continue
+    const note = {
+      index, cx: slot.x + slot.width / 2, levels,
+      isRest: slash.rest, articulation: slash.articulation,
+    }
+    const figure = figures.at(-1)
+    const prev = figure?.notes.at(-1)
+    const time = prev && beat.slots[prev.index].slash?.rhythm
+    if (figure && prev && time && !prev.isRest && !note.isRest &&
+      figure.direction === slash.stemDirection && (index - prev.index) * time.step === time.ticks) {
+      figure.notes.push(note)
+    } else {
+      figures.push({ notes: [note], direction: slash.stemDirection })
+    }
+  }
+  return figures
+}
 
 interface BeatSlotGroupProps {
   beat: LayoutBeat
@@ -45,7 +62,8 @@ function BeatSlotGroupImpl({
   const dynamicColor = useFontConfigField("dynamicColor")
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768
   const isBeatSelected = selection?.beatId === beat.beatId
-  const isBeamed = BEAMED_DIVISIONS.has(beat.division)
+  const isBeamed = beamLevels(beat.division) > 0
+  const hasMixedRhythm = beat.slots.some(({ slash }) => slash?.rhythm?.duration || slash?.rhythm?.covered)
   const chordScale = useEffectiveScale("chordSize")
   const lyricScale = useEffectiveScale("lyricSize")
   const dynamicScale = useEffectiveScale("dynamicSize")
@@ -87,16 +105,20 @@ function BeatSlotGroupImpl({
         />
       )}
 
-      {/* Chord symbols (always rendered per slot) */}
       {beat.slots.map((slot) => {
         const isSlotSelected = selection?.slotId === slot.slotId
         const hasChord = !!slot.chord
+        const duration = slot.slash?.rhythm?.duration
+        const covered = slot.slash?.rhythm?.covered
+        const slotIsBeamed = duration ? beamLevels(duration) > 0 : isBeamed
 
         return (
           <g
             key={slot.slotId}
             className={`slot-group ${isSlotSelected ? "slot-group--selected" : ""} ${hasChord ? "slot-group--has-chord" : ""}`}
             data-slot-id={slot.slotId}
+            data-slash-duration={duration}
+            data-held={covered || undefined}
             transform={`translate(${slot.x}, 0)`}
             onClick={() =>
               setSelection({
@@ -175,22 +197,22 @@ function BeatSlotGroupImpl({
               </text>
             )}
 
-            {/* Individual slash for quarter/half/whole (non-beamed) */}
-            {showSlashes && !isBeamed && slot.slash && !slot.slash.rest && (
+            {showSlashes && !slotIsBeamed && !covered && slot.slash && !slot.slash.rest && (
               <Slash
                 x={slot.width / 2 - 4}
                 y={slashY}
                 width={8}
                 height={12}
                 articulation={slot.slash.articulation}
-                stem={slot.slash.stem}
+                stem={duration === "quarter" || slot.slash.stem}
+                fullStem={duration === "quarter"}
                 stemDirection={slot.slash.stemDirection}
                 tied={slot.slash.tied}
               />
             )}
 
             {/* Rest symbol (for non-beamed or if individually rested) */}
-            {!isBeamed && slot.slash?.rest && (
+            {!slotIsBeamed && slot.slash?.rest && (
               <text
                 className="slot-rest-symbol"
                 x={slot.width / 2}
@@ -208,7 +230,7 @@ function BeatSlotGroupImpl({
       })}
 
       {/* Beamed slash group for eighth/sixteenth/triplet divisions */}
-      {showSlashes && isBeamed && (
+      {showSlashes && !hasMixedRhythm && isBeamed && (
         <BeamedSlashGroup
           slotCount={beat.slots.length}
           division={beat.division}
@@ -220,6 +242,18 @@ function BeatSlotGroupImpl({
           stemDirection={beat.slots[0]?.slash?.stemDirection ?? "up"}
         />
       )}
+      {showSlashes && hasMixedRhythm && mixedFigures(beat).map(({ notes, direction }) => (
+        <BeamedSlashGroup
+          key={notes[0].index}
+          slotCount={beat.slots.length}
+          division={beat.division}
+          width={beat.width}
+          x={0}
+          y={beamedY}
+          stemDirection={direction}
+          figure={notes}
+        />
+      ))}
 
       {/* Lyric — rendered first (above dynamics) */}
       {showLyrics && beat.lyric && (

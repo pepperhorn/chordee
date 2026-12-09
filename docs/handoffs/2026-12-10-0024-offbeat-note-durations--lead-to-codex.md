@@ -19,4 +19,4 @@ GBrain `projects/chordee` records the explicit rejection of a preset. The today-
 
 ## Receiver ack
 
-Pending.
+Acknowledged at dispatch `a9701aee060942907253bc24da454aee43169b25`. I will keep the Rhythm grid as the onset selector, add independent durations for individual sounded slashes, and verify chart/PDF engraving, history, conflicts and local chart round-trip. I will keep 0020, shared browser checks and the PDF compositor untouched, then hand back a draft PR. No open questions.

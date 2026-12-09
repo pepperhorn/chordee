@@ -7,6 +7,7 @@ interface SlashProps {
   height: number
   articulation?: string
   stem?: boolean
+  fullStem?: boolean
   stemDirection?: "up" | "down"
   tied?: boolean
 }
@@ -18,12 +19,13 @@ export function Slash({
   height,
   articulation = "none",
   stem = true,
+  fullStem = false,
   stemDirection = "up",
   tied = false,
 }: SlashProps) {
   const metrics = useGlyphMetrics()
   const isUp = stemDirection === "up"
-  const stemLength = metrics.stemLength / 2
+  const stemLength = fullStem ? metrics.stemLength : metrics.stemLength / 2
   const articOffset = metrics.articulationOffset
   const strokeW = metrics.slashNoteheadThickness
   const stemW = metrics.stemThickness

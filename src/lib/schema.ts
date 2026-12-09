@@ -22,12 +22,15 @@ export const NashvilleChordSchema = z.object({
   extensions: z.array(z.string()).optional(),
 })
 
+export const SlashDurationSchema = z.enum(["quarter", "eighth", "sixteenth"])
+
 export const SlashSchema = z.object({
   articulation: z.string().default("none"),
   tied: z.boolean().default(false),
   rest: z.boolean().default(false),
   stem: z.boolean().default(false),
   stemDirection: z.enum(["up", "down"]).default("up"),
+  duration: SlashDurationSchema.optional(),
 })
 
 export const BeatSlotSchema = z.object({
@@ -207,6 +210,7 @@ export type Chord = z.infer<typeof ChordSchema>
 export type NashvilleChord = z.infer<typeof NashvilleChordSchema>
 export type Slash = z.infer<typeof SlashSchema>
 export type BeatSlot = z.infer<typeof BeatSlotSchema>
+export type SlashDuration = z.infer<typeof SlashDurationSchema>
 export type Division = z.infer<typeof DivisionSchema>
 export type Beat = z.infer<typeof BeatSchema>
 export type Barline = z.infer<typeof BarlineSchema>
