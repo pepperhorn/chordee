@@ -31,7 +31,10 @@ export async function withChromium(callback) {
       if (url.pathname === "/") {
         const css = fonts.map((family) =>
           `@font-face{font-family:"${family}";src:url("/fonts/${family}.woff2")}`).join("")
-        return route.fulfill({ contentType: "text/html", body: `<!doctype html><style>${css}</style>` })
+        return route.fulfill({
+          contentType: "text/html", body: `<!doctype html><style>${css}</style>`,
+          headers: { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp" },
+        })
       }
       if (fonts.some((family) => url.pathname === `/fonts/${family}.woff2`)) {
         return route.fulfill({ contentType: "font/woff2", path: resolve("public", "." + url.pathname) })

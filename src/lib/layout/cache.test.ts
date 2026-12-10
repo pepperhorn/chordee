@@ -1,0 +1,49 @@
+import { clearCache, measureNaturalWidth, prepareWithSegments } from "@chenglou/pretext"
+import { measureRichInlineStats, prepareRichInline, type RichInlineItem } from "@chenglou/pretext/rich-inline"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { MeasurementCache } from "./cache"
+
+const context = {
+  font: "10px sans-serif",
+  measureText(text: string) {
+    const size = Number(this.font.match(/([\d.]+)px/)?.[1])
+    return { width: [...text].length * size / 2 }
+  },
+}
+
+beforeEach(() => {
+  clearCache()
+  vi.stubGlobal("OffscreenCanvas", class {
+    getContext() { return context }
+  })
+})
+afterEach(() => {
+  clearCache()
+  vi.unstubAllGlobals()
+})
+
+describe("Pretext measurement", () => {
+  it("measures two atomic font runs without wrapping", () => {
+    const items: RichInlineItem[] = [
+      { text: "Bb", font: "18px PetalumaScript", break: "never" },
+      { text: "maj7", font: "12px PetalumaText", break: "never" },
+    ]
+    const expected = items.reduce((sum, { text, font }) => sum + measureNaturalWidth(prepareWithSegments(text, font)), 0)
+    const prepared = prepareRichInline(items)
+    expect(measureRichInlineStats(prepared, Infinity).lineCount).toBe(1)
+    const cache = new MeasurementCache()
+    expect(Math.abs(cache.measureRich(items) - expected)).toBeLessThanOrEqual(0.5)
+    expect(expected).toBe(42)
+  })
+
+  it("clears both cached advances and cached rich widths", () => {
+    const cache = new MeasurementCache()
+    const items: RichInlineItem[] = [{ text: "C7", font: "18px PetalumaScript", break: "never" }]
+    const [{ text, font }] = items
+    cache.measureText(text, font)
+    cache.measureRich(items)
+    expect(cache.size).toBe(2)
+    cache.clear()
+    expect(cache.size).toBe(0)
+  })
+})

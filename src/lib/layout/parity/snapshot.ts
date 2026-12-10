@@ -1,7 +1,11 @@
 import type { ChordChart } from "../../schema"
+import { measurementCache } from "../cache"
 import { computeLayout } from "../engine"
 import { ensureFontsReady } from "../fontReady"
 import { layoutConfig, layoutFixtures } from "./fixtures"
+
+export { measurementCache }
+export { printTextMeasurer } from "../printWidths"
 
 const screenWidths = [320, 390, 768, 1280]
 // A4 portrait with the default 0.5 in margins and the tighter 0.25 in preset.

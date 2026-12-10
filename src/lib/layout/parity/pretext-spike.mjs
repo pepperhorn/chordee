@@ -21,31 +21,50 @@ const code = await browserScript(entry, "pretext", [{
 const evidence = await withChromium(async (page) => {
   await page.addScriptTag({ content: code })
   return page.evaluate(async () => {
+    const { measurementCache: cache, printTextMeasurer, run } = window.layoutSnapshot
+    const canvas = CanvasRenderingContext2D.prototype
+    const measureCanvas = canvas.measureText
+    const measureText = cache.measureText.bind(cache)
+    const measureRich = cache.measureRich.bind(cache)
+    const context = document.createElement("canvas").getContext("2d")
     const measured = new Map()
-    const measureText = CanvasRenderingContext2D.prototype.measureText
-    CanvasRenderingContext2D.prototype.measureText = function (text) {
-      const metrics = measureText.call(this, text)
-      const print = new Error().stack.includes("computePrintBars")
-      const stamp = JSON.stringify([print, this.font, text])
-      if (!measured.has(stamp)) {
-        const { width, actualBoundingBoxLeft, actualBoundingBoxRight } = metrics
-        measured.set(stamp, {
-          text, font: this.font, print, advance: width,
-          base: print ? Math.max(width, width + 2 * actualBoundingBoxLeft, 2 * actualBoundingBoxRight - width) : width,
-        })
-      }
-      return metrics
+    function record(text, font, print) {
+      const stamp = JSON.stringify([print, font, text])
+      if (measured.has(stamp)) return
+      context.font = font
+      const { width, actualBoundingBoxLeft, actualBoundingBoxRight } = measureCanvas.call(context, text)
+      measured.set(stamp, {
+        text, font, print, advance: width,
+        base: print ? Math.max(width, width + 2 * actualBoundingBoxLeft, 2 * actualBoundingBoxRight - width) : width,
+      })
+    }
+
+    cache.measureText = (text, font) => {
+      if (!new Error().stack.includes("computePrintBars")) record(text, font, false)
+      return measureText(text, font)
+    }
+    cache.measureRich = (items) => {
+      for (const { text, font } of items) record(text, font, false)
+      return measureRich(items)
+    }
+    canvas.measureText = function (text) {
+      if (this !== context && new Error().stack.includes("computePrintBars")) record(text, this.font, true)
+      return measureCanvas.call(this, text)
     }
     try {
-      for (const display of ["chords", "both", "nashville"]) await window.layoutSnapshot.run(display)
+      for (const display of ["chords", "both", "nashville"]) await run(display)
     } finally {
-      CanvasRenderingContext2D.prototype.measureText = measureText
+      cache.measureText = measureText
+      cache.measureRich = measureRich
+      canvas.measureText = measureCanvas
     }
 
     const { prepareWithSegments, measureNaturalWidth, prepareRichInline, walkRichInlineLineRanges } = window.pretext
+    const printWidth = printTextMeasurer()
     const comparisons = [...measured.values()].map((row) => {
       const pretext = measureNaturalWidth(prepareWithSegments(row.text, row.font))
-      return { ...row, pretext, delta: Math.abs(row.base - pretext) }
+      const width = row.print ? printWidth(row.text, row.font) : pretext
+      return { ...row, pretext, width, delta: Math.abs(row.base - width) }
     }).sort((a, b) => b.delta - a.delta)
     const widths = [30, 30, 110, 30, 30]
     const maxWidth = 60
@@ -72,7 +91,8 @@ console.log(JSON.stringify({
   advanceFailureCount: advanceFailures.length,
   worstScreen: comparisons.find(({ print }) => !print),
   worstPrint: comparisons.find(({ print }) => print),
+  italicDynamic: comparisons.find(({ print, text }) => print && text === "mf"),
   failures,
   boxes: { pass: boxPass, widths, maxWidth, lines, expected },
 }, null, 2))
-process.exitCode = failures.length || !boxPass ? 1 : 0
+process.exitCode = advanceFailures.length || failures.length || !boxPass ? 1 : 0

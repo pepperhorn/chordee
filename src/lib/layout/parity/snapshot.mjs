@@ -12,12 +12,9 @@ assert.ok(!(capture && perturb), "Cannot record a perturbed baseline")
 const { chromium, result: rows } = await withChromium(async (page) => {
   if (perturb) {
     await page.evaluate(() => {
-      const measureText = CanvasRenderingContext2D.prototype.measureText
-      CanvasRenderingContext2D.prototype.measureText = function (text) {
-        const metrics = measureText.call(this, text)
-        if (text === "Bb7b9#11/Ab") Object.defineProperty(metrics, "width", { value: metrics.width + 2 })
-        return metrics
-      }
+      const cache = window.layoutSnapshot.measurementCache
+      const measure = cache.measureRich.bind(cache)
+      cache.measureRich = (items) => measure(items) + (items[0]?.text === "Bb7b9#11/Ab" ? 2 : 0)
     })
   }
   return page.evaluate(() => window.layoutSnapshot.run())
