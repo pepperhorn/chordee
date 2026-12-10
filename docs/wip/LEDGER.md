@@ -11,7 +11,7 @@ Next ID: 0027
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0026 | Engrave long rhythm notes, rests, and ties | in-review | review node:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-review-1d3459a-r1 | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | [#27](https://github.com/pepperhorn/chordee/pull/27) | T3 (`t3-a85ce39e-b6a18914a020d85e`) | `thread:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1` | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Return](https://github.com/pepperhorn/chordee/blob/1d3459a905dcbdb1898aa0a67e1ff0e8781a4333/docs/handoffs/2026-12-10-0026-long-rhythm-engraving--codex-to-lead.md) | 2026-12-10 |
+| 0026 | Engrave long rhythm notes, rests, and ties | ready | human: approve merge | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | [#27](https://github.com/pepperhorn/chordee/pull/27) | T3 (`t3-a85ce39e-b6a18914a020d85e`) | `thread:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1` | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Return](https://github.com/pepperhorn/chordee/blob/1d3459a905dcbdb1898aa0a67e1ff0e8781a4333/docs/handoffs/2026-12-10-0026-long-rhythm-engraving--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -77,10 +77,15 @@ Next ID: 0027
 | S27 | Notation | Keep the family key lit for written 11 and 13 chords. | [#22 review](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) saw the minor key unlit on `Abm13#11`; older upper-degree shapes already had the same gap. | S/M | Builder controls reflect the actual harmony | 0021 review | new |
 | S28 | Rhythm | Use the current bar's meter for digit-key subdivision validation. | [#26 review](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269582894) found the shortcut reads the section meter instead of the bar override. This predates #26. | S/M | Shortcuts respect local meter changes | 0024 review | new |
 | S29 | Rhythm | Engrave long holds, cross-bar ties and duration-specific rests. | The imported April Showers ending produces four slash marks for a whole-note G6 in the score component, a fixed tie arc that misses the next bar, and three eighth-rest glyphs for three beats of silence. See `src/lib/layout/engine.ts:472`, `src/components/chord-chart/BeatSlotGroup.tsx:200` and `src/components/chord-chart/Slash.tsx:124`. | M | The editor and PDF show the written rhythm without moving chord onsets | Operator screenshot and local SVG reproduction | accepted → 0026 |
+| S30 | Test coverage | Query offbeat tie assertions across the score. | `scripts/check-offbeat-durations.mjs:108` counts ties inside beat groups, but ties now render at line level. | S | Keeps the no-tie assertion meaningful | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
+| S31 | Rhythm | Curve ties above stem-down notes. | `src/components/chord-chart/SlashTie.tsx` uses a fixed below-note tie height. | S/M | More conventional engraving | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
+| S32 | Rhythm | Handle a whole-rest division whose continuation beats also carry rest flags, if emitted by the importer. | `src/lib/slashRhythm.ts:115` accepts flagged continuations for half rests only. | S/M | Avoids four quarter-rest glyphs for one whole rest | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0026 ready — [independent approval](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) and hosted verify green on `1d3459a905dcbdb1898aa0a67e1ff0e8781a4333`. Review reran 282 tests, all 12 targeted base failures, focused Chromium/PDF and shared/offbeat regressions. Lead imported the actual April Showers JSON at 390px and 1280px on the reviewed app tree, verified the split and connected ties and inspected the last page of the downloaded PDF. Waiting for merge approval because the diff exceeds the small auto-merge limit.
 
 - 2026-12-10 0026 in review — [#27](https://github.com/pepperhorn/chordee/pull/27) at `1d3459a905dcbdb1898aa0a67e1ff0e8781a4333`. Hosted verify passed. The tested app and scripts are unchanged at the PR head. Codex returned broken-base, editor, PDF and 282-test evidence. Exact-head review dispatched to claudeAgent/claude-sonnet-5-5 high.
 
