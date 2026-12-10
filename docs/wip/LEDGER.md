@@ -5,12 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0025
+Next ID: 0027
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0026 | Engrave long rhythm notes, rests, and ties | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | — | T3 | — | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Dispatch](../handoffs/2026-12-10-0026-long-rhythm-engraving--lead-to-codex.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -75,10 +76,13 @@ Next ID: 0025
 | S26 | Rendering | Place marcato outside the stacked beams. | [#24 review](https://github.com/pepperhorn/chordee/pull/24#pullrequestreview-6257852343) saw overlap on base and candidate in `BeamedSlashGroup.tsx`. The stem fix did not move it. | S | Avoids overlapping articulation glyphs | 0023 review | new |
 | S27 | Notation | Keep the family key lit for written 11 and 13 chords. | [#22 review](https://github.com/pepperhorn/chordee/pull/22#pullrequestreview-6258385513) saw the minor key unlit on `Abm13#11`; older upper-degree shapes already had the same gap. | S/M | Builder controls reflect the actual harmony | 0021 review | new |
 | S28 | Rhythm | Use the current bar's meter for digit-key subdivision validation. | [#26 review](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269582894) found the shortcut reads the section meter instead of the bar override. This predates #26. | S/M | Shortcuts respect local meter changes | 0024 review | new |
+| S29 | Rhythm | Engrave long holds, cross-bar ties and duration-specific rests. | The imported April Showers ending produces four slash marks for a whole-note G6 in the score component, a fixed tie arc that misses the next bar, and three eighth-rest glyphs for three beats of silence. See `src/lib/layout/engine.ts:472`, `src/components/chord-chart/BeatSlotGroup.tsx:200` and `src/components/chord-chart/Slash.tsx:124`. | M | The editor and PDF show the written rhythm without moving chord onsets | Operator screenshot and local SVG reproduction | accepted → 0026 |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
 
 - 2026-12-10 0024 merged and closed — squashed approved, green `963327c` as `84b08a1` under the operator’s green-merge instruction. Fresh merged-main verification passed 266 tests, and application and runner files match the independently browser- and PDF-tested head.
 
