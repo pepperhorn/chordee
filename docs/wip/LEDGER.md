@@ -11,7 +11,7 @@ Next ID: 0027
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0026 | Engrave long rhythm notes, rests, and ties | dispatched | lead: delegate | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | — | T3 | — | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Dispatch](../handoffs/2026-12-10-0026-long-rhythm-engraving--lead-to-codex.md) | 2026-12-10 |
+| 0026 | Engrave long rhythm notes, rests, and ties | dispatched | child node:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1 | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | — | T3 | `thread:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1` | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Dispatch](../handoffs/2026-12-10-0026-long-rhythm-engraving--lead-to-codex.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -81,6 +81,8 @@ Next ID: 0027
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0026 dispatched to codex/gpt-6.2-sol high. The isolated T3 worktree owns the shared score and PDF rendering proof.
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
 
