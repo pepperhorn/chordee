@@ -4,7 +4,7 @@
 - **Ledger:** 0026 · [Spec](../specs/0026-long-rhythm-engraving.md) · [Plan](../plans/0026-long-rhythm-engraving.md) · [Dispatch](2026-12-10-0026-long-rhythm-engraving--lead-to-codex.md)
 - **Branch:** `orch/0026-long-rhythm-engraving`
 - **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-a85ce39e-b6a18914a020d85e`
-- **PR:** Draft to be opened against `main`
+- **PR:** [Draft #27](https://github.com/pepperhorn/chordee/pull/27) against `main`
 - **Broken base:** `553a5fec4c46f391f178bc66dbe226e070b6b601`
 - **Acknowledgement:** `6cc7cd3` · **Tested implementation:** `ae22338d3833c5812f7503873af893ed01d2702e`
 
