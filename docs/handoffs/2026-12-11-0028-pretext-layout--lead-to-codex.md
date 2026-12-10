@@ -92,6 +92,8 @@ None. If the spike shows that consecutive `RichInlineBox` items are not break op
 ---
 ## Receiver ack
 
+I will commit the Canvas layout baseline before changing the engine, then test Pretext 1.0.0 against Chromium with the chart fonts loaded. If width parity or atomic box wrapping fails, I will stop and record the evidence. If both pass, I will preserve screen and print policy, add `measureRich`, and verify the candidate within the owned files. No open questions.
+
 ---
 ## Return
 See `docs/handoffs/2026-12-11-0028-pretext-layout--codex-to-lead.md`.
