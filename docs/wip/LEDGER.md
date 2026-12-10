@@ -11,7 +11,7 @@ Next ID: 0027
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0026 | Engrave long rhythm notes, rests, and ties | dispatched | child node:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1 | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | — | T3 | `thread:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1` | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Dispatch](../handoffs/2026-12-10-0026-long-rhythm-engraving--lead-to-codex.md) | 2026-12-10 |
+| 0026 | Engrave long rhythm notes, rests, and ties | in-review | review node:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-review-1d3459a-r1 | codex/gpt-6.2-sol | `orch/0026-long-rhythm-engraving` | [#27](https://github.com/pepperhorn/chordee/pull/27) | T3 (`t3-a85ce39e-b6a18914a020d85e`) | `thread:delegated-task:command%3Amcp%3A0a8077c0-210f-48fd-8592-60c878cbee21%3Adelegate-task%3Achordee-0026-long-rhythm-engraving-impl-r1` | [Spec](../specs/0026-long-rhythm-engraving.md) | [Plan](../plans/0026-long-rhythm-engraving.md) | [Return](https://github.com/pepperhorn/chordee/blob/1d3459a905dcbdb1898aa0a67e1ff0e8781a4333/docs/handoffs/2026-12-10-0026-long-rhythm-engraving--codex-to-lead.md) | 2026-12-10 |
 
 ## Done / closed
 
@@ -81,6 +81,8 @@ Next ID: 0027
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-10 0026 in review — [#27](https://github.com/pepperhorn/chordee/pull/27) at `1d3459a905dcbdb1898aa0a67e1ff0e8781a4333`. Hosted verify passed. The tested app and scripts are unchanged at the PR head. Codex returned broken-base, editor, PDF and 282-test evidence. Exact-head review dispatched to claudeAgent/claude-sonnet-5-5 high.
 
 - 2026-12-10 0026 dispatched to codex/gpt-6.2-sol high. The isolated T3 worktree owns the shared score and PDF rendering proof.
 
