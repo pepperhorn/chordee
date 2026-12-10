@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0028 | Route layout through Pretext | dispatched | child node:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1 | codex/gpt-6.2-sol | `orch/0028-pretext-layout` | — | T3 | `thread:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1` | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Dispatch](../handoffs/2026-12-11-0028-pretext-layout--lead-to-codex.md) | 2026-12-11 |
+| 0028 | Route layout through Pretext | dispatched | child node:delegated-task:command%3Amcp%3A8cc0e799-38df-489b-abab-4feedf1752d7%3Athread-send%3A0028-impl-r1-answers | codex/gpt-6.2-sol | `orch/0028-pretext-layout` | [#28](https://github.com/pepperhorn/chordee/pull/28) | T3 (`t3-6c28df21-4c90b1f417be62dc`) | `thread:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1` | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Answers](../handoffs/2026-12-11-0028-pretext-layout--lead-to-codex-answers.md) | 2026-12-11 |
 | 0027 | Mobile compact view | blocked | 0026 (#27) and 0028 must merge first, then re-plan T1 on the Pretext engine | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
@@ -98,6 +98,8 @@ Last health scan: 2026-12-08
 - 2026-12-10 0026 dispatched to codex/gpt-6.2-sol high. The isolated T3 worktree owns the shared score and PDF rendering proof.
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
+
+- 2026-12-11 0028 blocked at the spike gate, then resumed. Pretext matched every Canvas advance within 0.5 px, and the boxes broke only between bars. Print's italic ink allowance (`mf`, +3.33 px) isn't advance drift. Lead decision: take the advance from Pretext and keep the Canvas ink overhang on top. Baseline `8f10b2a` kept. PR [#28](https://github.com/pepperhorn/chordee/pull/28) adopted.
 
 - 2026-12-11 0028 specced, planned and dispatched. The operator chose to wire in Pretext 1.0.0 before compact view. It must not break Full or print layout (identical lines, ≤0.5 px). 0027 now waits on 0028. Delegated to codex/gpt-6.2-sol (reasoning high).
 
