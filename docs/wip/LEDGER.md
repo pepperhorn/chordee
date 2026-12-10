@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0028 | Route layout through Pretext | dispatched | lead: delegate | — | `orch/0028-pretext-layout` | — | — | — | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Dispatch](../handoffs/2026-12-11-0028-pretext-layout--lead-to-codex.md) | 2026-12-11 |
+| 0028 | Route layout through Pretext | dispatched | child node:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1 | codex/gpt-6.2-sol | `orch/0028-pretext-layout` | — | T3 | `thread:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1` | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Dispatch](../handoffs/2026-12-11-0028-pretext-layout--lead-to-codex.md) | 2026-12-11 |
 | 0027 | Mobile compact view | blocked | 0026 (#27) and 0028 must merge first, then re-plan T1 on the Pretext engine | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
@@ -99,7 +99,7 @@ Last health scan: 2026-12-08
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
 
-- 2026-12-11 0028 specced, planned and dispatched. The operator chose to wire in Pretext 1.0.0 before compact view. It must not break Full or print layout (identical lines, ≤0.5 px). 0027 now waits on 0028.
+- 2026-12-11 0028 specced, planned and dispatched. The operator chose to wire in Pretext 1.0.0 before compact view. It must not break Full or print layout (identical lines, ≤0.5 px). 0027 now waits on 0028. Delegated to codex/gpt-6.2-sol (reasoning high).
 
 - 2026-12-11 0027 approved and planned. Operator decisions: header-bar Compact/Full switch, Full by default everywhere, clef and key on the first line and at key changes only, systems with any non-quarter rhythm show their full slash row with stemless plain quarters, stemmed quarter hits kept, lyrics hidden by default behind a toggle, compact jazz symbols with a Stock setting, and a best-effort Wake Lock in the PWA. Dispatch is held until 0026 merges.
 
