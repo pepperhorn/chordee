@@ -107,15 +107,20 @@ function drawChord(svg, str, x, y) {
   const t = el("text", { x, y, class: "chord-symbol", fill: "#111" }, svg)
   el("tspan", { "font-family": "PetalumaScript", "font-size": ROOT_PX }, t, m[1])
   if (m[2]) el("tspan", { "font-family": "PetalumaText", "font-size": ACC_PX, dy: -14, dx: 1, class: "chord-acc" }, t, ACC[m[2]])
-  let first = true
-  for (const ch of m[3]) {
+  // minor stays "m" (more legible than a dash); symbols get breathing room from digits
+  let first = true, prev = null
+  for (const raw of m[3]) {
+    const ch = raw === "-" ? "m" : raw
     const g = GLYPH[ch]
+    const kind = g ? "sym" : /[0-9]/.test(ch) ? "num" : "txt"
     const a = { "font-family": g ? "PetalumaText" : "PetalumaScript", "font-size": SUF_PX, class: "chord-suffix" }
-    if (first && m[2]) { a.dy = 14; a.dx = -8 }
-    if (first && !m[2]) a.dx = 1
+    if (first && m[2]) { a.dy = 14; a.dx = -5 }
+    else if (first) a.dx = 2.5
+    else if (prev !== kind) a.dx = 2.5
     el("tspan", a, t, g || ch)
-    first = false
+    first = false; prev = kind
   }
+  return t
 }
 
 function drawKeyStub(svg, x, midY) {
@@ -216,7 +221,12 @@ function render() {
       const x = M + stub + k * barW
       drawBarline(g, x, top + 4, bottom - 4, k === 0 && s.mark ? "double" : "single")
       const inner = barW - 2 * BAR_PAD
-      b.chords.forEach((c, ci) => drawChord(g, c, x + BAR_PAD + 1 + ci * (inner / b.chords.length), top + 36))
+      let prevEnd = -Infinity
+      b.chords.forEach((c, ci) => {
+        const cx = Math.max(x + BAR_PAD + 1 + ci * (inner / b.chords.length), prevEnd + 7)
+        const t = drawChord(g, c, cx, top + 36)
+        prevEnd = cx + t.getComputedTextLength()
+      })
       if (b.events.length) drawRhythm(g, b.events, x, rowBottom + 18, ties, barW)
     })
     drawBarline(g, W - M, top + 4, bottom - 4, s.last ? "final" : s.sectionEnd ? "double" : "single")

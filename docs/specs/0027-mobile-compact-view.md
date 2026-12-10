@@ -54,8 +54,9 @@ Players reading from a phone expect a compact reading view such as the iReal Pro
 
 ### Chord symbols
 - A Compact setting, **Chord symbols: Compact | Stock**, picks the style. **Compact** is the default and is described below. **Stock** draws the same spelling as Full (`m7`, `dim7`, `maj7`, inline accidentals) at the Compact size. The setting is a per-device preference stored with the view mode, and it never changes chart data or Full, print or PDF output.
-- Compact style uses jazz symbols from the score's text SMuFL font (PetalumaText by default): `−` minor, `°` diminished, `ø` half-diminished, `Δ` major seventh. Other extensions and alterations use the stock spelling at the smaller size.
-- Root letters are drawn at about 1.6× the full-view chord size. Fit comes from tighter page margins (about 6 px), bar padding (about 3 px) and system gaps, not smaller chords. Qualities and extensions are about 60% of the root size, raised or stacked as in the reference (`C♯°7`, `F♯ø7`, `D–7`, `FΔ7`).
+- Compact style keeps `m` for minor, because it reads better than a dash at a distance. It uses jazz symbols from the score's text SMuFL font (PetalumaText by default) for `°` diminished, `ø` half-diminished and `Δ` major seventh.
+- **Character spacing:** digits never touch the symbols or letters around them. Leave a measured gap, about 0.12 em of the suffix size, wherever a symbol glyph meets a digit or letter (`°7`, `ø7`, `Δ7`, `m7`), and between the root or accidental and the first suffix character. Spacing comes from the glyphs' own metrics, not fixed offsets tuned for one font. Other extensions and alterations use the stock spelling at the smaller size.
+- Root letters are drawn at about 1.6× the full-view chord size. Fit comes from tighter page margins (about 6 px), bar padding (about 3 px) and system gaps, not smaller chords. Qualities and extensions are about 60% of the root size, raised or stacked as in the reference (`C♯°7`, `F♯ø7`, `Dm7`, `FΔ7`).
 - Accidentals use the score's SMuFL glyphs, as in 0013, sized to the root.
 - With two chords in a bar, each takes half the bar's width. With three or four, the bar's width is split by beat position. A symbol never overlaps the next one or the barline. If it would, the system breaks earlier (three bars) rather than shrinking text below a legibility floor.
 - Optional bracketed changes from 0025, if they have shipped, follow the same scaling and stay visibly subordinate.
@@ -92,7 +93,7 @@ Players reading from a phone expect a compact reading view such as the iReal Pro
 - [ ] AC7 — PDF export while in Compact produces the same file as it does in Full.
 - [ ] AC8 — Read-only shared charts show the toggle and render Compact correctly.
 - [ ] AC10 — On a chart with lyrics, Compact opens with lyrics hidden. The Lyrics toggle shows them without overlapping chords or rhythm at 360 px, and the choice survives a reload.
-- [ ] AC11 — With Chord symbols set to Stock, Compact draws `Fm7`, `Edim7`, `Abmaj7` and `Am7b5` exactly as Full spells them, at the Compact size. Switching back to Compact style restores `F−7`, `E°7`, `AbΔ7` and `Aø7`. Neither change alters chart JSON or Full view.
+- [ ] AC11 — With Chord symbols set to Stock, Compact draws `Fm7`, `Edim7`, `Abmaj7` and `Am7b5` exactly as Full spells them, at the Compact size. Switching back to Compact style restores `Fm7`, `E°7`, `AbΔ7` and `Aø7`, with a visible gap between each symbol and its digit at 360 px. Neither change alters chart JSON or Full view.
 - [ ] AC12 — In Chromium with Wake Lock available, entering Compact acquires a `screen` wake lock, leaving Compact releases it, and the lock is requested again after the tab becomes visible. With the API stubbed as missing or rejecting, Compact renders normally with no console error or user prompt.
 - [ ] AC9 — Re-layout after toggling a 64-bar chart takes under 100 ms in a throttled (4× CPU) Chromium profile.
 
@@ -105,7 +106,7 @@ Players reading from a phone expect a compact reading view such as the iReal Pro
 - Lyrics are hidden by default in Compact, with a toggle to show them.
 - Every device, phones included, opens in Full. Compact is opt-in.
 - The Compact/Full switch lives in the header bar.
-- Compact defaults to jazz chord symbols with small stacked qualities. A Compact setting switches to the stock spelling.
+- Compact defaults to jazz chord symbols with small stacked qualities, keeping `m` for minor and leaving clear spacing around digits. A Compact setting switches to the stock spelling.
 - Compact keeps the screen on where the browser allows it (Screen Wake Lock), and fails silently elsewhere. Chordee is a PWA, so there is no native fallback.
 - Plain quarter slashes are stemless. Stemmed quarter hits (`slash.stem`) keep their stems.
 - Mockup reviewed before the build: `docs/specs/assets/0027-compact-mockup.html`.
