@@ -43,6 +43,7 @@ export function measure() {
   canvas.measureText = function (text) { measurements++; return measureCanvas.call(this, text) }
   offscreen.measureText = function (text) { measurements++; return measureOffscreen.call(this, text) }
   try {
+    measurementCache.clear()
     invalidateFontReadyState()
     const wideLayout = full()
     const initialMeasurements = measurements
