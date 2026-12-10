@@ -65,7 +65,8 @@ export function useLayoutFontsReady(fontsKey: string | null) {
     const retry = () => retryFailedFaces(fontSet, requested, refresh)
     fontSet.addEventListener("loadingdone", refresh)
     window.addEventListener("online", retry)
-    void Promise.all(requested.map((font) => fontSet.load(font, FONT_SAMPLE))).then(() => release(false), useFallback)
+    const loads = requested.map((font) => fontSet.load(font, FONT_SAMPLE).then(refresh))
+    void Promise.all(loads).then(() => release(false), useFallback)
     return () => {
       active = false
       window.clearTimeout(timer)

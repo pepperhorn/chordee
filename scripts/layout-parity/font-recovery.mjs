@@ -2,6 +2,7 @@
 import assert from "node:assert/strict"
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
+import { setTimeout } from "node:timers/promises"
 import { runner } from "./chromium.mjs"
 
 const origin = "http://localhost:5480"
@@ -104,6 +105,27 @@ function stalledFont() {
   })
 }
 
+function secondFontStaysPending() {
+  return withPage(async (page) => {
+    await page.route("**/fonts/Petaluma.woff2", () => {})
+    await page.route(scriptFont, async (route) => {
+      await setTimeout(3000)
+      await route.continue()
+    })
+    await page.goto(origin, { waitUntil: "domcontentloaded" })
+    const fallbackWidth = await score(page)
+    assert.notEqual(fallbackWidth, 34)
+
+    await page.waitForFunction(() => [...document.fonts].some((face) =>
+      face.family === "PetalumaScript" && face.status === "loaded"))
+    const lateFontWidth = await recover(page)
+    const otherFontStatus = await page.evaluate(() =>
+      [...document.fonts].find((face) => face.family === "Petaluma")?.status)
+    assert.equal(otherFontStatus, "loading")
+    return { bars: 16, fallbackWidth, lateFontWidth, otherFontStatus }
+  })
+}
+
 function coldFontOffline() {
   return withPage(async (page, context) => {
     const session = await context.newCDPSession(page)
@@ -186,7 +208,8 @@ function swapFont() {
 try {
   const evidence = {
     chromium: browser.version(), abort: await failedFont("abort"), notFound: await failedFont("404"),
-    stall: await stalledFont(), offline: await coldFontOffline(), swap: await swapFont(),
+    stall: await stalledFont(), secondFontPending: await secondFontStaysPending(),
+    offline: await coldFontOffline(), swap: await swapFont(),
   }
   await mkdir(proof, { recursive: true })
   await writeFile(join(proof, "font-recovery.json"), JSON.stringify(evidence, null, 2) + "\n")
