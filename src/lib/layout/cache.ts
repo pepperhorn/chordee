@@ -11,7 +11,7 @@ export class MeasurementCache {
     const cached = this.widths.get(key)
     if (cached !== undefined) return cached
 
-    const width = measureNaturalWidth(prepareWithSegments(text, font))
+    const width = measureNaturalWidth(prepareWithSegments(text, font, { whiteSpace: "pre-wrap" }))
     this.widths.set(key, width)
     return width
   }
@@ -21,7 +21,7 @@ export class MeasurementCache {
     const cached = this.richWidths.get(key)
     if (cached !== undefined) return cached
 
-    const { maxLineWidth } = measureRichInlineStats(prepareRichInline(items), Infinity)
+    const { maxLineWidth } = measureRichInlineStats(prepareRichInline(items, { whiteSpace: "pre-wrap" }), Infinity)
     this.richWidths.set(key, maxLineWidth)
     return maxLineWidth
   }

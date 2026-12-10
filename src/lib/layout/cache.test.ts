@@ -36,6 +36,14 @@ describe("Pretext measurement", () => {
     expect(expected).toBe(42)
   })
 
+  it.each([" love", "love ", "la  la", "   "])("preserves Canvas spacing for %j", (text) => {
+    const cache = new MeasurementCache()
+    const font = "22px PetalumaScript"
+    const expected = text.length * 11
+    expect(cache.measureText(text, font)).toBe(expected)
+    expect(cache.measureRich([{ text, font }])).toBe(expected)
+  })
+
   it("clears both cached advances and cached rich widths", () => {
     const cache = new MeasurementCache()
     const items: RichInlineItem[] = [{ text: "C7", font: "18px PetalumaScript", break: "never" }]

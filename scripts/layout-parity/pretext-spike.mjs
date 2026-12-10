@@ -53,6 +53,7 @@ const evidence = await withChromium(async (page) => {
     }
     try {
       for (const display of ["chords", "both", "nashville"]) await run(display)
+      await run(undefined, "whitespace")
     } finally {
       cache.measureText = measureText
       cache.measureRich = measureRich
@@ -62,7 +63,7 @@ const evidence = await withChromium(async (page) => {
     const { prepareWithSegments, measureNaturalWidth, prepareRichInline, walkRichInlineLineRanges } = window.pretext
     const printWidth = printTextMeasurer()
     const comparisons = [...measured.values()].map((row) => {
-      const pretext = measureNaturalWidth(prepareWithSegments(row.text, row.font))
+      const pretext = measureNaturalWidth(prepareWithSegments(row.text, row.font, { whiteSpace: "pre-wrap" }))
       const width = row.print ? printWidth(row.text, row.font) : pretext
       return { ...row, pretext, width, delta: Math.abs(row.base - width) }
     }).sort((a, b) => b.delta - a.delta)

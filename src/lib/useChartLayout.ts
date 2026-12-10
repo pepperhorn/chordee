@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { useLayoutEffect, useMemo, useState } from "react"
 import { useChartStore } from "./store"
 import { computeLayout } from "./layout/engine"
 import { useLayoutFontsReady } from "./layout/fontReady"
@@ -138,5 +138,10 @@ export function useChartLayout(
     ? [...Object.values(config.fonts), config.print.nashville, config.print.timeSignature]
     : [config.fonts.chord, config.fonts.lyric])
   const fontsReady = useLayoutFontsReady(fontsKey)
-  return useMemo(() => config && fontsReady ? computeLayout(chart, config) : null, [chart, config, fontsReady])
+  const layout = useMemo(() => config && fontsReady ? computeLayout(chart, config) : null, [chart, config, fontsReady])
+  const [lastLayout, setLastLayout] = useState<LayoutResult | null>(null)
+  useLayoutEffect(() => {
+    if (layout) setLastLayout(layout)
+  }, [layout])
+  return config ? layout ?? lastLayout : null
 }
