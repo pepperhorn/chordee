@@ -6,9 +6,9 @@
 - Branch: `orch/0028-pretext-layout`
 - Worktree: `/home/shaun/.t3/worktrees/chordee/t3-6c28df21-4c90b1f417be62dc`
 - PR: [#28](https://github.com/pepperhorn/chordee/pull/28), draft
-- Review addressed: [changes requested at `75566ca`](https://github.com/pepperhorn/chordee/pull/28#pullrequestreview-6289322295)
-- Tested code: `5e8f671ae7b3fadc8dab4e42a5d0099369c0316e`
-- Outcome: requested fixes implemented. Separate punctuation-shaping difference remains for lead review.
+- Reviews addressed: [r1 at `75566ca`](https://github.com/pepperhorn/chordee/pull/28#pullrequestreview-6289322295), [r2 at `0d3c582`](https://github.com/pepperhorn/chordee/pull/28#pullrequestreview-6289545218)
+- Tested code: `c58176c6c93234eae31cc11845f0d770a30c5312` (r2), `5e8f671ae7b3fadc8dab4e42a5d0099369c0316e` (r1)
+- Outcome: both requested review rounds implemented. The separate punctuation-shaping measurement is recorded below.
 
 ## Changes
 
@@ -21,7 +21,7 @@ Pretext 1.0.0 supplies layout advances and fits atomic bars. Print keeps its Can
 
 ## Verification
 
-Ubuntu 24.04.5 on WSL2, Node 22.23.5, Playwright 1.64.1, and Chromium 156.0.8078.4. All candidate checks used `5e8f671`.
+Ubuntu 24.04.5 on WSL2, Node 22.23.5, Playwright 1.64.1, and Chromium 156.0.8078.4. The r1 checks below used `5e8f671`. The r2 rerun is recorded separately.
 
 | Criterion | Result | Check and evidence |
 | --- | --- | --- |
@@ -44,6 +44,14 @@ Ubuntu 24.04.5 on WSL2, Node 22.23.5, Playwright 1.64.1, and Chromium 156.0.8078
 - On a 1280×500 viewport, selected a slot and changed Chord to Bravura Text while its font was held. The SVG, selected slot, and 250 px scroll position survived the hold and release. Geometry changed after the font loaded.
 
 `orch-deslop` removed redundant normal-load invalidation and scoped retry to requested bundled font names. The clean install, Astro check, docs build, PWA artifact check, and 291 Vitest tests passed. The original baseline remained byte-for-byte unchanged.
+
+## Round 2 — A second font remains pending
+
+Each requested font now calls the existing `refresh()` when its load resolves. Refresh only publishes after fallback and clears the same three caches. The 1,500 ms first-paint gate, aggregate success and error handlers, `loadingdone`, and online retry stay in place.
+
+The new [Chromium regression](../../scripts/layout-parity/font-recovery.mjs) delays PetalumaScript by 3 seconds and leaves the Petaluma request unanswered. At `0d3c582`, the score appeared at fallback width and PetalumaScript reached `loaded`, but the test timed out waiting for a fresh 34 px measurement. At `c58176c`, all 16 bars rendered with a 35.0068359375 px fallback advance for `Cm7`. On PetalumaScript load, it remeasured to 34 px while the Petaluma face remained `loading`. The other font recovery cases also passed.
+
+After `orch-deslop`, the clean install, Astro check, docs build, PWA artifact check, and all 291 Vitest tests passed at `c58176c`. The parity replay matched 63 line assignments and 14,039 positions with 0 px maximum drift. Neither baseline changed. The r2 code diff is limited to the font gate and its browser regression.
 
 ## Reproduce
 
