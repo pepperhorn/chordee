@@ -4,7 +4,8 @@ import { chordToNashville, formatNashville } from "../nashville"
 import { measurementCache } from "./cache"
 import { justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
-import { hasAuthoredDuration, measureRhythm } from "../slashRhythm"
+import { engravingRhythm } from "../slashRhythm"
+import { connectSlashTies } from "./slashTies"
 import {
   DIVISION_MULTIPLIERS,
   MIN_BEAT_WIDTH,
@@ -467,7 +468,7 @@ function buildLayoutResult(
 
       let beatX = barPaddingX + startBarlineW
       const layoutBeats: LayoutBeat[] = []
-      const rhythm = hasAuthoredDuration(bar.measure) ? measureRhythm(bar.measure, bar.meter) : null
+      const rhythm = engravingRhythm(bar.measure, bar.meter)
 
       for (let bi = 0; bi < bar.measure.beats.length; bi++) {
         const beat = bar.measure.beats[bi]
@@ -547,7 +548,7 @@ function buildLayoutResult(
               rest: slot.slash.rest,
               stem: slot.slash.stem,
               stemDirection: slot.slash.stemDirection,
-              rhythm: rhythm?.slots.get(slot.id),
+              rhythm: rhythm?.get(slot.id),
             },
           }
         })
@@ -633,6 +634,7 @@ function buildLayoutResult(
     isFirstLine = false
   }
 
+  connectSlashTies(lines)
   return {
     lines,
     totalHeight: y + chartPaddingY,

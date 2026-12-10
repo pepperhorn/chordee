@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import type { LayoutResult, LayoutElement } from "@/lib/layout/types"
 import { BarGroup } from "./BarGroup"
 import { SectionHeader } from "./SectionHeader"
+import { SlashTies } from "./SlashTie"
 import { useChartStore } from "@/lib/store"
 import { RELATIVE_SIZE_SCALE, type FontConfig } from "@/lib/fonts"
 import { FontConfigOverrideProvider } from "@/lib/fontConfigContext"
@@ -51,6 +52,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
   const fc: FontConfig = fontConfigOverride
     ? { ...storeFc, ...fontConfigOverride }
     : storeFc
+  const showSlashes = useChartStore((s) => s.ui.showSlashes)
   const setSelection = useChartStore((s) => s.setSelection)
   const setFocusField = useChartStore((s) => s.setFocusField)
 
@@ -210,6 +212,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
             transform={`translate(0, ${line.y})`}
           >
             {line.elements.map((el) => renderElement(el, line.y, print))}
+            {showSlashes && line.ties && <SlashTies ties={line.ties} />}
           </g>
         ))}
       </g>

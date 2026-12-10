@@ -1,6 +1,8 @@
 import { memo } from "react"
 import type { LayoutBeat } from "@/lib/layout/types"
 import { Slash } from "./Slash"
+import { SlashRest } from "./SlashRest"
+import { PLAIN_SLASH_WIDTH } from "./rhythmGlyphs"
 import { BeamedSlashGroup, beamLevels, type FigureNote } from "./BeamedSlashGroup"
 import { ChordSymbol } from "./ChordSymbol"
 import { useChartStore } from "@/lib/store"
@@ -111,6 +113,8 @@ function BeatSlotGroupImpl({
         const duration = slot.slash?.rhythm?.duration
         const covered = slot.slash?.rhythm?.covered
         const slotIsBeamed = duration ? beamLevels(duration) > 0 : isBeamed
+        const fullStem = duration === "half" || duration === "quarter" ||
+          (beat.division === "quarter" && !!slot.slash?.tiedFromPrevious)
 
         return (
           <g
@@ -199,31 +203,21 @@ function BeatSlotGroupImpl({
 
             {showSlashes && !slotIsBeamed && !covered && slot.slash && !slot.slash.rest && (
               <Slash
-                x={slot.width / 2 - 4}
+                x={(slot.width - PLAIN_SLASH_WIDTH) / 2}
                 y={slashY}
-                width={8}
+                width={PLAIN_SLASH_WIDTH}
                 height={12}
                 articulation={slot.slash.articulation}
-                stem={duration === "quarter" || slot.slash.stem}
-                fullStem={duration === "quarter"}
+                duration={duration}
+                stem={duration !== "whole" && (fullStem || slot.slash.stem)}
+                fullStem={fullStem}
                 stemDirection={slot.slash.stemDirection}
-                tied={slot.slash.tied}
               />
             )}
 
-            {/* Rest symbol (for non-beamed or if individually rested) */}
-            {!slotIsBeamed && slot.slash?.rest && (
-              <text
-                className="slot-rest-symbol"
-                x={slot.width / 2}
-                y={slashY + 10}
-                textAnchor="middle"
-                fontSize={16}
-                fill="currentColor"
-                opacity={0.6}
-              >
-                𝄾
-              </text>
+            {!slotIsBeamed && !covered && slot.slash?.rest && (
+              <SlashRest x={slot.width / 2} y={beamedY}
+                glyph={duration === "half" ? "restHalf" : duration === "whole" ? "restWhole" : "restQuarter"} />
             )}
           </g>
         )
