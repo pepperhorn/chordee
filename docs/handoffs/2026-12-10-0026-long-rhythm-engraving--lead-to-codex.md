@@ -40,4 +40,4 @@ None that block the task. Record renderer representation decisions and any out-o
 
 ## Receiver ack
 
-<!-- Implementer fills this in first and commits it on the task branch. -->
+Acknowledged. I will repair the shared notation rendering for the stored whole-note G6, cross-bar tie and quarter-plus-half rests without changing chart data or beat selection. I will compare the same synthetic import on the exact broken base and candidate at narrow and wide widths, check PDF downloads and the offbeat regression, and return a draft PR. No blocking questions.

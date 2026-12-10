@@ -21,9 +21,9 @@ export function hasAuthoredDuration(measure: Measure) {
   return measure.beats.some((beat) => beat.slots.some((slot) => slot.slash.duration !== undefined))
 }
 
-export function hasExplicitSlotContent(slot: BeatSlot) {
+export function hasExplicitSlotContent(slot: BeatSlot, allowRest = false) {
   const { chord, nashvilleChord, noChord, slash } = slot
-  return !!(chord || nashvilleChord || noChord || slash.duration || slash.rest ||
+  return !!(chord || nashvilleChord || noChord || slash.duration || (slash.rest && !allowRest) ||
     slash.tied || slash.articulation !== "none")
 }
 
@@ -86,4 +86,45 @@ export function invalidSlashDurations(chart: ChordChart) {
     }
   }
   return invalid
+}
+
+export type EngravedDuration = SlashDuration | "half" | "whole"
+export interface EngravedRhythm {
+  duration?: EngravedDuration
+  covered: boolean
+  ticks: number
+  step: number
+}
+
+export function engravingRhythm(measure: Measure, meter: TimeSignature) {
+  const authored = hasAuthoredDuration(measure)
+  if (!authored && !measure.beats.some(({ division }) => division === "half" || division === "whole")) return
+  const slots = new Map<string, EngravedRhythm>(authored ? measureRhythm(measure, meter).slots : undefined)
+  const step = WHOLE / meter.beatUnit
+  const end = Math.min(measure.beats.length, meter.beats)
+  for (let index = 0; index < end; index++) {
+    const { division, slots: beatSlots } = measure.beats[index]
+    const [slot] = beatSlots
+    if (division !== "half" && division !== "whole") continue
+    if (beatSlots.length !== 1 || slot.slash.duration || slots.get(slot.id)?.covered) continue
+
+    const ticks = division === "half" ? WHOLE / 2 : WHOLE
+    const stop = index + ticks / step
+    if (stop > end) continue
+    const continuations = measure.beats.slice(index + 1, stop)
+    const allowRest = division === "half" && slot.slash.rest
+    if (!continuations.every((beat) => beat.division === "quarter" && beat.slots.length === 1 &&
+      isLegacyContinuation(beat.slots[0], allowRest))) continue
+
+    slots.set(slot.id, { duration: division, covered: false, ticks, step })
+    for (const { slots: [continuation] } of continuations) {
+      slots.set(continuation.id, { covered: true, ticks: step, step })
+    }
+  }
+  return slots
+}
+
+function isLegacyContinuation(slot: BeatSlot, allowRest: boolean) {
+  // A legacy half rest may mark both beats. Only a bare rest flag qualifies.
+  return !slot.slash.stem && slot.slash.stemDirection === "up" && !hasExplicitSlotContent(slot, allowRest)
 }

@@ -1,4 +1,4 @@
-import type { SlashDuration } from "../schema"
+import type { EngravedRhythm } from "../slashRhythm"
 
 export interface PrintLayoutOptions {
   allowScaling: boolean
@@ -53,6 +53,18 @@ export interface LayoutLine {
   height: number
   sectionId?: string
   elements: LayoutElement[]
+  ties?: LayoutTie[]
+}
+
+export interface TieAnchor {
+  x: number
+  division: string
+}
+
+export interface LayoutTie {
+  kind: "connected" | "out" | "in"
+  from: number | TieAnchor
+  to: number | TieAnchor
 }
 
 export type LayoutElement = LayoutSectionHeader | LayoutBarline | LayoutBar
@@ -117,7 +129,8 @@ export interface LayoutSlot {
     rest: boolean
     stem: boolean
     stemDirection: "up" | "down"
-    rhythm?: { duration?: SlashDuration; covered: boolean; ticks: number; step: number }
+    rhythm?: EngravedRhythm
+    tiedFromPrevious?: boolean
   }
 }
 

@@ -1,4 +1,6 @@
-import { useGlyphMetrics } from "@/lib/glyphs/useGlyphMetrics"
+import { useGlyphMetrics, useSmuflFont } from "@/lib/glyphs/useGlyphMetrics"
+import { LONG_SLASH_SIZE, longSlashGlyph, rhythmGlyph } from "./rhythmGlyphs"
+import type { EngravedDuration } from "@/lib/slashRhythm"
 
 interface SlashProps {
   x: number
@@ -9,7 +11,7 @@ interface SlashProps {
   stem?: boolean
   fullStem?: boolean
   stemDirection?: "up" | "down"
-  tied?: boolean
+  duration?: EngravedDuration
 }
 
 export function Slash({
@@ -21,57 +23,42 @@ export function Slash({
   stem = true,
   fullStem = false,
   stemDirection = "up",
-  tied = false,
+  duration,
 }: SlashProps) {
   const metrics = useGlyphMetrics()
+  const font = useSmuflFont()
   const isUp = stemDirection === "up"
+  const glyph = longSlashGlyph(duration ?? "")
+  const head = glyph && rhythmGlyph(font, glyph, LONG_SLASH_SIZE)
+  const centerX = width / 2
+  const centerY = height / 2
+  const stemX = centerX + (head ? head.width : width) / 2 * (isUp ? 1 : -1)
+  const stemY = centerY + (head ? head.height : height) / 2 * (isUp ? -1 : 1)
   const stemLength = fullStem ? metrics.stemLength : metrics.stemLength / 2
   const articOffset = metrics.articulationOffset
   const strokeW = metrics.slashNoteheadThickness
   const stemW = metrics.stemThickness
-  const tieEnd = metrics.tieEndpointThickness
 
   return (
     <g
-      className={`slash-mark ${articulation !== "none" ? `slash-mark--${articulation}` : ""} ${tied ? "slash-mark--tied" : ""} slash-mark--stem-${stemDirection}`}
+      className={`slash-mark ${articulation !== "none" ? `slash-mark--${articulation}` : ""} slash-mark--stem-${stemDirection}`}
       data-articulation={articulation}
       data-stem-direction={stemDirection}
       transform={`translate(${x}, ${y})`}
     >
-      {/* Slash notehead */}
-      <line
-        className="slash-notehead"
-        x1={0}
-        y1={height}
-        x2={width}
-        y2={0}
-        stroke="currentColor"
-        strokeWidth={strokeW}
-        strokeLinecap="round"
-      />
-
-      {/* Stem */}
-      {stem && isUp && (
-        <line
-          className="slash-stem"
-          x1={width}
-          y1={0}
-          x2={width}
-          y2={-stemLength}
-          stroke="currentColor"
-          strokeWidth={stemW}
-        />
+      {head ? (
+        <text className="slash-notehead" x={centerX + head.offsetX} y={centerY + head.offsetY}
+          fontSize={LONG_SLASH_SIZE} fontFamily={`${font}, Petaluma, Bravura, serif`} fill="currentColor">
+          {head.char}
+        </text>
+      ) : (
+        <line className="slash-notehead" x1={0} y1={height} x2={width} y2={0}
+          stroke="currentColor" strokeWidth={strokeW} strokeLinecap="round" />
       )}
-      {stem && !isUp && (
-        <line
-          className="slash-stem"
-          x1={0}
-          y1={height}
-          x2={0}
-          y2={height + stemLength}
-          stroke="currentColor"
-          strokeWidth={stemW}
-        />
+
+      {stem && (
+        <line className="slash-stem" x1={stemX} x2={stemX} y1={stemY}
+          y2={stemY + stemLength * (isUp ? -1 : 1)} stroke="currentColor" strokeWidth={stemW} />
       )}
 
       {/* Accent articulation */}
@@ -117,17 +104,6 @@ export function Slash({
           y2={isUp ? height + articOffset : -articOffset}
           stroke="currentColor"
           strokeWidth={stemW}
-        />
-      )}
-
-      {/* Tie arc */}
-      {tied && (
-        <path
-          className="slash-tie-arc"
-          d={`M${width + 2},${height / 2} Q${width + 12},${height / 2 + 8} ${width + 22},${height / 2}`}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={tieEnd}
         />
       )}
     </g>

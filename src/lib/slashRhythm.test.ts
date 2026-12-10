@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import type { BeatSlot, Division, SlashDuration } from "./schema"
-import { measureMeter, measureRhythm } from "./slashRhythm"
+import { engravingRhythm, measureMeter, measureRhythm } from "./slashRhythm"
 import { useChartStore } from "./store"
 import { createBeat, createEmptyChart } from "./utils"
 
@@ -163,5 +163,67 @@ describe("authored slash durations", () => {
     set(2, 1, "quarter")
     expect(store().chart).toBe(before)
     expect(store().historyIndex).toBe(1)
+  })
+})
+
+describe("legacy engraving", () => {
+  function legacy(division: "half" | "whole", start = 0, rest = false) {
+    const chart = createEmptyChart()
+    const measure = chart.sections[0].measures[0]
+    measure.beats[start] = createBeat(division)
+    measure.beats[start].slots[0].slash.rest = rest
+    return measure
+  }
+
+  function render(measure: ReturnType<typeof legacy>, beatUnit: 2 | 4 = 4) {
+    const slots = engravingRhythm(measure, { beats: 4, beatUnit })
+    return measure.beats.map((beat) => slots?.get(beat.slots[0].id))
+  }
+
+  it("engraves a whole slash once without rewriting measures", () => {
+    const measure = legacy("whole")
+    measure.beats[0].slots[0].slash.tied = true
+    const original = structuredClone(measure)
+    expect(render(measure).map((r) => [r?.duration, r?.covered])).toEqual([
+      ["whole", false], [undefined, true], [undefined, true], [undefined, true],
+    ])
+    expect(measure).toEqual(original)
+  })
+
+  it("absorbs a bare quarter rest flag into a half rest", () => {
+    const measure = legacy("half", 2, true)
+    measure.beats[3].slots[0].slash.rest = true
+    expect(render(measure).map((r) => r?.duration ?? r?.covered)).toEqual([undefined, undefined, "half", true])
+  })
+
+  it("does not swallow an explicit rest under a whole division", () => {
+    const measure = legacy("whole", 0, true)
+    measure.beats[1].slots[0].slash.rest = true
+    expect(render(measure).every((rhythm) => !rhythm)).toBe(true)
+  })
+
+  it.each<SlotEdit>([
+    { slash: { rest: true } },
+    { slash: { stem: true } },
+    { slash: { tied: true } },
+    { slash: { articulation: "accent" } },
+    { slash: { duration: "eighth" } },
+    { chord: { root: "C", quality: "maj7" } },
+    { nashvilleChord: { degree: "1" } },
+    { noChord: true },
+  ])("leaves explicit continuation content visible (%o)", (edit) => {
+    const measure = legacy("whole")
+    const slot = measure.beats[1].slots[0]
+    measure.beats[1].slots[0] = { ...slot, ...edit, slash: { ...slot.slash, ...edit.slash } }
+    expect(render(measure)[0]?.duration).toBeUndefined()
+    expect(render(measure).every((rhythm) => !rhythm?.covered)).toBe(true)
+  })
+
+  it("preserves explicit subdivisions and uses the effective meter for spans", () => {
+    const measure = legacy("half")
+    expect(render(measure, 2).map((r) => r?.duration ?? r?.covered)).toEqual(["half", undefined, undefined, undefined])
+    measure.beats[1] = createBeat("eighth")
+    expect(render(measure).every((rhythm) => !rhythm)).toBe(true)
+    expect(render(legacy("half", 3)).every((rhythm) => !rhythm)).toBe(true)
   })
 })
