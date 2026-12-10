@@ -1,19 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { createBeat, createEmptyChart } from "../utils"
 import { DEFAULT_SPACING } from "./constants"
 import { computeLayout } from "./engine"
 import type { LayoutConfig } from "./types"
-
-function fixture({ receiverRest = false, missingReceiver = false } = {}) {
-  const chart = createEmptyChart()
-  const section = chart.sections[0]
-  const [one, two] = section.measures
-  section.measures = missingReceiver ? [one] : [one, two]
-  one.beats[0] = createBeat("whole")
-  one.beats[0].slots[0].slash.tied = true
-  two.beats[0].slots[0].slash.rest = receiverRest
-  return { chart, one, two }
-}
+import { tieFixture as fixture } from "./parity/fixtures"
 
 function layout(chart: ReturnType<typeof fixture>["chart"], measuresPerLine: number) {
   const config: LayoutConfig = {
