@@ -51,6 +51,7 @@ body { margin:0; background:var(--bg); font-family:Poppins, system-ui, sans-seri
     <ul>
       <li>Clef and key signature on the first line only, and again wherever the key changes.</li>
       <li>Lines with only plain quarter slashes show no slashes. A line with any other rhythm shows a full slash row under the chords, including its plain quarters, so the beat still reads. Plain quarter slashes are stemless. Quarter hits authored with a stem keep it, as do all other durations.</li>
+      <li>Widths are measured the way the engine measures today (Canvas <code>measureText</code>, see <code>src/lib/layout/cache.ts</code>), and a line drops below 4 bars only when a bar can't fit.</li>
       <li>Chords at about 1.6× the full-view size. Space comes from tighter margins and padding (6&nbsp;px page edge, 3&nbsp;px bar padding), not smaller text.</li>
       <li>Rhythm examples: <span class="legend-hl">B</span> bar 1 marcato kicks with rests · <span class="legend-hl">B</span> line 2 an accented push tied into the next bar · <span class="legend-hl">C</span> bar 3 half notes · <span class="legend-hl">C</span> line 2 bar 3 a marcato stop.</li>
     </ul>
@@ -62,7 +63,7 @@ const NS = "http://www.w3.org/2000/svg"
 const W = 390, M = 6, KEY_W = 36, BAR_PAD = 3
 const BAR_W = (W - 2 * M - KEY_W) / 4
 const ROW_H = 46, LANE_H = 34, SYS_GAP = 14, HEADER_H = 58
-const ROOT_PX = 35, SUF_PX = 19, ACC_PX = 23
+const ROOT_PX = 35, SUF_PX = 19, ACC_PX = 21, CHORD_GAP = 8
 const GLYPH = { o: "", "ø": "", "Δ": "", "-": "" }
 const ACC = { b: "", "#": "" }
 
@@ -102,25 +103,54 @@ function withBeats(events) {
   return (events || PLAIN_BAR).map((e) => { const o = { ...e, beat: b }; b += e.d; return o })
 }
 
-function drawChord(svg, str, x, y) {
+// Measurement mirrors the engine today: Canvas measureText (src/lib/layout/cache.ts),
+// not Pretext. Vertical bounds come from actualBoundingBox metrics.
+const mctx = document.createElement("canvas").getContext("2d")
+function measure(text, family, px) {
+  mctx.font = `${px}px ${family}`
+  const m = mctx.measureText(text)
+  return { w: m.width, asc: m.actualBoundingBoxAscent, desc: m.actualBoundingBoxDescent }
+}
+
+const ROOT_GAP = 0.04   // root -> first suffix glyph (m, °, ø, Δ sit close to the root)
+const KIND_GAP = 0.12   // digit <-> letter/symbol, in em of the suffix size
+const ACC_CLEAR = 2.5   // px between the raised accidental and the suffix under it
+
+// Lay a chord out as positioned pieces relative to (0, baseline).
+function chordPieces(str) {
   const m = str.match(/^([A-G])([b#]?)(.*)$/)
-  const t = el("text", { x, y, class: "chord-symbol", fill: "#111" }, svg)
-  el("tspan", { "font-family": "PetalumaScript", "font-size": ROOT_PX }, t, m[1])
-  if (m[2]) el("tspan", { "font-family": "PetalumaText", "font-size": ACC_PX, dy: -14, dx: 1, class: "chord-acc" }, t, ACC[m[2]])
-  // minor stays "m" (more legible than a dash); symbols get breathing room from digits
-  let first = true, prev = null
+  const pieces = []
+  const root = measure(m[1], "PetalumaScript", ROOT_PX)
+  pieces.push({ t: m[1], f: "PetalumaScript", px: ROOT_PX, x: 0, y: 0 })
+  const suffix = []
+  let x = root.w + ROOT_GAP * SUF_PX, prev = null, sufAsc = 0
   for (const raw of m[3]) {
     const ch = raw === "-" ? "m" : raw
     const g = GLYPH[ch]
     const kind = g ? "sym" : /[0-9]/.test(ch) ? "num" : "txt"
-    const a = { "font-family": g ? "PetalumaText" : "PetalumaScript", "font-size": SUF_PX, class: "chord-suffix" }
-    if (first && m[2]) { a.dy = 14; a.dx = -5 }
-    else if (first) a.dx = 2.5
-    else if (prev !== kind) a.dx = 2.5
-    el("tspan", a, t, g || ch)
-    first = false; prev = kind
+    const fam = g ? "PetalumaText" : "PetalumaScript"
+    if (prev && prev !== kind && (prev === "num" || kind === "num")) x += KIND_GAP * SUF_PX
+    const mm = measure(g || ch, fam, SUF_PX)
+    suffix.push({ t: g || ch, f: fam, px: SUF_PX, x, y: 0 })
+    sufAsc = Math.max(sufAsc, mm.asc)
+    x += mm.w; prev = kind
   }
-  return t
+  let width = suffix.length ? x : root.w
+  if (m[2]) {
+    const acc = measure(ACC[m[2]], "PetalumaText", ACC_PX)
+    // stack the accidental above the suffix: its lowest ink clears the suffix's tallest ink
+    const lift = suffix.length ? sufAsc + ACC_CLEAR + acc.desc : root.asc * 0.45
+    pieces.push({ t: ACC[m[2]], f: "PetalumaText", px: ACC_PX, x: root.w + 0.5, y: -lift })
+    width = Math.max(width, root.w + 0.5 + acc.w)
+  }
+  return { pieces: pieces.concat(suffix), width }
+}
+
+function drawChord(svg, str, x, y) {
+  const c = chordPieces(str)
+  const g = el("g", { class: "chord-symbol", "data-chord": str }, svg)
+  for (const p of c.pieces) el("text", { x: x + p.x, y: y + p.y, "font-family": p.f, "font-size": p.px, fill: "#111" }, g, p.t)
+  return c.width
 }
 
 function drawKeyStub(svg, x, midY) {
@@ -188,14 +218,25 @@ function render() {
     host.innerHTML = '<div class="full-note">Full view is today’s editor layout, unchanged. Slashes, stave and print-size chords; same as PDF.</div>'
     return
   }
-  // layout pass: systems of 4 bars, lane only where a bar has visible rhythm
+  // layout pass, like the engine: bar min width = chords + gaps + padding; greedy
+  // break at 4 equal bars, falling back to 3 or 2 when a bar can't fit (text never shrinks)
+    const minBarW = (chords) => 2 * BAR_PAD + 4 + chords.reduce((w, c) => w + chordPieces(c).width, 0) + CHORD_GAP * (chords.length - 1)
   const systems = []
   SECTIONS.forEach((s, si) => {
-    for (let i = 0; i < s.bars.length; i += 4) {
-      const raw = s.bars.slice(i, i + 4).map((c, k) => ({ chords: Array.isArray(c) ? c : [c], rhythm: s.rhythm && s.rhythm[i + k] }))
+    const all = s.bars.map((c, k) => ({ chords: Array.isArray(c) ? c : [c], rhythm: s.rhythm && s.rhythm[k] }))
+    let i = 0
+    while (i < all.length) {
+      const stub = systems.length === 0 ? KEY_W : 0
+      let n = Math.min(4, all.length - i)
+      while (n > 1 && all.slice(i, i + n).some((b) => minBarW(b.chords) > (W - 2 * M - stub) / n)) n--
+      // after a fallback, balance what is left of the section (4 left at 3/line → 2 + 2, not 3 + 1)
+      if (n < 4) { const r = all.length - i, lines = Math.ceil(r / n); n = Math.ceil(r / lines) }
+      const raw = all.slice(i, i + n)
       const lane = raw.some((b) => hasRhythm(b.rhythm))
       const bars = raw.map((b) => ({ chords: b.chords, events: lane ? withBeats(b.rhythm) : [] }))
-      systems.push({ mark: i === 0 ? s.mark : null, keySig: systems.length === 0, bars, lane, sectionEnd: i + 4 >= s.bars.length, last: si === SECTIONS.length - 1 && i + 4 >= s.bars.length })
+      const end = i + n >= all.length
+      systems.push({ mark: i === 0 ? s.mark : null, keySig: systems.length === 0, n, bars, lane, sectionEnd: end, last: si === SECTIONS.length - 1 && end })
+      i += n
     }
   })
   let h = HEADER_H
@@ -211,7 +252,7 @@ function render() {
     const top = s.y, rowBottom = top + ROW_H, bottom = rowBottom + (s.lane ? LANE_H : 0)
     const g = el("g", { class: "system-compact" }, svg)
     const stub = s.keySig ? KEY_W : 0
-    const barW = (W - 2 * M - stub) / 4
+    const barW = (W - 2 * M - stub) / s.n
     if (s.keySig) drawKeyStub(g, M, top + ROW_H / 2 + 4)
     if (s.mark) {
       el("rect", { x: M, y: top - 11, width: 14, height: 15, fill: "#111", class: "rehearsal-box" }, g)
@@ -223,9 +264,8 @@ function render() {
       const inner = barW - 2 * BAR_PAD
       let prevEnd = -Infinity
       b.chords.forEach((c, ci) => {
-        const cx = Math.max(x + BAR_PAD + 1 + ci * (inner / b.chords.length), prevEnd + 7)
-        const t = drawChord(g, c, cx, top + 36)
-        prevEnd = cx + t.getComputedTextLength()
+        const cx = Math.max(x + BAR_PAD + 2 + ci * (inner / b.chords.length), prevEnd + CHORD_GAP)
+        prevEnd = cx + drawChord(g, c, cx, top + 36)
       })
       if (b.events.length) drawRhythm(g, b.events, x, rowBottom + 18, ties, barW)
     })

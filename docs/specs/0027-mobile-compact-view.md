@@ -55,14 +55,14 @@ Players reading from a phone expect a compact reading view such as the iReal Pro
 ### Chord symbols
 - A Compact setting, **Chord symbols: Compact | Stock**, picks the style. **Compact** is the default and is described below. **Stock** draws the same spelling as Full (`m7`, `dim7`, `maj7`, inline accidentals) at the Compact size. The setting is a per-device preference stored with the view mode, and it never changes chart data or Full, print or PDF output.
 - Compact style keeps `m` for minor, because it reads better than a dash at a distance. It uses jazz symbols from the score's text SMuFL font (PetalumaText by default) for `°` diminished, `ø` half-diminished and `Δ` major seventh.
-- **Character spacing:** digits never touch the symbols or letters around them. Leave a measured gap, about 0.12 em of the suffix size, wherever a symbol glyph meets a digit or letter (`°7`, `ø7`, `Δ7`, `m7`), and between the root or accidental and the first suffix character. Spacing comes from the glyphs' own metrics, not fixed offsets tuned for one font. Other extensions and alterations use the stock spelling at the smaller size.
+- **Character spacing:** `m` and the jazz symbols sit close to the root (about 0.04 em). Digits keep a measured gap, about 0.12 em of the suffix size, wherever they meet a letter or symbol (`°7`, `ø7`, `Δ7`, `m7`). A raised accidental is stacked above the suffix so that its lowest ink clears the suffix's tallest ink by at least 2 px (`E♭6`, `B♭7`, `F♯°7`). Spacing comes from measured glyph bounds (advance width and ink ascent and descent), not fixed offsets tuned for one font.
 - Root letters are drawn at about 1.6× the full-view chord size. Fit comes from tighter page margins (about 6 px), bar padding (about 3 px) and system gaps, not smaller chords. Qualities and extensions are about 60% of the root size, raised or stacked as in the reference (`C♯°7`, `F♯ø7`, `Dm7`, `FΔ7`).
 - Accidentals use the score's SMuFL glyphs, as in 0013, sized to the root.
 - With two chords in a bar, each takes half the bar's width. With three or four, the bar's width is split by beat position. A symbol never overlaps the next one or the barline. If it would, the system breaks earlier (three bars) rather than shrinking text below a legibility floor.
 - Optional bracketed changes from 0025, if they have shipped, follow the same scaling and stay visibly subordinate.
 
 ### Layout
-- Bars per system aim for **4**. They fall to 2 or 3 only when a bar's content cannot fit at the minimum chord size, and never exceed 4 so phrases stay aligned. Section starts still begin a new system.
+- Bars per system aim for **4**. They fall to 3 or 2 only when a bar's measured chords cannot fit in an equal share at full Compact size, and never exceed 4. After a fallback, the rest of the section is balanced (four bars left at three per line become 2 + 2, not 3 + 1). Section starts still begin a new system.
 - Bars in a system have equal width, as in the reference, unless a bar holds more chords than fit in its share.
 - System height is set by the chord symbols plus the rhythm lane when present. Systems without visible rhythm are shorter.
 
