@@ -1,8 +1,8 @@
 # Handoff 0026 — Long rhythm engraving (lead → Codex)
 
-- **Date:** 2026-12-10 · **Type:** dispatch · **Status:** open
+- **Date:** 2026-12-10 · **Type:** dispatch · **Status:** closed
 - **Ledger:** 0026 · **Spec:** [0026](../specs/0026-long-rhythm-engraving.md) · **Plan:** [Task 0026](../plans/0026-long-rhythm-engraving.md)
-- **Branch:** `orch/0026-long-rhythm-engraving` · **Worktree:** created by T3 · **PR:** draft when ready
+- **Branch:** `orch/0026-long-rhythm-engraving` · **Worktree:** created by T3 · **PR:** [#27](https://github.com/pepperhorn/chordee/pull/27), merged as `5d7d94e`
 - **Base:** `553a5fec4c46f391f178bc66dbe226e070b6b601` plus this dispatch's docs commit · **Port:** 5460
 
 ## Goal and context
