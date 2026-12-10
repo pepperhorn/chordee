@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0028 | Route layout through Pretext | in-review | review node:delegated-task:command%3Amcp%3A90c58489-0314-4df5-974f-a74fecd6ecf8%3Adelegate-task%3A0028-review-r1 | codex/gpt-6.2-sol | `orch/0028-pretext-layout` | [#28](https://github.com/pepperhorn/chordee/pull/28) | T3 (`t3-6c28df21-4c90b1f417be62dc`) | `thread:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1` | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Return](https://github.com/pepperhorn/chordee/blob/75566ca2effbe97350bbdd74ceca42e672f03399/docs/handoffs/2026-12-11-0028-pretext-layout--codex-to-lead.md) | 2026-12-11 |
+| 0028 | Route layout through Pretext | changes-requested | child node:delegated-task:command%3Amcp%3A4d5fc059-fb30-4273-8182-85b80d853fb1%3Athread-send%3A0028-impl-fix-r1 | codex/gpt-6.2-sol | `orch/0028-pretext-layout` | [#28](https://github.com/pepperhorn/chordee/pull/28) | T3 (`t3-6c28df21-4c90b1f417be62dc`) | `thread:delegated-task:command%3Amcp%3Af430b502-520c-4d92-9937-c51712c54cb5%3Adelegate-task%3A0028-impl-r1` | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Return](https://github.com/pepperhorn/chordee/blob/75566ca2effbe97350bbdd74ceca42e672f03399/docs/handoffs/2026-12-11-0028-pretext-layout--codex-to-lead.md) | 2026-12-11 |
 | 0027 | Mobile compact view | blocked | 0026 (#27) and 0028 must merge first, then re-plan T1 on the Pretext engine | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
@@ -98,6 +98,8 @@ Last health scan: 2026-12-08
 - 2026-12-10 0026 dispatched to codex/gpt-6.2-sol high. The isolated T3 worktree owns the shared score and PDF rendering proof.
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
+
+- 2026-12-11 0028 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/28#pullrequestreview-6289322295) at `75566ca`. Three findings: the font gate blanks the editor on a failed, stalled or offline font; a font change unmounts the score and resets scroll; Pretext collapses whitespace in lyrics. Lead decisions: a timeout with fallback and re-layout on late load, an in-place swap, `whiteSpace: "pre-wrap"` plus whitespace fixtures, and parity runners moved to `scripts/layout-parity/`. Implementer resumed.
 
 - 2026-12-11 0028 returned done at `75566ca`. Codex reports 56/56 layouts identical (0.00000 px max drift), the perturbed run failing as expected, 287 tests and the full Chromium audit passing, PDF line breaks matching base, layout +3.8% slower (+14.3% when cold), zero re-measurement on resize, and the first paint using PetalumaScript widths. CI verify passed. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (effort high).
 
