@@ -2,7 +2,7 @@ import type { ChordChart } from "../../schema"
 import { measurementCache } from "../cache"
 import { computeLayout } from "../engine"
 import { ensureFontsReady } from "../fontReady"
-import { layoutConfig, layoutFixtures } from "./fixtures"
+import { layoutConfig, layoutFixtures, whitespaceFixture } from "./fixtures"
 
 export { measurementCache }
 export { printTextMeasurer } from "../printWidths"
@@ -12,10 +12,11 @@ const screenWidths = [320, 390, 768, 1280]
 const printWidth = 595.28 - 2 * 36
 const widePrintWidth = 595.28 - 2 * 18
 
-export async function run(notationDisplay?: ChordChart["meta"]["notationDisplay"]) {
+export async function run(notationDisplay?: ChordChart["meta"]["notationDisplay"], suite = "standard") {
   await ensureFontsReady()
 
-  return Object.entries(layoutFixtures()).flatMap(([name, fixture]) => {
+  const fixtures = suite === "whitespace" ? { "whitespace-lyrics": whitespaceFixture() } : layoutFixtures()
+  return Object.entries(fixtures).flatMap(([name, fixture]) => {
     const chart = notationDisplay ? { ...fixture, meta: { ...fixture.meta, notationDisplay } } : fixture
     const barIds = chart.sections.flatMap(({ measures }) => measures.map(({ id }) => id))
     const configs = [
@@ -25,6 +26,7 @@ export async function run(notationDisplay?: ChordChart["meta"]["notationDisplay"
       ["print-scaled", layoutConfig(chart, printWidth, true, true)] as const,
     ]
     return configs.map(([mode, config]) => {
+      if (suite === "whitespace") config.fonts.lyric = "22px PetalumaScript"
       const layout = computeLayout(chart, config)
       const lines = layout.lines.map(({ elements }) =>
         elements.flatMap((el) => el.type === "bar" ? [barIds.indexOf(el.measureId) + 1] : []))

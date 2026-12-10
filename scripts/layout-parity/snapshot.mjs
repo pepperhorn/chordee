@@ -3,9 +3,11 @@ import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { readFile, writeFile } from "node:fs/promises"
-import { withChromium } from "./chromium.mjs"
+import { layoutSource, withChromium } from "./chromium.mjs"
 
-const baselineFile = new URL("./canvas-baseline.json", import.meta.url)
+const whitespaceOnly = process.argv.includes("--whitespace-only")
+const baselineFiles = [layoutSource("canvas-baseline.json"), layoutSource("canvas-whitespace-baseline.json")]
+const baselineFile = baselineFiles[Number(whitespaceOnly)]
 const capture = process.argv.includes("--capture")
 const perturb = process.argv.includes("--perturb")
 assert.ok(!(capture && perturb), "Cannot record a perturbed baseline")
@@ -17,25 +19,35 @@ const { chromium, result: rows } = await withChromium(async (page) => {
       cache.measureRich = (items) => measure(items) + (items[0]?.text === "Bb7b9#11/Ab" ? 2 : 0)
     })
   }
-  return page.evaluate(() => window.layoutSnapshot.run())
+  return page.evaluate(async ({ whitespaceOnly, capture }) => {
+    if (whitespaceOnly) return window.layoutSnapshot.run(undefined, "whitespace")
+    const standard = await window.layoutSnapshot.run()
+    return capture ? standard : [...standard, ...await window.layoutSnapshot.run(undefined, "whitespace")]
+  }, { whitespaceOnly, capture })
 })
 
 const pathDigest = (paths) => createHash("sha256").update(JSON.stringify(paths)).digest("hex")
 if (capture) {
-  const sha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
+  const sha = process.env.CHORDEE_BASE_SHA ?? execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim()
+  assert.match(sha, /^[0-9a-f]{40}$/)
   const snapshot = rows.map(({ name, lines, paths, positions }) => JSON.stringify({
     name, lines, paths: pathDigest(paths), positions: positions.map((value) => +value.toFixed(5)),
   }))
   await writeFile(baselineFile, `{\n  "base": "${sha}",\n  "chromium": "${chromium}",\n  "cases": [\n    ${snapshot.join(",\n    ")}\n  ]\n}\n`, { flag: "wx" })
   console.log(`Captured ${rows.length} cases from ${sha} on Chromium ${chromium}`)
 } else {
-  const baseline = JSON.parse(await readFile(baselineFile, "utf8"))
-  assert.equal(chromium, baseline.chromium, "Chromium differs from capture")
-  assert.deepEqual(rows.map(({ name }) => name), baseline.cases.map(({ name }) => name))
+  const files = whitespaceOnly ? [baselineFile] : baselineFiles
+  const cases = []
+  for (const file of files) {
+    const baseline = JSON.parse(await readFile(file, "utf8"))
+    assert.equal(chromium, baseline.chromium, "Chromium differs from capture")
+    cases.push(...baseline.cases)
+  }
+  assert.deepEqual(rows.map(({ name }) => name), cases.map(({ name }) => name))
   let maxDelta = 0
   let positionCount = 0
   for (const [index, { name, lines, paths, positions }] of rows.entries()) {
-    const expected = baseline.cases[index]
+    const expected = cases[index]
     assert.deepEqual(lines, expected.lines, `${name} line assignment`)
     assert.equal(pathDigest(paths), expected.paths, `${name} position paths`)
     assert.equal(positions.length, expected.positions.length, `${name} position count`)

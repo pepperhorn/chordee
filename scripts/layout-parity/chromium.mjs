@@ -9,6 +9,8 @@ assert.ok(process.env.CHORDEE_BROWSER_MODULES, "Set CHORDEE_BROWSER_MODULES to t
 export const runner = createRequire(join(resolve(process.env.CHORDEE_BROWSER_MODULES), "runner.cjs"))
 assert.equal(runner("./playwright/package.json").version, "1.64.1")
 
+export const layoutSource = (name) => new URL(`../../src/lib/layout/parity/${name}`, import.meta.url)
+
 export async function browserScript(input, name, plugins = []) {
   const bundle = await rolldown({ input, platform: "browser", plugins })
   try {
@@ -21,7 +23,7 @@ export async function browserScript(input, name, plugins = []) {
 
 export async function withChromium(callback) {
   const { chromium } = runner("./playwright")
-  const code = await browserScript(new URL("./snapshot.ts", import.meta.url).pathname, "layoutSnapshot")
+  const code = await browserScript(layoutSource("./snapshot.ts").pathname, "layoutSnapshot")
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()

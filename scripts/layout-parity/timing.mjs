@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { readFile, writeFile } from "node:fs/promises"
-import { browserScript, withChromium } from "./chromium.mjs"
+import { browserScript, layoutSource, withChromium } from "./chromium.mjs"
 
-const candidate = await browserScript(new URL("./timing.ts", import.meta.url).pathname, "layoutTiming")
+const candidate = await browserScript(layoutSource("timing.ts").pathname, "layoutTiming")
 const [mode, filename] = process.argv.slice(2)
 if (mode === "--capture") await writeFile(filename, candidate, { flag: "wx" })
 const base = mode === "--compare" ? await readFile(filename, "utf8") : null

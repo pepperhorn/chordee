@@ -52,6 +52,16 @@ export function layoutFixtures(): Record<string, ChordChart> {
   }
 }
 
+export function whitespaceFixture(): ChordChart {
+  const chart = createEmptyChart()
+  const [lead, trail, double, spaces] = chart.sections[0].measures
+  lead.beats[0].lyrics = " love"
+  trail.beats[0].lyrics = "love "
+  double.beats[0].lyrics = "la  la"
+  spaces.beats[0].lyrics = "   "
+  return chart
+}
+
 export function layoutConfig(chart: ChordChart, containerWidth: number, print = false, allowScaling = false): LayoutConfig {
   const { clef, clefDisplay, key, notationDisplay, showClef, showKeySignature } = chart.meta
   const metrics = defaultMetrics(DEFAULT_SMUFL_FONT)
