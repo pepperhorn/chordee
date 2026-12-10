@@ -99,6 +99,8 @@ Last health scan: 2026-12-08
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
 
+- 2026-12-11 0028 scope extended by one file. `src/lib/useChartLayout.ts` gets a font-readiness gate only: the editor measured `Cm7` at 35.01 px before PetalumaScript loaded and 34 px after. On font load, both MeasurementCache and Pretext's cache are cleared and layout re-runs, and a check proves the first paint uses real font widths.
+
 - 2026-12-11 0028 blocked at the spike gate, then resumed. Pretext matched every Canvas advance within 0.5 px, and the boxes broke only between bars. Print's italic ink allowance (`mf`, +3.33 px) isn't advance drift. Lead decision: take the advance from Pretext and keep the Canvas ink overhang on top. Baseline `8f10b2a` kept. PR [#28](https://github.com/pepperhorn/chordee/pull/28) adopted.
 
 - 2026-12-11 0028 specced, planned and dispatched. The operator chose to wire in Pretext 1.0.0 before compact view. It must not break Full or print layout (identical lines, ≤0.5 px). 0027 now waits on 0028. Delegated to codex/gpt-6.2-sol (reasoning high).
