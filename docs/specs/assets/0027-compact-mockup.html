@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compact View Mockup</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+@font-face { font-family: "Petaluma"; src: url(../../../public/fonts/Petaluma.woff2) format("woff2"); }
+@font-face { font-family: "PetalumaText"; src: url(../../../public/fonts/PetalumaText.woff2) format("woff2"); }
+@font-face { font-family: "PetalumaScript"; src: url(../../../public/fonts/PetalumaScript.woff2) format("woff2"); }
+:root { --bg:#eef0f4; --ink:#111; --muted:#667; --paper:#fff; --line:#d6d9e0; --accent:#1f5fd1; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); font-family:Poppins, system-ui, sans-serif; color:var(--ink); }
+.mockup-page { display:flex; flex-wrap:wrap; gap:24px; justify-content:center; padding:20px 16px 40px; }
+.phone-frame { width:390px; max-width:100%; background:var(--paper); border-radius:28px; box-shadow:0 8px 30px rgba(0,0,0,.15); overflow:hidden; border:1px solid var(--line); }
+.phone-toolbar { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--line); font-size:13px; }
+.toolbar-title { font-weight:600; }
+.view-toggle { display:inline-flex; background:#e8ebf1; border-radius:999px; padding:3px; }
+.view-toggle-btn { border:0; background:transparent; font:inherit; font-size:12px; padding:4px 12px; border-radius:999px; color:var(--muted); cursor:pointer; }
+.view-toggle-btn.is-active { background:#fff; color:var(--ink); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+.chart-svg { display:block; width:100%; height:auto; }
+.full-note { padding:40px 24px; color:var(--muted); font-size:14px; text-align:center; }
+.notes-panel { max-width:380px; font-size:14px; line-height:1.5; }
+.notes-panel h1 { font-size:18px; margin:4px 0 8px; }
+.notes-panel h2 { font-size:14px; margin:18px 0 6px; }
+.notes-panel ul { padding-left:18px; margin:0; }
+.option-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+.option-btn { border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; color:var(--ink); }
+.option-btn.is-active { border-color:var(--accent); color:var(--accent); font-weight:600; }
+.legend-hl { background:#fff3c4; padding:0 3px; border-radius:3px; }
+</style>
+</head>
+<body>
+<div class="mockup-page">
+  <div class="phone-frame">
+    <div class="phone-toolbar">
+      <span class="toolbar-title">A Fine Romance</span>
+      <span class="view-toggle" role="group" aria-label="Chart view">
+        <button class="view-toggle-btn view-toggle-compact is-active" data-view="compact">Compact</button>
+        <button class="view-toggle-btn view-toggle-full" data-view="full">Full</button>
+      </span>
+    </div>
+    <div id="chart-host" class="chart-host"></div>
+  </div>
+
+  <div class="notes-panel">
+    <h1>Compact view: mockup</h1>
+    <p>390&nbsp;px phone, portrait. Transposed to E♭ so the key signature shows (the iReal reference is in C).</p>
+    <h2>What you're seeing</h2>
+    <ul>
+      <li>Clef and key signature on the first line only, and again wherever the key changes.</li>
+      <li>Lines with only plain quarter slashes show no slashes. A line with any other rhythm shows a full slash row under the chords, including its plain quarters, so the beat still reads. Plain quarter slashes are stemless. Quarter hits authored with a stem keep it, as do all other durations.</li>
+      <li>Chords at about 1.6× the full-view size. Space comes from tighter margins and padding (6&nbsp;px page edge, 3&nbsp;px bar padding), not smaller text.</li>
+      <li>Rhythm examples: <span class="legend-hl">B</span> bar 1 marcato kicks with rests · <span class="legend-hl">B</span> line 2 an accented push tied into the next bar · <span class="legend-hl">C</span> bar 3 half notes · <span class="legend-hl">C</span> line 2 bar 3 a marcato stop.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg"
+const W = 390, M = 6, KEY_W = 36, BAR_PAD = 3
+const BAR_W = (W - 2 * M - KEY_W) / 4
+const ROW_H = 46, LANE_H = 34, SYS_GAP = 14, HEADER_H = 58
+const ROOT_PX = 35, SUF_PX = 19, ACC_PX = 23
+const GLYPH = { o: "", "ø": "", "Δ": "", "-": "" }
+const ACC = { b: "", "#": "" }
+
+// rhythm: d = beats; art = marcato|accent; rest; tie (to next note); tieIn
+const SECTIONS = [
+  { mark: "A", bars: ["Eb6", "Eo7", "F-6", "F#o7", "G-7", "C-7", "F-7", "Bb7"] },
+  { mark: "B", bars: ["Eb6", "Gbo7", "F-7", "Bb7", "G-7", "C7", "F7", "Bb7"],
+    rhythm: {
+      0: [{ d: 1, art: "marcato", stem: 1 }, { d: .5, rest: 1 }, { d: .5, art: "marcato" }, { d: 1, rest: 1 }, { d: 1, rest: 1 }],
+      4: [{ d: 1 }, { d: 1 }, { d: 1 }, { d: .5 }, { d: .5, art: "accent", tie: 1 }],
+      5: [{ d: 1, tieIn: 1 }, { d: 1 }, { d: 1 }, { d: 1 }],
+    } },
+  { mark: "A", bars: ["Eb6", "Eo7", "F-6", "F#o7", "G-7", "C-7", "F-7", "Bb7"] },
+  { mark: "C", bars: ["Eb6", "Eb7", "AbΔ7", ["Aø7", "D7"], ["G-7", "C7"], ["F-7", "Bb7"], "Eb6", ["F-7", "Bb7"]],
+    rhythm: {
+      2: [{ d: 2 }, { d: 2 }],
+      6: [{ d: 1, art: "marcato", stem: 1 }, { d: 1, rest: 1 }, { d: 2, rest: 1 }],
+    } },
+]
+
+let view = "compact"
+
+function el(tag, attrs, parent, text) {
+  const n = document.createElementNS(NS, tag)
+  for (const k in attrs) n.setAttribute(k, attrs[k])
+  if (text != null) n.textContent = text
+  if (parent) parent.appendChild(n)
+  return n
+}
+
+const isPlain = (e) => e.d === 1 && !e.rest && !e.art && !e.tie && !e.tieIn
+
+const PLAIN_BAR = [{ d: 1 }, { d: 1 }, { d: 1 }, { d: 1 }]
+const hasRhythm = (events) => !!events && events.some((e) => !isPlain(e))
+function withBeats(events) {
+  let b = 0
+  return (events || PLAIN_BAR).map((e) => { const o = { ...e, beat: b }; b += e.d; return o })
+}
+
+function drawChord(svg, str, x, y) {
+  const m = str.match(/^([A-G])([b#]?)(.*)$/)
+  const t = el("text", { x, y, class: "chord-symbol", fill: "#111" }, svg)
+  el("tspan", { "font-family": "PetalumaScript", "font-size": ROOT_PX }, t, m[1])
+  if (m[2]) el("tspan", { "font-family": "PetalumaText", "font-size": ACC_PX, dy: -14, dx: 1, class: "chord-acc" }, t, ACC[m[2]])
+  let first = true
+  for (const ch of m[3]) {
+    const g = GLYPH[ch]
+    const a = { "font-family": g ? "PetalumaText" : "PetalumaScript", "font-size": SUF_PX, class: "chord-suffix" }
+    if (first && m[2]) { a.dy = 14; a.dx = -8 }
+    if (first && !m[2]) a.dx = 1
+    el("tspan", a, t, g || ch)
+    first = false
+  }
+}
+
+function drawKeyStub(svg, x, midY) {
+  const sp = 4, bottom = midY + 2 * sp
+  const g = el("g", { class: "key-stub" }, svg)
+  for (let i = 0; i < 5; i++) el("line", { x1: x, x2: x + KEY_W, y1: bottom - i * sp, y2: bottom - i * sp, stroke: "#111", "stroke-width": .8 }, g)
+  el("text", { x: x + 1, y: bottom - sp, "font-family": "Petaluma", "font-size": 16 }, g, "")
+  // Eb major: Bb (middle line), Eb (top space), Ab (2nd space); positions in half-spaces from bottom line
+  ;[4, 7, 3].forEach((p, i) => el("text", { x: x + 15 + i * 6, y: bottom - p * sp / 2, "font-family": "Petaluma", "font-size": 16 }, g, ""))
+}
+
+function drawBarline(svg, x, y1, y2, kind) {
+  if (kind === "double") {
+    el("line", { x1: x - 3, x2: x - 3, y1, y2, stroke: "#111", "stroke-width": 1.2 }, svg)
+    el("line", { x1: x, x2: x, y1, y2, stroke: "#111", "stroke-width": 1.2 }, svg)
+  } else if (kind === "final") {
+    el("line", { x1: x - 5, x2: x - 5, y1, y2, stroke: "#111", "stroke-width": 1.2 }, svg)
+    el("line", { x1: x - 1.5, x2: x - 1.5, y1, y2, stroke: "#111", "stroke-width": 3 }, svg)
+  } else el("line", { x1: x, x2: x, y1, y2, stroke: "#111", "stroke-width": 1.2 }, svg)
+}
+
+function drawRhythm(svg, events, barX, mid, ties, barW) {
+  const inner = barW - 2 * BAR_PAD - 6
+  const xOf = (b) => barX + BAR_PAD + 7 + (b / 4) * inner
+  const g = el("g", { class: "rhythm-lane" }, svg)
+  const stemTop = mid - 17
+  const notes = []
+  for (const e of events) {
+    const x = xOf(e.beat)
+    if (e.rest) {
+      const glyph = e.d >= 2 ? "" : e.d === 1 ? "" : ""
+      el("text", { x: x - 4, y: mid + (e.d >= 2 ? -1 : 0), "font-family": "Petaluma", "font-size": 16, class: "rhythm-rest" }, g, glyph)
+      continue
+    }
+    const pts = `${x - 5},${mid + 4} ${x - 1.5},${mid + 4} ${x + 5},${mid - 4} ${x + 1.5},${mid - 4}`
+    el("polygon", { points: pts, fill: e.d >= 2 ? "#fff" : "#111", stroke: "#111", "stroke-width": e.d >= 2 ? 1.2 : 0, class: "rhythm-slash" }, g)
+    if (e.d !== 1 || e.stem) el("line", { x1: x + 4.6, x2: x + 4.6, y1: mid - 3.5, y2: stemTop, stroke: "#111", "stroke-width": 1.1 }, g)
+    if (e.art) el("text", { x: x - 4, y: mid + 13, "font-family": "Petaluma", "font-size": 16, class: `rhythm-art rhythm-art--${e.art}` }, g, e.art === "marcato" ? "" : "")
+    notes.push({ ...e, x })
+    if (e.tie) ties.out = { x: x + 2, y: mid + 6 }
+    if (e.tieIn && ties.out) {
+      const a = ties.out, bx = x - 3
+      el("path", { d: `M${a.x},${a.y} Q${(a.x + bx) / 2},${a.y + 8} ${bx},${a.y}`, fill: "none", stroke: "#111", "stroke-width": 1.3, class: "rhythm-tie" }, g)
+      ties.out = null
+    }
+  }
+  // eighths: beam pairs that start on a beat, flag the rest
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i]
+    if (n.d !== .5) continue
+    const nx = notes[i + 1]
+    if (Number.isInteger(n.beat) && nx && nx.d === .5 && nx.beat === n.beat + .5) {
+      el("rect", { x: n.x + 4, y: stemTop, width: nx.x - n.x + 1.2, height: 3, fill: "#111", class: "rhythm-beam" }, g)
+      i++
+    } else {
+      el("text", { x: n.x + 4.1, y: stemTop, "font-family": "Petaluma", "font-size": 16, class: "rhythm-flag" }, g, "")
+    }
+  }
+}
+
+function render() {
+  const host = document.getElementById("chart-host")
+  host.innerHTML = ""
+  if (view === "full") {
+    host.innerHTML = '<div class="full-note">Full view is today’s editor layout, unchanged. Slashes, stave and print-size chords; same as PDF.</div>'
+    return
+  }
+  // layout pass: systems of 4 bars, lane only where a bar has visible rhythm
+  const systems = []
+  SECTIONS.forEach((s, si) => {
+    for (let i = 0; i < s.bars.length; i += 4) {
+      const raw = s.bars.slice(i, i + 4).map((c, k) => ({ chords: Array.isArray(c) ? c : [c], rhythm: s.rhythm && s.rhythm[i + k] }))
+      const lane = raw.some((b) => hasRhythm(b.rhythm))
+      const bars = raw.map((b) => ({ chords: b.chords, events: lane ? withBeats(b.rhythm) : [] }))
+      systems.push({ mark: i === 0 ? s.mark : null, keySig: systems.length === 0, bars, lane, sectionEnd: i + 4 >= s.bars.length, last: si === SECTIONS.length - 1 && i + 4 >= s.bars.length })
+    }
+  })
+  let h = HEADER_H
+  systems.forEach((s) => { s.y = h; h += ROW_H + (s.lane ? LANE_H : 0) + SYS_GAP })
+  const svg = el("svg", { viewBox: `0 0 ${W} ${h + 6}`, class: "chart-svg chart--compact" }, host)
+  el("rect", { x: 0, y: 0, width: W, height: h + 6, fill: "#fff" }, svg)
+  el("text", { x: W / 2, y: 24, "text-anchor": "middle", "font-family": "PetalumaScript", "font-size": 22, class: "chart-title" }, svg, "A Fine Romance")
+  el("text", { x: M, y: 46, "font-family": "PetalumaScript", "font-size": 14, class: "chart-style" }, svg, "(Medium Swing)")
+  el("text", { x: W - M, y: 46, "text-anchor": "end", "font-family": "PetalumaScript", "font-size": 14, class: "chart-composer" }, svg, "Jerome Kern")
+
+  const ties = { out: null }
+  systems.forEach((s) => {
+    const top = s.y, rowBottom = top + ROW_H, bottom = rowBottom + (s.lane ? LANE_H : 0)
+    const g = el("g", { class: "system-compact" }, svg)
+    const stub = s.keySig ? KEY_W : 0
+    const barW = (W - 2 * M - stub) / 4
+    if (s.keySig) drawKeyStub(g, M, top + ROW_H / 2 + 4)
+    if (s.mark) {
+      el("rect", { x: M, y: top - 11, width: 14, height: 15, fill: "#111", class: "rehearsal-box" }, g)
+      el("text", { x: M + 7, y: top + 1, "text-anchor": "middle", fill: "#fff", "font-family": "Poppins", "font-weight": 600, "font-size": 12 }, g, s.mark)
+    }
+    s.bars.forEach((b, k) => {
+      const x = M + stub + k * barW
+      drawBarline(g, x, top + 4, bottom - 4, k === 0 && s.mark ? "double" : "single")
+      const inner = barW - 2 * BAR_PAD
+      b.chords.forEach((c, ci) => drawChord(g, c, x + BAR_PAD + 1 + ci * (inner / b.chords.length), top + 36))
+      if (b.events.length) drawRhythm(g, b.events, x, rowBottom + 18, ties, barW)
+    })
+    drawBarline(g, W - M, top + 4, bottom - 4, s.last ? "final" : s.sectionEnd ? "double" : "single")
+  })
+}
+
+document.querySelectorAll(".view-toggle-btn").forEach((b) => b.onclick = () => {
+  view = b.dataset.view
+  document.querySelectorAll(".view-toggle-btn").forEach((x) => x.classList.toggle("is-active", x === b))
+  render()
+})
+document.fonts.ready.then(render)
+render()
+</script>
+</body>
+</html>

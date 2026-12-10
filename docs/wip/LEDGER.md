@@ -5,12 +5,14 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0027
+Next ID: 0028
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0027 | Mobile compact view | blocked | 0026 (#27) must merge first, then dispatch T1 | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
+| 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
 
@@ -94,6 +96,12 @@ Last health scan: 2026-12-08
 - 2026-12-10 0026 dispatched to codex/gpt-6.2-sol high. The isolated T3 worktree owns the shared score and PDF rendering proof.
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
+
+- 2026-12-11 0027 approved and planned. Operator decisions: header-bar Compact/Full switch, Full by default everywhere, clef and key on the first line and at key changes only, systems with any non-quarter rhythm show their full slash row with stemless plain quarters, stemmed quarter hits kept, lyrics hidden by default behind a toggle, compact jazz symbols with a Stock setting, and a best-effort Wake Lock in the PWA. Dispatch is held until 0026 merges.
+
+- 2026-12-10 0027 drafted — operator asked for a mobile Compact view modelled on an iReal Pro *A Fine Romance* screenshot. It targets four bars per system, hides plain quarter slashes, keeps meaningful rhythm (marcato wedge first), and enlarges chord symbols, behind a Compact/Full toggle. No implementation dispatched.
+
+- 2026-12-10 0025 drafted — operator requested optional chord groups with brackets attached to their first and last symbols, shown above or visually lighter than the primary changes. The *April Showers* example exercises concurrent primary and optional onsets. No implementation dispatched.
 
 - 2026-12-10 0024 merged and closed — squashed approved, green `963327c` as `84b08a1` under the operator’s green-merge instruction. Fresh merged-main verification passed 266 tests, and application and runner files match the independently browser- and PDF-tested head.
 
