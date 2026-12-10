@@ -1,3 +1,4 @@
+import type { ChordChart } from "../../schema"
 import { computeLayout } from "../engine"
 import { ensureFontsReady } from "../fontReady"
 import { layoutConfig, layoutFixtures } from "./fixtures"
@@ -7,16 +8,11 @@ const screenWidths = [320, 390, 768, 1280]
 const printWidth = 595.28 - 2 * 36
 const widePrintWidth = 595.28 - 2 * 18
 
-const fontFamilies = ["Petaluma", "PetalumaScript", "PetalumaText"]
-
-export async function run() {
-  for (const family of fontFamilies) {
-    const [font] = await document.fonts.load(`16px "${family}"`, "A0\uE030")
-    if (font?.status !== "loaded") throw new Error(`${family} did not load`)
-  }
+export async function run(notationDisplay?: ChordChart["meta"]["notationDisplay"]) {
   await ensureFontsReady()
 
-  return Object.entries(layoutFixtures()).flatMap(([name, chart]) => {
+  return Object.entries(layoutFixtures()).flatMap(([name, fixture]) => {
+    const chart = notationDisplay ? { ...fixture, meta: { ...fixture.meta, notationDisplay } } : fixture
     const barIds = chart.sections.flatMap(({ measures }) => measures.map(({ id }) => id))
     const configs = [
       ...screenWidths.map((width) => [String(width), layoutConfig(chart, width)] as const),
