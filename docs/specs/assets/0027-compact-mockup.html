@@ -62,7 +62,7 @@ body { margin:0; background:var(--bg); font-family:Poppins, system-ui, sans-seri
 const NS = "http://www.w3.org/2000/svg"
 const W = 390, M = 6, KEY_W = 36, BAR_PAD = 3
 const BAR_W = (W - 2 * M - KEY_W) / 4
-const ROW_H = 46, LANE_H = 34, SYS_GAP = 14, HEADER_H = 58
+const ROW_H = 46, LANE_H = 38, RHYTHM_GAP = 4, SYS_GAP = 14, HEADER_H = 58
 const ROOT_PX = 35, SUF_PX = 19, ACC_PX = 21, CHORD_GAP = 8
 const GLYPH = { o: "", "ø": "", "Δ": "", "-": "" }
 const ACC = { b: "", "#": "" }
@@ -178,11 +178,24 @@ function drawRhythm(svg, events, barX, mid, ties, barW) {
   const g = el("g", { class: "rhythm-lane" }, svg)
   const stemTop = mid - 17
   const notes = []
-  for (const e of events) {
-    const x = xOf(e.beat)
+  // Space rhythm by ink, not just by beat: each event's left/right extent (notehead,
+  // stem, flag, rest glyph) is measured, and a later event moves right until there is
+  // at least RHYTHM_GAP px of clear space. Rests are centred on their beat.
+  const restGlyph = (e) => e.d >= 2 ? "\uE4E4" : e.d === 1 ? "\uE4E5" : "\uE4E6"
+  const flagged = (e, i) => e.d === .5 && !e.rest && !(Number.isInteger(e.beat) && events[i + 1] && events[i + 1].d === .5 && !events[i + 1].rest) && !(events[i - 1] && events[i - 1].d === .5 && !events[i - 1].rest && Number.isInteger(events[i - 1].beat))
+  let prevRight = -Infinity
+  const placed = events.map((e, i) => {
+    let left, right
+    if (e.rest) { const w = measure(restGlyph(e), "Petaluma", 16).w; left = w / 2; right = w / 2 }
+    else { left = 5; right = flagged(e, i) ? 4.6 + measure("\uE240", "Petaluma", 16).w : 5.2 }
+    const x = Math.max(xOf(e.beat), prevRight + RHYTHM_GAP + left)
+    prevRight = x + right
+    return { ...e, x, left }
+  })
+  for (const e of placed) {
+    const x = e.x
     if (e.rest) {
-      const glyph = e.d >= 2 ? "" : e.d === 1 ? "" : ""
-      el("text", { x: x - 4, y: mid + (e.d >= 2 ? -1 : 0), "font-family": "Petaluma", "font-size": 16, class: "rhythm-rest" }, g, glyph)
+      el("text", { x: x - e.left, y: mid + (e.d >= 2 ? -1 : 0), "font-family": "Petaluma", "font-size": 16, class: "rhythm-rest" }, g, restGlyph(e))
       continue
     }
     const pts = `${x - 5},${mid + 4} ${x - 1.5},${mid + 4} ${x + 5},${mid - 4} ${x + 1.5},${mid - 4}`
@@ -267,7 +280,7 @@ function render() {
         const cx = Math.max(x + BAR_PAD + 2 + ci * (inner / b.chords.length), prevEnd + CHORD_GAP)
         prevEnd = cx + drawChord(g, c, cx, top + 36)
       })
-      if (b.events.length) drawRhythm(g, b.events, x, rowBottom + 18, ties, barW)
+      if (b.events.length) drawRhythm(g, b.events, x, rowBottom + 22, ties, barW)
     })
     drawBarline(g, W - M, top + 4, bottom - 4, s.last ? "final" : s.sectionEnd ? "double" : "single")
   })
