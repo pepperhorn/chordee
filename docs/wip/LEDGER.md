@@ -5,13 +5,14 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0028
+Next ID: 0029
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | blocked | 0026 (#27) must merge first, then dispatch T1 | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
+| 0028 | Route layout through Pretext | dispatched | lead: delegate | — | `orch/0028-pretext-layout` | — | — | — | [Spec](../specs/0028-pretext-layout.md) | [Plan](../plans/0028-pretext-layout.md) | [Dispatch](../handoffs/2026-12-11-0028-pretext-layout--lead-to-codex.md) | 2026-12-11 |
+| 0027 | Mobile compact view | blocked | 0026 (#27) and 0028 must merge first, then re-plan T1 on the Pretext engine | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
@@ -59,7 +60,7 @@ Next ID: 0028
 | S07 | Test coverage | Add component coverage for the unavailable and empty states and the post-revoke refresh. | `src/components/library/Library.tsx`; #9 fixture tests cover the plugins, not rendered behavior | M | Verify what an owner actually sees | PR #9 review | new |
 | S08 | Rendering | Remove reserved editor bar-action spacing from browser print layout. | PR #11 review reproduced a gap after each section in Ctrl+P; PDF export is unaffected. | S/M | Keeps browser print as compact as exported PDF | PR #11 review | new |
 | S09 | Compatibility | Share the HTTP-safe chart UUID helper with factory Library and missing-ID parsing. | `src/lib/library/factoryLibraryPlugin.ts` and `src/lib/schema.ts` still use the secure-context UUID API. | S | Avoids the same failure in other plain HTTP preview journeys | PR #11 review | done → 0010 |
-| S10 | Stack | Route layout measurement and line breaking through Pretext, as the rebuild intended. No commit has ever imported it: the initial commit `3b50fb5` (2026-04-08) shipped a Canvas `measureText` fallback with a TODO, and the engine has always broken lines with its own greedy loop. `^0.0.4` pins 0.0.4, which has no `rich-inline`. Pretext 1.0.0 exports `./rich-inline`. | `src/lib/layout/cache.ts:31` TODO (unchanged since `3b50fb5`); `src/lib/layout/engine.ts:273` `breakIntoLines`; `git log -S prepareWithSegments` finds only `3b50fb5`; `npm view @chenglou/pretext` shows 1.0.0 | M | Delivers the rebuild's core premise; segment-aware measurement for stacked compact chords | 0027 mockup review | new |
+| S10 | Stack | Route layout measurement and line breaking through Pretext, as the rebuild intended. No commit has ever imported it: the initial commit `3b50fb5` (2026-04-08) shipped a Canvas `measureText` fallback with a TODO, and the engine has always broken lines with its own greedy loop. `^0.0.4` pins 0.0.4, which has no `rich-inline`. Pretext 1.0.0 exports `./rich-inline`. | `src/lib/layout/cache.ts:31` TODO (unchanged since `3b50fb5`); `src/lib/layout/engine.ts:273` `breakIntoLines`; `git log -S prepareWithSegments` finds only `3b50fb5`; `npm view @chenglou/pretext` shows 1.0.0 | M | Delivers the rebuild's core premise; segment-aware measurement for stacked compact chords | 0027 mockup review | accepted → 0028 |
 | S10 | Playback | Prevent the extra low root from retriggering a fitted guitar note with Bass off. | PR #13 fixes the duplicate MIDI 48 on C13 and adds a sampler regression. | S | Removes a duplicate bass attack in written voicings | Browser audit | done → 0012 |
 | S11 | Playback | Resolve B-sharp as the proper C pitch in the note resolver. | Browser keypad can write B# but sends no sampler notes. The same issue exists before PR #13. | S | Play valid enharmonic spellings | Browser audit | done → 0020 |
 | S12 | Rendering | Keep the opening meter inside the narrow chart. | On a fresh 390px score, the 4/4 glyph bounds start at x=-1.30 CSS px in an unscrolled chart. | S/M | Avoids left-edge clipping | Browser audit | new |
@@ -97,6 +98,8 @@ Last health scan: 2026-12-08
 - 2026-12-10 0026 dispatched to codex/gpt-6.2-sol high. The isolated T3 worktree owns the shared score and PDF rendering proof.
 
 - 2026-12-10 0026 approved for a rendering-only fix. Codex Sol high will own the April Showers ending regression across editor and PDF.
+
+- 2026-12-11 0028 specced, planned and dispatched. The operator chose to wire in Pretext 1.0.0 before compact view. It must not break Full or print layout (identical lines, ≤0.5 px). 0027 now waits on 0028.
 
 - 2026-12-11 0027 approved and planned. Operator decisions: header-bar Compact/Full switch, Full by default everywhere, clef and key on the first line and at key changes only, systems with any non-quarter rhythm show their full slash row with stemless plain quarters, stemmed quarter hits kept, lyrics hidden by default behind a toggle, compact jazz symbols with a Stock setting, and a best-effort Wake Lock in the PWA. Dispatch is held until 0026 merges.
 
