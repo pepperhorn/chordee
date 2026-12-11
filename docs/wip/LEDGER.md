@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | blocked | human: choose the width policy for the 320 px case (0.75× floor needs 247 px, only 221 px is available) | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/e7e666960ce217c228b641eadf1135d504263124/docs/handoffs/2026-12-11-0033-oversized-auto-bar--codex-to-lead.md) | 2026-12-11 |
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child (0033 fix1, resuming implementer) | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Answers](docs/handoffs/2026-12-12-0033-oversized-auto-bar-answers--lead-to-codex.md) | 2026-12-12 |
 
 ## Done / closed
 
@@ -101,11 +101,13 @@ Next ID: 0034
 | S42 | Layout | Optional row: edge windows are computed at 0.75×, so one edge-aligned symbol condenses its whole tier even when there is free space. Compute `centerMin`/`centerMax` from the actual scale. | `src/lib/layout/optionalRow.ts:119-126`; visible on the AC2 Compact 360 top tier | S | Optional chords at full width where space allows | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
 | S43 | Rendering | Optional onset guide is shallow and reads as an underline. Use a short tick or hook at the anchor. | `src/components/chord-chart/OptionalChordRow.tsx:27-31` | S | Guides read as pointers | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
 | S44 | Layout | An optional symbol wider than the whole system is dropped silently (only an SVG `<desc>`). Show a truncated placeholder. | `src/lib/layout/optionalRow.ts:169-171` | S | No silent data loss | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
+| S45 | Layout | Operator rule "never scroll" (2026-12-12): 0031's zoom above the fit scale (for example 150% with a fixed count) still scrolls sideways. Reflow, or cap the zoom at the fit width, so the chart never scrolls horizontally. | [0031 r2 suggestion 2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982); `src/components/chord-chart/ChartContainer.tsx:161` | S/M | Enforces the operator's no-scroll rule | Operator, 2026-12-12 | new |
 
 Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 Operator chose "Scale that line" for 0033: when 0.75× can't fit, the oversized bar's system scales uniformly. Operator rule: "Never scroll", so the chart never scrolls sideways. Answers handoff committed and implementer resumed. S45 logged, because 0031's zoom above the fit scale still scrolls.
 - 2026-12-11 0033 returned blocked (docs-only draft PR #35 at `e7e6669`). At 320 px the dense bar needs 247.28 px of beat space at 0.75× but has 220.80 px, so it would need 0.619×. At 390 px it fits (290.80 px available). Asked the human to choose the width policy.
 - 2026-12-11 0033 dispatched as a quick item to codex/gpt-6.2-sol (high). Lead decisions in the handoff, for the oversized Auto bar's row on screen only: wrap the lyric via Pretext, then use min-width distribution, then condense chords to no less than 0.75×; otherwise report blocked. Print, explicit counts and Compact are unchanged.
 - 2026-12-11 0025 merged and closed: r3 approved at `aae8b07`, CI green, squashed as `437e485`. Merged-main verify passed (374 tests). r3's non-blocking polish items are logged as S42–S44. 0033 is unblocked and set to proposed, for the lead to spec.
