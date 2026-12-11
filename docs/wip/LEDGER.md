@@ -12,13 +12,13 @@ Next ID: 0034
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0025 | Bracketed optional chord changes | dispatched | child `node:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | codex/gpt-6.2-sol | `orch/0025-bracketed-optional-changes` | — | T3 | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Dispatch](../handoffs/2026-12-11-0025-bracketed-optional-changes--lead-to-codex.md) | 2026-12-11 |
-| 0032 | [quick] Dynamic input iOS focus zoom | in-review | review `node:delegated-task:command%3Amcp%3Ad9c562c9-4478-4c5d-8336-a4f86aa4de03%3Adelegate-task%3A0032-review-r2` | codex/gpt-6.2-sol | `orch/0032-dynamic-input-ios-zoom` | [#33](https://github.com/pepperhorn/chordee/pull/33) | `t3-84bb8447-bf5b2ab3c577438c` | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0032-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/6071b2c29c29b728767117cd3bf51d989f842966/docs/handoffs/2026-12-11-0032-dynamic-input-ios-zoom--codex-to-lead.md) | 2026-12-11 |
 | 0033 | Oversized Auto bar overlaps chords (S40) | blocked | after 0025 merges (layout ownership), then spec as quick or normal | — | — | — | — | — | — | — | — | 2026-12-11 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0032 | [quick] Dynamic input iOS focus zoom | [#33](https://github.com/pepperhorn/chordee/pull/33) | `8239005` | Merged under the operator's "merge anything green". [r2 approved](https://github.com/pepperhorn/chordee/pull/33#pullrequestreview-6295889162) and green at `6071b2c`. Merged-main verify passed (349 tests). Not checked on a physical iPhone. |
 | 0031 | Bars per line: honour explicit counts, opinionated auto | [#32](https://github.com/pepperhorn/chordee/pull/32) | `8e45717` | Operator approved. [r2 approved](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) and green at `eb1673b`. Pretext drives all packing. Explicit counts scale uniformly; zoom multiplies on top. Print parity zero drift, PDFs byte-identical. Merged-main verify passed (349 tests). No Safari or iPhone check. |
 | 0029 | Mid-chart key signature changes | [#30](https://github.com/pepperhorn/chordee/pull/30) | `78fbe2c` | Operator approved. [r2 approved](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294448496) and green at `4ef8254`. Key signature only; spelling, Nashville and playback stay on `meta.key`. Merged-main verify passed (345 tests). No live-share, Safari or device check. |
 | 0030 | [quick] Compact digit gap after root | [#31](https://github.com/pepperhorn/chordee/pull/31) | `f7ad30c` | Operator approved. [Approved](https://github.com/pepperhorn/chordee/pull/31#pullrequestreview-6294170578) and green at `b466f66`. Also gives Stock symbols a 60% suffix. Merged-main verify passed (345 tests). |
@@ -103,6 +103,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-11 0032 merged and closed: r2 approved at `6071b2c`, CI green, squashed as `8239005` per "merge anything green". Merged-main verify passed (349 tests). Reviewer note: the fixed `w-20` input width shows only a few characters at 48 px (non-blocking).
 - 2026-12-11 0032 fix returned at `6071b2c`: input box sizes from the font (58 px at 2X-Large), aligned, 16 px floor kept, 349 tests. Review r2 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-11 Operator standing instruction for this session: "Merge anything green". It covers PRs with an approve verdict at the current head and all checks passing, regardless of size. It applies to 0032 (#33) and 0025 once green; still merge only at the reviewed SHA.
 
