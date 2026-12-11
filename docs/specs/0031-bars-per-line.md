@@ -39,6 +39,10 @@ Compact keeps its own target of 4 and ignores the bars-per-line setting. Its fal
 - the chord-to-chord ink gap within a bar is at least the 0027 minimum, so `Am7b5` and `D7` never touch
 - fit is decided on measured ink, not estimates
 
+### Also fix (S38, S39)
+- On screen, a section header must align with its line's first barline when the line opens with a time signature, including in a changed key.
+- A mid-line time-signature change must not overlap the previous bar's last slash.
+
 ### Print and PDF
 Unchanged. `breakPrintLines` and its `allowScaling` behaviour are out of scope.
 
