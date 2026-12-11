@@ -12,7 +12,7 @@ Next ID: 0031
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0029 | Mid-chart key signature changes | dispatched | child `node:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | codex/gpt-6.2-sol | `orch/0029-mid-chart-key-signature` | — | T3 | `thread:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Dispatch](../handoffs/2026-12-11-0029-mid-chart-key-signature--lead-to-codex.md) | 2026-12-11 |
-| 0030 | [quick] Compact digit gap after root | dispatched | lead: delegate | — | `orch/0030-compact-digit-gap` | — | — | — | — | — | [Dispatch](../handoffs/2026-12-11-0030-compact-digit-gap--lead-to-codex.md) | 2026-12-11 |
+| 0030 | [quick] Compact digit gap after root | dispatched | child `node:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Adelegate-task%3A0030-impl-r1` | codex/gpt-6.2-sol | `orch/0030-compact-digit-gap` | — | T3 | `thread:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Adelegate-task%3A0030-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-11-0030-compact-digit-gap--lead-to-codex.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0029 merges (shares schema, engine and renderer); then plan and dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
 
 ## Done / closed
