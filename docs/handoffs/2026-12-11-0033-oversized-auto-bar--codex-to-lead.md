@@ -1,38 +1,47 @@
 # Handoff: 0033 — Oversized Auto bar (codex → lead)
 
-- **Date:** 2026-12-11
+- **Date:** 2026-12-12
 - **Type:** return
-- **Ledger:** 0033 · [Dispatch and receiver ack](2026-12-11-0033-oversized-auto-bar--lead-to-codex.md)
-- **Outcome:** blocked at the 0.75× floor
-- **Branch:** `orch/0033-oversized-auto-bar`
-- **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-c4ad73d8-1d53b94fda67982a`
-- **Base:** `d8e75d4d2e3ca90eb13147d1b8f8ed155f9a1481` · **Receiver ack:** `933394a`
-- **Compared main:** `d2ecad677ba3c1b2f424febf3c660bd97acabb17` (only the ledger differs from the dispatch base)
-- **Port:** 5530
+- **Ledger:** 0033 · [Dispatch and receiver ack](2026-12-11-0033-oversized-auto-bar--lead-to-codex.md) · [Operator decision](2026-12-12-0033-oversized-auto-bar-answers--lead-to-codex.md)
+- **Outcome:** done, pending cross-model review
+- **Branch:** `orch/0033-oversized-auto-bar` · **PR:** [#35](https://github.com/pepperhorn/chordee/pull/35)
+- **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-c4ad73d8-1d53b94fda67982a` · **Preview port:** 5530
+- **Compared main:** `c8c03bbb59fc443826ae8b396cdc86d7f9530946`
+- **Implementation:** `9443daaad6dc7783ddec3a50a74f3d67d70633a0` · **Verified tree with snapshots:** `4a39fea6a3653e172144c0cb3e77e4e1ef7e79f2`
 
 ## Goal and scope
 
-Fit an oversized Full Auto bar on screen without chord or lyric overlap. The dispatch calls for wrapping within each beat, retaining existing minimum widths, then condensing chord ink no further than 0.75×. It says to stop if that floor cannot fit. Only the two handoffs changed. Explicit counts, Compact, print, PDF and editing code are untouched.
+An oversized Full Auto system wraps its lyrics inside their beats, then fits its chord ink and preserves edit targets. At the 0.75× chord floor, the layout scales the whole system if its width still exceeds the available space. The previous measurement and blocker remain in branch commit `e7e6669`. Explicit counts, Compact and print keep their existing layout paths.
 
 ## Proof of done
 
-Imported the three existing dense fixtures in the running Full Auto editor in Chromium 156.0.8078.4. Used 320 × 844 and 390 × 844 CSS px viewports at DPR 2 with mobile touch enabled. Blocked external requests and waited for local fonts. Measured rendered text ink with Canvas metrics in each SVG text element's computed font and mapped it with the element's screen transform. The same-font measurement includes the local sans-serif fallback for Nashville.
+Imported the three dense fixtures in Full Auto in Chromium 156.0.8078.4 at DPR 2 with touch enabled. The browser check maps Canvas ink bounds through SVG transforms to compare chords, lyrics and the following system. The check exits 1 on main, where all six 320 px and 390 px chord-gap assertions fail, and exits 0 on the candidate.
 
-| Fixture | Chord gap, 320 px | Chord gap, 390 px | Beat width needed at 0.75× | Widest feasible scale at 320 px |
+| Fixture | 320 px system scale | 320 px chord gap, main → candidate | 390 px chord squeeze | 390 px chord gap, main → candidate |
 | --- | ---: | ---: | ---: | ---: |
-| dense-chords | −42.33 px | −26.90 px | 247.28 px | 0.619× |
-| dense-both (chord lane) | −42.33 px | −26.90 px | 247.28 px | 0.619× |
-| dense-nashville | −52.67 px | −39.13 px | 243.69 px | 0.634× |
+| dense-chords | 0.88724× | −42.33 → 11.98 px | 0.94440× | −26.90 → 15.44 px |
+| dense-both | 0.88724× | −42.33 → 11.98 px | 0.94440× | −26.90 → 15.44 px |
+| dense-nashville | 0.89674× | −52.67 → 7.87 px | 0.96274× | −39.13 → 9.56 px |
 
-The beat area is 220.80 px at 320 px and 290.80 px at 390 px after padding, the opening signature and repeat-bar edges. The longest lyric word uses 51.78 px of ink, or 59.78 px with the lyric's current 8 px inset. Two empty beats add 24 px. The equal-width eighth-note slots in `engine.ts` use twice the widest centered chord box plus two 6 px slot allowances. In Chords and Both, that is `2 × (0.75 × 101 + 6) + 59.78 + 24 = 247.28 px`. At 320 px this is 26.48 px wider than the beat budget. Removing both the chord and lyric allowances would still require 227.28 px with equal slots. Unequal slots alone would still need 232.28 px at 0.75× with the existing allowances.
+- **Fit and height.** At 320 px the chord squeeze is 0.75× before uniform scaling. At 390 px each system is at 1×. The bar's lyric renders as four lines inside the beat in all six cases. The line-to-line lyric gap is at least 1.97 px, and the following system starts at least 10.72 px below the resized system. The six SVGs and scroll containers have zero horizontal overflow. At 320 px, Chords also fits at 90%, 100% and 110% Full Auto zoom.
+- **Scale below 0.5.** After importing the Chords fixture, resize to 180 px. The row renders at 0.37353×, with 5.04 px of clearance between its chords and zero horizontal overflow. The unit test also exercises the floor at a 100 px layout width.
+- **Editing.** Tap each of the two primary chords at 320 px in all three fixtures. Each tap selects the tapped slot and opens its inline input. Across six taps the largest centre offset is 0.132 px, the largest top offset is 1.012 px and the minimum computed font is 16 px. Enter writes `Dm7` or Nashville `2m7` to the selected second slot. Browser emulation verifies the computed size, with physical iOS device behavior pending.
+- **Unit tests.** Cover Pretext wrapping with preserved spaces, full-size fit after wrapping, condensing before system scaling, scale and slot-coordinate math, and scaled height with an optional row. Astro, docs, PWA and all 380 Vitest tests passed after orch-deslop.
+- **Parity.** 69 standard and Fine Romance cases pass at 0.00000 px difference against the refreshed baseline. Only `dense-{chords,both,nashville}` at 320 and 390 changed. Their bar assignments stay `1 / 2,3 / 4` at 320 and `1 / 2,3,4` at 390. Geometry changes are confined to the oversized row and the subsequent vertical offsets. Against a clean main archive, the optional-row runner matches all other 84 Full, Compact and print hashes and all 90 bar assignments. The existing 0031 review browser runner also passes, including Fixed 3/4 selection and input.
+- **Print and PDFs.** All 30 print snapshots match exactly. Export Autumn Leaves and the meter study in both previews at a fixed 2026-12-11 00:00 UTC clock. Both PDF files match main byte for byte. The SHA-256 values are `6142a94fd18780383ed107ddd78972728a8123819540a215413ace6fd3a249dc` and `be659195527f75a0ac84dd4ecff36736322b8ccc73dd64930602429284d6b885`, respectively.
 
-| Criterion | Result |
-| --- | --- |
-| No overlap or overflow | The nonnegative chord-gap assertion failed in all six base cases. The first lyric also reaches 331.41 px on the 320 px Chords and Both charts. There is no implementation candidate to pass the assertion. |
-| Lyric wrap and height | Not implemented. The calculation already budgets only the longest word, so further wrapping at word boundaries cannot recover the missing width. |
-| Condensing floor | Blocked. The 320 px Chords fixture alone would require 0.619× with the existing grid. No below-floor transform or synthetic candidate test was added. |
-| Nothing else moves | 69 standard and Fine Romance snapshots and 30 print snapshots have zero drift. No parity cases changed. All 90 Full, Compact and print optional-row snapshots match the main archive. With both preview clocks set to 2026-12-11 00:00 UTC, the downloaded Autumn Leaves PDF (144,232 bytes) and meter-study PDF (231,347 bytes) match main byte for byte. |
-| Editing still works | No slot geometry or editor code changed. Post-fix hit-testing could not be checked without a candidate. |
+## Decisions made
+
+- Keep the original Auto row assignment. For an oversized singleton, measure the centered chord ink in the rendered fonts. Use the longest unbreakable lyric word for its beat minimum and let Pretext lay out the lines at the allocated beat width. Move dynamics below the last lyric line and reserve the extra height on this system.
+- Preserve equal subdivision slots. Pick the widest chord scale whose beat minimums fit. If the 0.75× minimum still exceeds the bar area, apply the ratio of available width to required width to the system group. Include the opening staff's left extension in the reserve so its ink stays inside the chart. At a width smaller than the opening reserves alone, fit the full system width from the left edge.
+- Keep bar and beat geometry local to the SVG system. Store the rendered dimensions in the position map, scale optional-row height with its system, and anchor the inline input to the transformed SVG slot. Use layout zoom below 100% in Full Auto to avoid the unscaled CSS transform box creating horizontal scroll. Fixed-count zoom above fit remains ledger item S45.
+
+## Files changed
+
+- Layout and font inputs — `src/lib/layout/{engine,cache,types,optionalRow}.ts`, `src/lib/useChartLayout.ts`.
+- SVG and input — `src/components/chord-chart/{BeatSlotGroup,ChartContainer,ChartSVG,ChordInput,ChordSymbol}.tsx`.
+- Checks and snapshots — `src/lib/layout/{cache,screenPacking}.test.ts`, `src/lib/layout/parity/canvas-baseline.json`, `scripts/check-oversized-auto-bar.mjs`.
+- Dispatch receiver ack and this return handoff.
 
 ## Verify with
 
@@ -40,20 +49,17 @@ The beat area is 220.80 px at 320 px and 290.80 px at 390 px after padding, the 
 export PATH="$HOME/.nvm/versions/node/v22.23.5/bin:$PATH"
 npm ci --legacy-peer-deps
 npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
-export CHORDEE_BROWSER_MODULES=/tmp/chordee-0028-runner.iVB1D7/node_modules
+export CHORDEE_BROWSER_MODULES=/tmp/chordee-0033-r1/runner/node_modules
 node scripts/layout-parity/snapshot.mjs
 node scripts/layout-parity/snapshot.mjs --romance
 node scripts/layout-parity/snapshot.mjs --print-only
 node scripts/layout-parity/snapshot.mjs --romance --print-only
+# Serve the candidate and a main archive on ports 5530 and 5531.
 npm run dev -- --host 0.0.0.0 --port 5530
+# Run these in another terminal with CHORDEE_BROWSER_MODULES set.
+CHORDEE_BROWSER_ORIGIN=http://localhost:5531 node scripts/check-oversized-auto-bar.mjs
+node scripts/check-oversized-auto-bar.mjs
+node scripts/check-oversized-auto-bar.mjs --pdf
 ```
 
-Use `layoutFixtures()` in `src/lib/layout/parity/fixtures.ts` to generate the fixture JSON and import it from the mobile Editor menu. For bar 1, sum the first four beats' `.slot-hit-area` widths after subtracting the 4 px hit tolerance from each slot. Compare the right ink edge of the first symbol with the left edge of the second. Local probe, geometry JSONL, PDF comparisons and verification logs are in `/tmp/chordee-0033-proof/`. The current branch passes Astro, docs, PWA and all 374 Vitest tests. Orch-deslop found only handoff prose to tighten, with no source diff to clean.
-
-## Open decision for lead
-
-Keep the 0.75× floor and authorize a second chord tier for the oversized bar, or change the width policy. A second tier would preserve chord legibility without changing the lyric's beat or the whole chart's margins. It needs explicit scope for the layout types and chord rendering, not just lyric rendering. Do not treat a green docs-only draft as a fix.
-
-## Known gotchas
-
-GBrain's `projects/chordee` records the separate Pretext screen and PDF paths and the earlier 0.75× floor for optional chords. The dispatch remains the source of truth for this task. No GBrain write.
+Local output is in `/tmp/chordee-0033-r1/`. Orch-deslop simplified the header anchor and lyric rendering and reviewed the tests and handoff prose before verification. GBrain's `projects/chordee` records the existing separation between screen and PDF layout and the 0.75× optional chord precedent. The dispatch and answers govern 0033.
