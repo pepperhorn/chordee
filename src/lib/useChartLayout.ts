@@ -25,7 +25,7 @@ export function useChartLayout(
 ): LayoutResult | null {
   const print = overrides?.print
   const glyphOverrides = useChartStore((s) => s.ui.glyphOverrides)
-  const showLyrics = useChartStore((s) => print ? s.ui.showLyrics : false)
+  const showLyrics = useChartStore((s) => s.ui.showLyrics)
   const showDynamics = useChartStore((s) => print ? s.ui.showDynamics : false)
   const chart = useChartStore((s) => s.chart)
   const storeFontConfig = useChartStore((s) => s.ui.fontConfig)
@@ -115,6 +115,14 @@ export function useChartLayout(
         lyric: Math.round(13 * lyricScale),
         dynamic: Math.round(12 * dynamicScale),
       } : DEFAULT_FONT_SIZES),
+      ...(!print && measuresPerLine === "auto" && {
+        screenLyricsVisible: showLyrics,
+        screenInkFonts: {
+          chord: `${Math.round(signatureMetrics.chordFontSize * chordScale)}px ${fontConfig.chord}, serif`,
+          lyric: `${Math.round(13 * lyricScale)}px ${fontConfig.lyric}, sans-serif`,
+          nashville: chart.meta.notationDisplay === "both" ? "500 14px Poppins, sans-serif" : `600 ${22 * chordScale}px Poppins, sans-serif`,
+        },
+      }),
       spacing: {
         ...DEFAULT_SPACING,
         chartPaddingX: print ? 10 : chartPaddingX,
@@ -152,7 +160,10 @@ export function useChartLayout(
     ? [`16px ${measureFonts.barlineFont}, Petaluma, Bravura, serif`, measureFonts.timeFont] : []
   const fontsKey = config && JSON.stringify(config.print
     ? [...Object.values(config.fonts), config.print.nashville, config.print.timeSignature, ...signatureFonts]
-    : [config.fonts.chord, config.fonts.lyric, ...signatureFonts])
+    : [...new Set([config.fonts.chord, config.fonts.lyric,
+        ...(config.screenInkFonts ? [config.screenInkFonts.chord, config.screenInkFonts.lyric] : []),
+        ...(config.screenInkFonts && config.notationDisplay !== "chords" ? [config.screenInkFonts.nashville] : []),
+        ...signatureFonts])])
   const fontsReady = useLayoutFontsReady(fontsKey)
   const layout = useMemo(() => config && fontsReady ? computeLayout(chart, config) : null, [chart, config, fontsReady])
   const [lastLayout, setLastLayout] = useState<LayoutResult | null>(null)

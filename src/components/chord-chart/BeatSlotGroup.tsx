@@ -74,6 +74,9 @@ function BeatSlotGroupImpl({
   // (see lib/layout/constants.ts → getStaveMetrics) so BarGroup and
   // BeatSlotGroup can never drift apart on stave geometry.
   const { chordBaseline, slashY, beamedY } = getStaveMetrics(chordScale)
+  const lyric = beat.lyric
+  const lyricWrap = lyric?.wrap
+  const extraLyricHeight = lyricWrap ? Math.max(0, lyricWrap.lines.length - 1) * lyricWrap.lineHeight : 0
 
   return (
     <g
@@ -110,6 +113,8 @@ function BeatSlotGroupImpl({
       {beat.slots.map((slot) => {
         const isSlotSelected = selection?.slotId === slot.slotId
         const hasChord = !!slot.chord
+        const chordTransform = beat.chordScaleX
+          ? `translate(${slot.width / 2 * (1 - beat.chordScaleX)}, 0) scale(${beat.chordScaleX}, 1)` : undefined
         const duration = slot.slash?.rhythm?.duration
         const covered = slot.slash?.rhythm?.covered
         const slotIsBeamed = duration ? beamLevels(duration) > 0 : isBeamed
@@ -181,6 +186,7 @@ function BeatSlotGroupImpl({
                 x={slot.width / 2}
                 y={chordBaseline}
                 centered
+                transform={chordTransform}
               />
             )}
 
@@ -190,6 +196,7 @@ function BeatSlotGroupImpl({
                 className={`nashville-number nashville-number--${slot.nashville.primary ? "primary" : "secondary"}`}
                 x={slot.width / 2}
                 y={slot.nashville.primary ? chordBaseline : chordBaseline + slot.nashville.y}
+                transform={chordTransform}
                 textAnchor="middle"
                 dominantBaseline="alphabetic"
                 fontFamily="Poppins, sans-serif"
@@ -250,17 +257,20 @@ function BeatSlotGroupImpl({
       ))}
 
       {/* Lyric — rendered first (above dynamics) */}
-      {showLyrics && beat.lyric && (
+      {showLyrics && lyric && (
         <text
           className="beat-lyric-text"
           x={4}
-          y={beat.lyric.y}
+          y={lyric.y}
           fontSize={Math.round(13 * lyricScale)}
           fontFamily={`${lyricFont}, sans-serif`}
           fill={lyricColor ?? "currentColor"}
           opacity={0.8}
+          style={lyricWrap ? { whiteSpace: "pre" } : undefined}
         >
-          {beat.lyric.text}
+          {lyricWrap ? lyricWrap.lines.map((text, i) => (
+            <tspan key={i} x={4} y={lyric.y + i * lyricWrap.lineHeight}>{text}</tspan>
+          )) : lyric.text}
         </text>
       )}
 
@@ -270,7 +280,7 @@ function BeatSlotGroupImpl({
           className="beat-dynamic-mark"
           data-dynamic={beat.dynamic}
           x={-5}
-          y={beat.lyric && showLyrics ? beat.lyric.y + Math.round(16 * lyricScale) : slashY + 28}
+          y={lyric && showLyrics ? lyric.y + extraLyricHeight + Math.round(16 * lyricScale) : slashY + 28}
           fontSize={Math.round(12 * dynamicScale)}
           fontStyle="italic"
           fontFamily={`${dynamicFont}, serif`}

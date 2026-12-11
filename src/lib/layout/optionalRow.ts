@@ -272,17 +272,21 @@ export function addOptionalRows(layout: LayoutResult, chart: ChordChart, config:
     })
     const y = line.y + offset
     let optionalRow: LayoutResult["lines"][number]["optionalRow"]
+    let extra = 0
     if (measured.length) {
       const last = bars[bars.length - 1]
       const canvasWidth = layout.contentWidth ?? config.containerWidth
       const systemWidth = config.print?.allowScaling ? Math.max(canvasWidth, last.x + last.width) : canvasWidth
-      const right = systemWidth - ROW_PAD
+      const { scale, originX } = line.transform ?? { scale: 1, originX: 0 }
+      const left = originX + (ROW_PAD - originX) / scale
+      const right = originX + (systemWidth - ROW_PAD - originX) / scale
       const clearance = primaryClearance(bars, config, fonts, bars.some((bar) => voltas.has(bar.measureId)))
-      optionalRow = placeRow(measured, ROW_PAD, right, clearance)
-      offset += optionalRow.height
+      optionalRow = placeRow(measured, left, right, clearance)
+      extra = optionalRow.height * scale
+      offset += extra
     }
     for (const bar of bars) offsets.set(bar.measureId, offset)
-    return optionalRow ? { ...line, y, height: line.height + optionalRow.height, optionalRow } : { ...line, y }
+    return optionalRow ? { ...line, y, height: line.height + extra, optionalRow } : { ...line, y }
   })
   const entries = layout.positionMap.entries.map((entry) => ({
     ...entry, rect: { ...entry.rect, y: entry.rect.y + (offsets.get(entry.target.measureId) ?? 0) },
