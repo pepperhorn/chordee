@@ -3,6 +3,7 @@ import type { LayoutResult, LayoutElement } from "@/lib/layout/types"
 import { BarGroup, CompactBarGroup } from "./BarGroup"
 import { SectionHeader } from "./SectionHeader"
 import { SlashTies } from "./SlashTie"
+import { OptionalChordRow } from "./OptionalChordRow"
 import { useChartStore } from "@/lib/store"
 import { RELATIVE_SIZE_SCALE, type FontConfig } from "@/lib/fonts"
 import { FontConfigOverrideProvider } from "@/lib/fontConfigContext"
@@ -54,6 +55,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
     ? { ...storeFc, ...fontConfigOverride }
     : storeFc
   const showSlashes = useChartStore((s) => s.ui.showSlashes)
+  const readOnly = useChartStore((s) => s.ui.readOnly)
   const setSelection = useChartStore((s) => s.setSelection)
   const setFocusField = useChartStore((s) => s.setFocusField)
 
@@ -209,17 +211,26 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
 
       {/* Chart body — offset by header height */}
       <g className="chart-body" transform={`translate(0, ${headerH})`}>
-        {layout.lines.map((line, i) => (
-          <g
-            key={i}
-            className={`chart-line ${compact && line.elements[0]?.type === "bar" ? "system-compact " : ""}${line.sectionId ? `chart-line--section-${line.sectionId.slice(0, 6)}` : ""}`}
-            data-line-index={i}
-            transform={`translate(0, ${line.y})`}
-          >
-            {line.elements.map((el) => renderElement(el, line.y, print, compact))}
+        {layout.lines.map((line, i) => {
+          const primaryY = line.y + (line.optionalRow?.height ?? 0)
+          const notation = <>
+            {line.elements.map((el) => renderElement(el, primaryY, print, compact))}
             {(compact || showSlashes) && line.ties && <SlashTies ties={line.ties} compactY={line.compactRhythmY} />}
-          </g>
-        ))}
+          </>
+          return (
+            <g
+              key={i}
+              className={`chart-line ${compact && line.elements[0]?.type === "bar" ? "system-compact " : ""}${line.sectionId ? `chart-line--section-${line.sectionId.slice(0, 6)}` : ""}`}
+              data-line-index={i}
+              transform={`translate(0, ${line.y})`}
+            >
+              {line.optionalRow ? <>
+                <g transform={`translate(0, ${line.optionalRow.height})`}>{notation}</g>
+                <OptionalChordRow row={line.optionalRow} interactive={!print && !compact && !readOnly} />
+              </> : notation}
+            </g>
+          )
+        })}
       </g>
 
       {/* Chart-level copyright + footer text — 20px below the bottom of the chord chart */}

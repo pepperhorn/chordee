@@ -16,6 +16,7 @@ import type {
   ChartMeta,
 } from "./schema"
 import { ChordChartSchema } from "./schema"
+import { optionalAfterEndpoint, optionalEditContext, optionalPastMeter, validOptionalGroups } from "./optionalGroups"
 import { pruneOrphanedVoltas, reallocateEndings, generateRepeatRegionId } from "./voltaState"
 import { validBarlineStylesAt, cycleBarlineStyle } from "./barlineValidation"
 import type { Barline as BarlineStyle } from "./schema"
@@ -225,6 +226,9 @@ export interface ChartState {
   setSlashDuration: (sectionId: string, measureId: string, beatId: string, slotId: string, duration?: SlashDuration) => void
   updateSlot: (sectionId: string, measureId: string, beatId: string, slotId: string, updates: Partial<BeatSlot>) => boolean
   setSlotChord: (sectionId: string, measureId: string, beatId: string, slotId: string, chord: Chord | null) => boolean
+  setOptionalChord: (sectionId: string, slotId: string, value: string, extend: boolean) => string | null
+  endOptionalGroup: (sectionId: string, slotId: string) => boolean
+  removeOptionalChord: (sectionId: string, slotId: string) => boolean
   setSlotNashville: (sectionId: string, measureId: string, beatId: string, slotId: string, nashvilleChord: NashvilleChord | null) => void
   applyRawChordEntry: (
     sectionId: string,
@@ -320,6 +324,9 @@ function regroupRange(
 ): void {
   const tail = section.measures.slice(startIdx)
   if (tail.length === 0) return
+  // Rebar the existing primary timeline as before, but drop alternatives
+  // beyond the new bar end instead of carrying them into a different bar.
+  for (const slot of optionalPastMeter(tail, target.beats)) delete slot.optional
   const firstStart = tail[0].barlineStart
   const lastEnd = tail[tail.length - 1].barlineEnd
   const allBeats: Beat[] = tail.flatMap((m) => m.beats)
@@ -715,6 +722,16 @@ export const useChartStore = create<ChartState>()(
           if (!beat) return false
 
           const newSlotCount = DIVISIONS[division].slots
+          const alternatives = new Map<number, NonNullable<BeatSlot["optional"]>>()
+          for (const [index, slot] of beat.slots.entries()) {
+            if (!slot.optional) continue
+            const nextIndex = index * newSlotCount / beat.slots.length
+            if (!Number.isInteger(nextIndex)) {
+              get().showToast("This grid would move an optional chord", "warning")
+              return false
+            }
+            alternatives.set(nextIndex, slot.optional)
+          }
           if (hasAuthoredDuration(measure)) {
             // Keep content at its exact onset, or leave the old grid intact.
             const mapped = new Map<number, BeatSlot>()
@@ -737,6 +754,13 @@ export const useChartStore = create<ChartState>()(
             beat.slots.push(createBeatSlot())
           }
           beat.slots = beat.slots.slice(0, newSlotCount)
+          if (alternatives.size) {
+            beat.slots.forEach((slot, index) => {
+              const optional = alternatives.get(index)
+              if (optional) slot.optional = optional
+              else delete slot.optional
+            })
+          }
         })
       },
 
@@ -784,6 +808,47 @@ export const useChartStore = create<ChartState>()(
           slot.chord = chord
         })
       },
+
+      setOptionalChord: (sectionId, slotId, value, extend) => {
+        if (!canEditDocument()) return "Chart is read-only"
+        const section = findSection(get().chart, sectionId)
+        const context = section && optionalEditContext(section, slotId)
+        if (!context) return "Select a chord position"
+        const current = context.slot.optional
+        const result = resolveChordEntry(value, current?.chord, false)
+        if (result.kind === "invalid") return result.error
+        if (result.kind !== "chord") return "Enter an optional chord"
+        if (!current && context.insideGroup && !extend) return "This position is inside an optional group"
+        if (!current && extend && !context.previous) return "No previous optional group"
+        const groupId = current?.groupId ?? (extend ? context.previous?.groupId : undefined) ?? generateId()
+        const chord = result.chord
+        // A slash-only edit changes the bass without hiding the alternate's root.
+        if (value.trim().startsWith("/")) delete chord.bassOnly
+        if (JSON.stringify(current?.chord) === JSON.stringify(chord)) return null
+        const changed = mutateChart(current ? "Edit optional chord" : "Add optional chord", (chart) => {
+          const target = findSection(chart, sectionId)
+          const edit = target && optionalEditContext(target, slotId)
+          if (!target || !edit) return false
+          edit.slot.optional = { chord, groupId }
+          if (!validOptionalGroups(target)) return false
+        })
+        return changed ? null : "Optional chord could not be saved"
+      },
+
+      endOptionalGroup: (sectionId, slotId) => mutateChart("End optional group", (chart) => {
+        const section = findSection(chart, sectionId)
+        const context = section && optionalEditContext(section, slotId)
+        if (!section || !context?.canEnd) return false
+        const groupId = generateId()
+        for (const { optional } of optionalAfterEndpoint(section, context.slot)) optional.groupId = groupId
+      }),
+
+      removeOptionalChord: (sectionId, slotId) => mutateChart("Remove optional chord", (chart) => {
+        const section = findSection(chart, sectionId)
+        const context = section && optionalEditContext(section, slotId)
+        if (!context?.slot.optional) return false
+        delete context.slot.optional
+      }),
 
       setSlotNashville: (sectionId, measureId, beatId, slotId, nashvilleChord) => {
         mutateChart("Set Nashville chord", (chart) => {
@@ -1018,6 +1083,10 @@ export const useChartStore = create<ChartState>()(
           const msg = `${issue?.message ?? "validation failed"} at ${where}`
           console.error("[importJSON] schema validation failed:", chartParse.error.issues)
           get().showToast(`File isn't a valid chord chart — ${msg}`, "error")
+          return false
+        }
+        if (chartParse.data.sections.some((section) => !validOptionalGroups(section))) {
+          get().showToast("Optional chord groups cannot overlap or nest", "warning")
           return false
         }
 
