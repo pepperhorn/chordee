@@ -95,6 +95,8 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-11 0029 blocked at `6516651` (draft [#30](https://github.com/pepperhorn/chordee/pull/30), handoffs only): later key signatures can't be sized without the active clef scale and accidental metrics, which `src/lib/useChartLayout.ts` (unowned) resolves. Lead extended scope to that hook, with optional `LayoutConfig` fields and the opening width kept. Implementer resumed.
+
 - 2026-12-11 0030 [quick] from S34, approved by the operator: Compact digit suffix after the root uses the 0.12 em gap. Owns `src/lib/chordCompact.ts` and its test only, disjoint from 0029.
 
 - 2026-12-11 0029 specced, planned and dispatched as accepted S33. Delegated to codex/gpt-6.2-sol (high) from `dbc54ef`. Operator: "just the key sig" — a bar-level key change redraws the key signature only; chord spelling, Nashville and playback stay on `meta.key`.
