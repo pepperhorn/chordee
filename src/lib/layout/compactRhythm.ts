@@ -26,7 +26,6 @@ export interface CompactEvent {
   slot: BeatSlot
   duration?: EngravedDuration
   rhythm?: EngravedRhythm
-  division: string
   time: number
   stem: boolean
   fullStem: boolean
@@ -55,7 +54,7 @@ export function measureCompactRhythm(measure: Measure, meter: TimeSignature, fon
       const fullStem = !!levels || division === "half" || division === "quarterTriplet"
       const ink = { left: 0, right: 0, top: 0, bottom: 0 }
       const event: CompactEvent = {
-        beat, slot, duration, rhythm: engraved, division, levels, fullStem, ink,
+        beat, slot, duration, rhythm: engraved, levels, fullStem, ink,
         time: beatIndex + index / beat.slots.length,
         stem: division !== "whole" && (fullStem || slash.stem),
         restGlyph: slash.rest ? compactRestGlyph(division) : undefined,
@@ -75,7 +74,7 @@ export function measureCompactRhythm(measure: Measure, meter: TimeSignature, fon
     const figureSizes = new Map<string, number>()
     for (const { figure } of notes) if (figure) figureSizes.set(figure, (figureSizes.get(figure) ?? 0) + 1)
     for (const event of notes) {
-      event.ink = eventInk(event, !!event.figure && figureSizes.get(event.figure)! > 1, font, metrics)
+      event.ink = eventInk(event, event.figure !== undefined && (figureSizes.get(event.figure) ?? 0) > 1, font, metrics)
     }
   }
   return { events, hasRhythm, rhythm }

@@ -9,7 +9,6 @@ export interface CompactLayoutOptions {
   chordSize?: number
   musicFont?: SmuflFontName
   glyphMetrics?: GlyphMetricsPx
-  signatureScale?: number
   clefScale?: number
   timeFont?: string
   lyricFont?: string
@@ -120,14 +119,13 @@ export interface LayoutBar {
   timeSignature?: { beats: number; beatUnit: number }
   showClef?: boolean
   compact?: {
-    chordY: number
     rhythmY?: number
     signatureY: number
     signatureWidth: number
     timeWidth: number
     bottom: number
     events: { event: CompactEvent; x: number }[]
-    lyrics?: { text: string; x: number; y: number; font: string }[]
+    lyric?: { text: string; x: number; y: number; font: string }
   }
   printClefKeySigWidth?: number
   printTimeSignatureWidth?: number

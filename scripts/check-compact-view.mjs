@@ -307,6 +307,7 @@ try {
   await page.screenshot({ path: join(proof, "lyrics-360.png") })
   await page.reload()
   await page.locator(".chart--compact").waitFor()
+  results.reloadMode = "compact"
   await toggle(page, "Full")
   await loadFixture(page, fixtures.compactRhythmFixture)
   await toggle(page, "Compact")
@@ -321,6 +322,9 @@ try {
   await loadFixture(page, beforeStyle)
   await page.clock.setFixedTime(new Date("2026-12-11T00:00:00Z"))
   const before = await exportedJson(page)
+  const fullSpelling = () => page.locator("#chart-area .chord-symbol").evaluateAll((symbols) =>
+    symbols.map((symbol) => symbol.getAttribute("data-chord")))
+  const fullBefore = await fullSpelling()
   await toggle(page, "Compact")
   const compactLabels = ["Fm7", "E°7", "AbΔ7", "Aø7"]
   const stockLabels = ["Fm7", "Edim7", "Abmaj7", "Am7b5"]
@@ -334,10 +338,12 @@ try {
     (accidental === null || accidental >= 2)), JSON.stringify(gaps))
   assert.equal(await page.locator(".chart--compact .slot-hit-area, .section-bar-actions, .mobile-keyboard").count(), 0)
   await page.locator(".chord-symbol-compact").first().tap()
-  assert.equal(await page.locator(".chart--compact .slot-group--selected, .mobile-keyboard, .chord-input").count(), 0)
+  await page.keyboard.press("k")
+  assert.equal(await page.locator(".chart--compact .slot-group--selected, .mobile-keyboard, .chord-input, .key-sig-picker").count(), 0)
   await toggle(page, "Full")
   const after = await exportedJson(page)
   assert.deepEqual(after, before)
+  assert.deepEqual(await fullSpelling(), fullBefore)
   results.controls = { chartAndUndoUnchanged: true, labels: { compactLabels, stockLabels }, gaps }
 
   const anchored = beforeStyle.sections[2].measures[0].id
@@ -403,6 +409,7 @@ try {
     await toggle(wakePage, "Compact")
     assert.ok(await wakePage.getByRole("status").filter({ hasText: "Viewing a shared chart" }).isVisible())
     assert.equal(await wakePage.locator(".bar-compact").count(), 32)
+    results.shared = { initialView: "full", compactBars: 32, readOnlyBanner: true }
     await wakePage.evaluate(() => { window.setTestVisibility("hidden"); window.setTestVisibility("visible") })
     await toggle(wakePage, "Full")
     const events = await wakePage.evaluate(() => window.wakeEvents)

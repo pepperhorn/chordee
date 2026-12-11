@@ -1,16 +1,8 @@
 import { computeLayout } from "../engine"
 import { layoutConfig } from "./fixtures"
-import { fineRomanceFixture, timingFixture } from "./compactFixtures"
+import { timingFixture } from "./compactFixtures"
 
 export * from "./compactFixtures"
-
-export function packing() {
-  return [360, 390, 430].map((width) => {
-    const chart = fineRomanceFixture()
-    const layout = computeLayout(chart, { ...layoutConfig(chart, width), compact: { chordStyle: "compact", lyrics: false } })
-    return layout.lines.filter((line) => line.elements[0]?.type === "bar").map((line) => line.elements.length)
-  })
-}
 
 export function timing(runs: number) {
   const chart = timingFixture()

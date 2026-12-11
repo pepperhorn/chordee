@@ -5,23 +5,28 @@ import { Slash } from "./Slash"
 import { SlashRest } from "./SlashRest"
 import { BeamedSlashGroup } from "./BeamedSlashGroup"
 
+function displayArticulation(articulation: string) {
+  return articulation === "tenuto" ? "legato" : articulation
+}
+
 export function CompactRhythm({ compact, wholeRest, width }: { compact: NonNullable<LayoutBar["compact"]>; wholeRest?: boolean; width: number }) {
   const { events, rhythmY } = compact
   if (rhythmY === undefined) return null
   const figures = new Map<string, typeof events>()
-  for (const item of events) {
-    const key = item.event.figure
-    if (!key) continue
-    if (!figures.has(key)) figures.set(key, [])
-    figures.get(key)!.push(item)
-  }
-  const S = COMPACT_RHYTHM_SCALE
   const triplets = new Map<string, { left: number; right: number; label: string }>()
-  for (const { event, x } of events) {
-    if (!event.beat.division.endsWith("Triplet")) continue
-    const old = triplets.get(event.beat.id)
-    if (old) old.right = x / S
-    else triplets.set(event.beat.id, { left: x / S, right: x / S, label: event.beat.division === "sixteenthTriplet" ? "6" : "3" })
+  const S = COMPACT_RHYTHM_SCALE
+  for (const item of events) {
+    const { figure, beat } = item.event
+    if (figure) {
+      const notes = figures.get(figure)
+      if (notes) notes.push(item)
+      else figures.set(figure, [item])
+    }
+    if (!beat.division.endsWith("Triplet")) continue
+    const x = item.x / S
+    const triplet = triplets.get(beat.id)
+    if (triplet) triplet.right = x
+    else triplets.set(beat.id, { left: x, right: x, label: beat.division === "sixteenthTriplet" ? "6" : "3" })
   }
   return (
     <g className="rhythm-lane-compact" transform={`translate(0,${rhythmY}) scale(${S})`} pointerEvents="none">
@@ -35,7 +40,7 @@ export function CompactRhythm({ compact, wholeRest, width }: { compact: NonNulla
               ? <SlashRest x={center} y={0} glyph={event.restGlyph} />
               : <Slash x={center - PLAIN_SLASH_WIDTH / 2} y={-6} width={PLAIN_SLASH_WIDTH} height={12}
                   duration={event.duration} stem={event.stem} fullStem={event.fullStem}
-                  stemDirection={event.slot.slash.stemDirection} articulation={event.slot.slash.articulation} />}
+                  stemDirection={event.slot.slash.stemDirection} articulation={displayArticulation(event.slot.slash.articulation)} />}
           </g>
         )
       })}
@@ -46,7 +51,7 @@ export function CompactRhythm({ compact, wholeRest, width }: { compact: NonNulla
             <BeamedSlashGroup x={0} y={0} slotCount={figure.length} width={0} division={beat.division}
               stemDirection={slot.slash.stemDirection}
               figure={figure.map(({ event, x }, index) => ({
-                index, cx: x / S, isRest: false, articulation: event.slot.slash.articulation, levels: event.levels,
+                index, cx: x / S, isRest: false, articulation: displayArticulation(event.slot.slash.articulation), levels: event.levels,
               }))} />
           </g>
         )

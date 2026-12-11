@@ -331,6 +331,7 @@ export function CompactBarGroup({ bar }: { bar: LayoutBar }) {
   const lyricColor = useFontConfigField("lyricColor")
   const volta = useVoltaSlice(bar.measureId)
   const compact = bar.compact!
+  const lyric = compact.lyric
   const barlineHeight = (compact.bottom - 4) / 1.35
   const barlineY = (compact.bottom - barlineHeight) / 2
   return (
@@ -358,11 +359,11 @@ export function CompactBarGroup({ bar }: { bar: LayoutBar }) {
         </Fragment>
       )))}
       <CompactRhythm compact={compact} wholeRest={bar.wholeRest} width={bar.width} />
-      {compact.lyrics?.map(({ text, x, y, font }) => (
-        <text className="lyric-compact" key={text} x={x} y={y} style={{ font }} fill={lyricColor ?? "currentColor"}>
-          {text}
+      {lyric && (
+        <text className="lyric-compact" x={lyric.x} y={lyric.y} style={{ font: lyric.font }} fill={lyricColor ?? "currentColor"}>
+          {lyric.text}
         </text>
-      ))}
+      )}
       {volta && <VoltaBracket slice={volta} width={bar.width} y={-6} />}
     </g>
   )

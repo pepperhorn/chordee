@@ -55,7 +55,7 @@ export class MeasurementCache {
   }
 
   get size(): number {
-    return this.widths.size + this.richWidths.size
+    return this.widths.size + this.richWidths.size + this.ink.size
   }
 }
 

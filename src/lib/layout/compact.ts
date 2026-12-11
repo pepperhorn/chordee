@@ -74,8 +74,7 @@ export function computeCompactLayout(
   const musicFont = options.musicFont ?? DEFAULT_SMUFL_FONT
   const metrics = options.glyphMetrics ?? resolveMetricsPx(musicFont)
   const size = options.chordSize ?? Math.round(metrics.chordFontSize * 1.6)
-  const signatureScale = options.signatureScale ?? COMPACT_SIGNATURE_SCALE
-  const timeFont = options.timeFont ?? `700 ${metrics.timeSigFontSize * signatureScale}px PetalumaScript, serif`
+  const timeFont = options.timeFont ?? `700 ${metrics.timeSigFontSize * COMPACT_SIGNATURE_SCALE}px PetalumaScript, serif`
   const lyricFont = options.lyricFont ?? "11px Inter, system-ui, sans-serif"
   const shapes = new Map<string, CompactChordShape>()
   const shape = (chord: NonNullable<BeatSlot["chord"]> | string, number = false, secondary = false) => {
@@ -99,7 +98,7 @@ export function computeCompactLayout(
   const clefWidth = showClef && clef !== "none" ? clefSize : 0
   const accidentalCount = showKeySignature ? getKeySignatureAccidentals(config.chartKey, clef).length : 0
   const keyWidth = (clefWidth || accidentalCount)
-    ? (clefWidth + accidentalCount * Math.round(clefSize * metrics.accidentalFontRatio) * 0.7 + 8) * signatureScale
+    ? (clefWidth + accidentalCount * Math.round(clefSize * metrics.accidentalFontRatio) * 0.7 + 8) * COMPACT_SIGNATURE_SCALE
     : 0
 
   const lines: LayoutLine[] = []
@@ -241,8 +240,8 @@ export function computeCompactLayout(
           type: "bar", x: barX, width, sectionId: section.id, measureId: bar.measure.id,
           beats, startBarline: bar.measure.barlineStart, endBarline: bar.measure.barlineEnd, wholeRest: bar.measure.wholeRest,
           timeSignature: bar.timeSignature, showClef: bar.showClef,
-          compact: { chordY, rhythmY, signatureY, signatureWidth: bar.signatureWidth, timeWidth: bar.timeWidth,
-            bottom: lineBottom, events, lyrics: bar.lyrics ? [{ text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont }] : undefined },
+          compact: { rhythmY, signatureY, signatureWidth: bar.signatureWidth, timeWidth: bar.timeWidth,
+            bottom: lineBottom, events, lyric: bar.lyrics ? { text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont } : undefined },
         }
       })
       contentWidth = Math.max(contentWidth, x + EDGE)
