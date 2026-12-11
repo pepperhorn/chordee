@@ -103,6 +103,8 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-11 Operator standing instruction for this session: "Merge anything green". It covers PRs with an approve verdict at the current head and all checks passing, regardless of size. It applies to 0032 (#33) and 0025 once green; still merge only at the reviewed SHA.
+
 - 2026-12-11 0032 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/33#pullrequestreview-6295773199) at `58194df`: the fixed `h-6` clips the scaled font at 2X-Large sizes. Implementer resumed with a large-size regression required.
 
 - 2026-12-11 0032 returned done at `58194df`: dynamic input computes 16 px (12 px reproduced on base), aligned within 0.02 px at both scales, Enter/Escape unchanged, 349 tests. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
