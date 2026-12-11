@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { formatChordCompact, type CompactChordFonts } from "./chordCompact"
+import { formatChord } from "./utils"
 
 const fonts: CompactChordFonts = {
   family: "Script",
@@ -29,13 +30,12 @@ describe("Compact chord symbols", () => {
   })
 
   it.each([
-    ["F", "min7", "Fm7", "Fm7"],
-    ["E", "dim7", "Edim7", "E°7"],
-    ["Ab", "maj7", "Abmaj7", "AbΔ7"],
-    ["A", "hdim7", "Am7b5", "Aø7"],
-  ])("preserves Stock spelling for %s and segments Compact", (root, quality, stock, compact) => {
+    ["F", "min7", "Fm7"],
+    ["E", "dim7", "E°7"],
+    ["Ab", "maj7", "AbΔ7"],
+    ["A", "hdim7", "Aø7"],
+  ])("uses Compact quality symbols and digit gaps for %s %s", (root, quality, compact) => {
     const chord = { root, quality }
-    expect(formatChordCompact(chord, "stock", fonts)).toMatchObject({ text: stock, segments: [{ text: stock, font: "30px Script, serif" }] })
     const shape = formatChordCompact(chord, "compact", fonts)
     expect(shape.text).toBe(compact)
     const suffix = shape.segments.filter(({ role }) => role === "suffix")
@@ -50,6 +50,38 @@ describe("Compact chord symbols", () => {
     expect(accidental.y + 2).toBeLessThanOrEqual(-14)
     expect(shape.segments.at(-1)).toMatchObject({ text: "/C", role: "bass" })
     expect(formatChordCompact({ root: "C", quality: "maj7", bass: "Bb", bassOnly: true }, "compact", fonts).text).toBe("/Bb")
+  })
+})
+
+describe("Stock chord symbols in Compact view", () => {
+  it.each([
+    { root: "Bb", quality: "maj7" },
+    { root: "A", quality: "hdim7" },
+    { root: "F", quality: "min7" },
+    { root: "E", quality: "dim7" },
+    { root: "D", quality: "dom7", bass: "F#" },
+    { root: "F#", quality: "dom7", extensions: ["b9"] },
+  ])("keeps Stock spelling and scales the suffix for $root $quality", (chord) => {
+    const { text, segments } = formatChordCompact(chord, "stock", fonts)
+    expect(text).toBe(formatChord(chord))
+    expect(segments.map((piece) => piece.text).join("")).toBe(text)
+    const [root, suffix] = segments
+    expect(root).toMatchObject({ text: chord.root[0], role: "root" })
+    for (const piece of segments) {
+      expect(piece.font).toBe(`${piece.role === "suffix" ? 18 : 30}px Script, serif`)
+      expect(piece.y).toBe(0)
+    }
+    const bass = segments.filter(({ role }) => role === "bass").map(({ text }) => text)
+    expect(bass).toEqual(chord.bass ? [`/${chord.bass}`] : [])
+    expect(segments.filter(({ font }) => font === root.font).map(({ text }) => text)).toEqual([chord.root[0], ...bass])
+    const gap = suffix.x + fonts.measure(suffix.text, suffix.font).left - root.x - fonts.measure(root.text, root.font).right
+    expect(gap).toBeCloseTo(chord.root === "D" ? 2.16 : 1.2)
+  })
+
+  it.each(["N.C.", "1m7"])("keeps string-only %s at root size", (text) => {
+    for (const style of ["stock", "compact"] as const) {
+      expect(formatChordCompact(text, style, fonts)).toMatchObject({ text, segments: [{ text, font: "30px Script, serif" }] })
+    }
   })
 })
 
@@ -91,6 +123,6 @@ describe("Compact accidentals", () => {
         - (previous.x + fonts.measure(previous.text, previous.font).right)
       expect(gap).toBeGreaterThanOrEqual(2)
     }
-    expect(formatChordCompact(chord, "stock", fonts).segments.map(({ text }) => text)).toEqual([stock])
+    expect(formatChordCompact(chord, "stock", fonts).segments.map(({ text }) => text).join("")).toBe(stock)
   })
 })
