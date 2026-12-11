@@ -7,8 +7,8 @@
 - **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-defd619b-b79283f481bb51ec`
 - **PR:** [#29](https://github.com/pepperhorn/chordee/pull/29)
 - **Base:** `d9abecc`
-- **Tested code:** `e07e89671a48a594ee1a316ddc1dc03171382b4a`. The following commit changes only this handoff.
-- **Outcome:** done. Awaiting cross-model review and CI.
+- **Tested code:** `73778463eb95aa7bcd326e570c579b55f53855a5`. The following commit changes only this handoff.
+- **Outcome:** done. Awaiting cross-model re-review and CI.
 
 ## Goal and scope
 
@@ -16,7 +16,21 @@ Compact is an opt-in reading view. It fits four bars where measured ink allows, 
 
 Changes stay in the owned layout and chart components, UI preference slice, formatter, Wake Lock hook, fixtures, browser runner and handoffs. No chart schema, dependency, PDF module, spec, plan or ledger changes. Mid-chart key changes are out of scope per the [answers](2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md).
 
-## Proof of done
+## Review round 1
+
+[Changes requested on `d4e7b55`](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6290982837). The same regression fixtures ran on the old build and on `73778463eb95aa7bcd326e570c579b55f53855a5`. Linux, Node 22.23.5, Chromium 156.0.8078.4, 360 px portrait at DPR 2 for the engraving checks.
+
+| Finding | `d4e7b55` | Revised code |
+| --- | --- | --- |
+| Beamed marcato (AC3) | Fail. In both stem directions the wedge intersected the beam-side envelope by 1.37 px for eighths and 5.57 px for sixteenths. | Pass. All four wedges clear the outer beam by 4.50 px. The rhythm sweep counts the full beam stack and the rendered wedge ink. |
+| Accidentals (AC4, AC11) | Fail. Five formatter tests found missing SMuFL accidentals in altered extensions, bass notes and bass-only symbols. | Pass. Compact uses the same SMuFL glyphs for roots, extensions and bass, with 2.25 px of clearance in the measured layout. The browser also checks the rendered glyphs in `Bb7(#9b13)`. Stock retains the exact `formatChord` text. |
+| Tuplet number and bracket (AC3) | Fail. Down-stem eighth triplet and sixteenth sextuplet numbers were inside the beam-side envelope. The unbeamed quarter triplet had no bracket. | Pass. The down-stem numbers clear the beams by 4.50 px. The unbeamed bracket clears stems by 7.30 px and the numeral clears both bracket arms by 4.50 px. Layout reserves these marks above or below the rhythm row. |
+
+Old-head output is in `/tmp/chordee-0027-r1-base-browser.log` and `/tmp/chordee-0027-r1-base-glyph.log`. Revised measurements are in `/tmp/chordee-0027-r1-final/evidence.json` and the 360 px capture is `review-rhythm-360.png` in the same directory.
+
+After the `orch-deslop` pass, the type, docs, PWA and unit checks passed (310 tests). The pass simplified accidental tokenization and factored tuplet measurement out of the event loop. Both browser suites passed on the revised tree. The original 63 Full and print cases and six *A Fine Romance* cases had 0 changed line assignments and 0.00000 px drift. The fixed-clock PDF exports remained byte-identical (SHA-256 `6142a94fd18780383ed107ddd78972728a8123819540a215413ace6fd3a249dc`). The Full browser report is in `/tmp/chordee-0027-r1-full/browser-evidence.json`.
+
+## Initial proof of done
 
 All rows passed on `e07e89671a48a594ee1a316ddc1dc03171382b4a` on Linux with Node 22.23.5 and Chromium 156.0.8078.4. The browser runner used the built editor, touch emulation at phone sizes and DPR 2. Raw results and PNG/PDF files are in `/tmp/chordee-0027-compact-final/`.
 
@@ -43,7 +57,7 @@ All rows passed on `e07e89671a48a594ee1a316ddc1dc03171382b4a` on Linux with Node
 
 ## Verification commands
 
-On Node 22.23.5, `npm ci --legacy-peer-deps` ran before implementation. After `orch-deslop`, the verification commands passed against the final code tree. Astro reported zero errors. Vitest passed 305 tests.
+The commands below are from the initial implementation run. The review round reran the same commands with its own proof directories, linked above. On Node 22.23.5, `npm ci --legacy-peer-deps` ran before implementation. After `orch-deslop`, the verification commands passed against the final code tree. Astro reported zero errors. Vitest passed 305 tests.
 
 ```sh
 npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
