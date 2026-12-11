@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | Oversized Auto bar overlaps chords (S40) | proposed | lead: spec S40 and dispatch | — | — | — | — | — | — | — | — | 2026-12-11 |
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child `node:delegated-task:command%3Amcp%3A783b646c-770d-43ba-8906-0734b43ef9e9%3Athread-send%3A0033-impl-fix1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Answers](docs/handoffs/2026-12-12-0033-oversized-auto-bar-answers--lead-to-codex.md) | 2026-12-12 |
 
 ## Done / closed
 
@@ -101,11 +101,15 @@ Next ID: 0034
 | S42 | Layout | Optional row: edge windows are computed at 0.75×, so one edge-aligned symbol condenses its whole tier even when there is free space. Compute `centerMin`/`centerMax` from the actual scale. | `src/lib/layout/optionalRow.ts:119-126`; visible on the AC2 Compact 360 top tier | S | Optional chords at full width where space allows | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
 | S43 | Rendering | Optional onset guide is shallow and reads as an underline. Use a short tick or hook at the anchor. | `src/components/chord-chart/OptionalChordRow.tsx:27-31` | S | Guides read as pointers | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
 | S44 | Layout | An optional symbol wider than the whole system is dropped silently (only an SVG `<desc>`). Show a truncated placeholder. | `src/lib/layout/optionalRow.ts:169-171` | S | No silent data loss | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
+| S45 | Layout | Operator rule "never scroll" (2026-12-12): 0031's zoom above the fit scale (for example 150% with a fixed count) still scrolls sideways. Reflow, or cap the zoom at the fit width, so the chart never scrolls horizontally. | [0031 r2 suggestion 2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982); `src/components/chord-chart/ChartContainer.tsx:161` | S/M | Enforces the operator's no-scroll rule | Operator, 2026-12-12 | new |
 
 Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 Operator chose "Scale that line" for 0033: when 0.75× can't fit, the oversized bar's system scales uniformly. Operator rule: "Never scroll", so the chart never scrolls sideways. Answers handoff committed and implementer resumed. S45 logged, because 0031's zoom above the fit scale still scrolls.
+- 2026-12-11 0033 returned blocked (docs-only draft PR #35 at `e7e6669`). At 320 px the dense bar needs 247.28 px of beat space at 0.75× but has 220.80 px, so it would need 0.619×. At 390 px it fits (290.80 px available). Asked the human to choose the width policy.
+- 2026-12-11 0033 dispatched as a quick item to codex/gpt-6.2-sol (high). Lead decisions in the handoff, for the oversized Auto bar's row on screen only: wrap the lyric via Pretext, then use min-width distribution, then condense chords to no less than 0.75×; otherwise report blocked. Print, explicit counts and Compact are unchanged.
 - 2026-12-11 0025 merged and closed: r3 approved at `aae8b07`, CI green, squashed as `437e485`. Merged-main verify passed (374 tests). r3's non-blocking polish items are logged as S42–S44. 0033 is unblocked and set to proposed, for the lead to spec.
 - 2026-12-11 0025 fix 2 returned at `aae8b07`: edge-aligned symbols with onset guides, top-down tiers, group-coherent tiers; the edge and export regressions fail on `8365501` and pass on the fix; the long chord exports at Auto/4/5/6; 374 tests, 90 parity cases exact. Review r3 (final round) delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-11 0025 review r2 [changes requested](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296274009) at `8365501`: the r1 fixes hold, but symbols are clipped at the chart edges (up to 26.6 px, and this can block PDF export), and stacked tiers read bottom-up. Lead decisions: chart edges take priority over the beat window (align the symbol to the edge, keep the onset guide); tier 0 is the top line; assign tiers per group so bracket partners share a line. Implementer resumed. The next review (r3) is the last round before the cap.
