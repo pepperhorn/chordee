@@ -81,8 +81,13 @@ describe("optional chord rows", () => {
           Math.min(...glyphs.map(({ x }) => x)) + Math.max(...glyphs.map(({ x, text }) => x + text.length * 4))
         ) / 2 * item.scaleX
         expect(item.scaleX).toBeGreaterThanOrEqual(0.75)
-        expect(center).toBeGreaterThanOrEqual(Math.max(bar.x, bar.x + beat.x + slot.x) - 1e-7)
-        expect(center).toBeLessThanOrEqual(Math.min(bar.x + bar.width, bar.x + beat.x + slot.x + slot.width) + 1e-7)
+        expect(item.x).toBeGreaterThanOrEqual(0)
+        expect(item.x + item.width * item.scaleX).toBeLessThanOrEqual(config.containerWidth)
+        expect(center).toBeGreaterThanOrEqual(bar.x - 1e-7)
+        expect(center).toBeLessThanOrEqual(bar.x + bar.width + 1e-7)
+        const onset = item.edgeGuide?.anchor ?? center
+        expect(onset).toBeGreaterThanOrEqual(Math.max(bar.x, bar.x + beat.x + slot.x) - 1e-7)
+        expect(onset).toBeLessThanOrEqual(Math.min(bar.x + bar.width, bar.x + beat.x + slot.x + slot.width) + 1e-7)
         const previous = tierIndex.get(item.tier)
         if (previous) expect(item.x - previous.right).toBeGreaterThan(0)
         tierIndex.set(item.tier, { right: item.x + item.width * item.scaleX,
@@ -90,9 +95,38 @@ describe("optional chord rows", () => {
           bottom: Math.max(previous?.bottom ?? -Infinity, item.y + item.descent) })
       }
       for (let tier = 1; tier < tierIndex.size; tier++) {
-        expect(tierIndex.get(tier - 1)!.top - tierIndex.get(tier)!.bottom).toBeGreaterThan(0)
+        expect(tierIndex.get(tier)!.top - tierIndex.get(tier - 1)!.bottom).toBeGreaterThan(0)
+      }
+      const latest = new Map<string, number>()
+      for (const { groupId, tier } of line.optionalRow?.items ?? []) {
+        expect(tier).toBeGreaterThanOrEqual(latest.get(groupId) ?? 0)
+        latest.set(groupId, tier)
       }
     }
+  })
+
+  it.each([360, 390])("keeps each AC2 group fragment on one tier in Compact at %d px", (width) => {
+    const chart = aprilShowers(true, true)
+    const config = { ...layoutConfig(chart, width), compact: { chordStyle: "compact", lyrics: false } } as const
+    const { lines } = computeLayout(chart, config)
+    expect(lines.flatMap((line) => line.optionalRow?.items ?? [])).toHaveLength(8)
+    for (const line of lines) {
+      const groups = new Map<string, Set<number>>()
+      for (const { groupId, tier } of line.optionalRow?.items ?? []) {
+        const tiers = groups.get(groupId) ?? new Set()
+        tiers.add(tier)
+        groups.set(groupId, tiers)
+      }
+      for (const tiers of groups.values()) expect(tiers.size).toBe(1)
+    }
+  })
+
+  it("reports a label that is wider than the entire system at the scale floor", () => {
+    const chart = aprilShowers(false)
+    const chord = { root: "C", quality: "dom7", extensions: ["#9".repeat(300)] }
+    chart.sections[0].measures[0].beats[0].slots[0].optional = { chord, groupId: "oversized" }
+    const rows = computeLayout(chart, layoutConfig(chart, 390)).lines.flatMap((line) => line.optionalRow ?? [])
+    expect(rows).toMatchObject([{ height: 0, items: [], unplaced: [`C7${"#9".repeat(300)}`] }])
   })
 
   it("adds no row height to adjacent systems without optional chords", () => {

@@ -10,11 +10,13 @@ import type { LayoutBar, LayoutConfig, LayoutOptionalChord, LayoutResult } from 
 
 const ATTACHMENT_GAP = 1.5
 const CHORD_GAP = 4
+const GROUP_GAP = 2
 const ROW_PAD = 4
 const TIER_GAP = 4
+const GUIDE_HEIGHT = 4
 const MIN_BEAT_SCALE = 0.75
 type Glyph = LayoutOptionalChord["glyphs"][number]
-type MeasuredChord = Omit<LayoutOptionalChord, "x" | "y" | "tier" | "scaleX"> & {
+type MeasuredChord = Omit<LayoutOptionalChord, "x" | "y" | "tier" | "scaleX" | "edgeGuide"> & {
   anchor: number
   centerLeft: number
   centerRight: number
@@ -104,23 +106,39 @@ function primaryClearance(bars: LayoutBar[], config: LayoutConfig, fonts: Return
   return clearance
 }
 
+function clamp(value: number, left: number, right: number) {
+  return Math.max(left, Math.min(value, right))
+}
+
 function fitTier(items: MeasuredChord[], left: number, right: number, scale: number) {
+  const gapAfter = (index: number) => items[index].groupId === items[index + 1]?.groupId ? GROUP_GAP : CHORD_GAP
+  const windows = items.map(({ centerLeft, centerRight, chordCenter, width }) => {
+    // At the legibility floor the system edges win if the beat cannot hold the ink.
+    // Larger scales can use that same window only if their ink still fits.
+    const centerMin = left + chordCenter * MIN_BEAT_SCALE
+    const centerMax = right - (width - chordCenter) * MIN_BEAT_SCALE
+    const centerOffset = chordCenter * scale
+    return {
+      min: Math.max(left, clamp(centerLeft, centerMin, centerMax) - centerOffset),
+      max: Math.min(right - width * scale, clamp(centerRight, centerMin, centerMax) - centerOffset),
+    }
+  })
+
   // Sweep backward for the latest legal start, then forward toward the beat.
   const latest = Array<number>(items.length)
   let edge = right
   for (let i = items.length - 1; i >= 0; i--) {
-    const { centerRight, chordCenter, width } = items[i]
-    latest[i] = Math.min(edge - width * scale, centerRight - chordCenter * scale)
-    edge = latest[i] - CHORD_GAP
+    latest[i] = Math.min(edge - items[i].width * scale, windows[i].max)
+    edge = latest[i] - (i ? gapAfter(i - 1) : 0)
   }
   const positions: number[] = []
   edge = left
-  for (const [index, { anchor, centerLeft, chordCenter, width }] of items.entries()) {
-    const earliest = Math.max(edge, centerLeft - chordCenter * scale)
+  for (const [index, { anchor, chordCenter, width }] of items.entries()) {
+    const earliest = Math.max(edge, windows[index].min)
     if (earliest > latest[index] + 1e-7) return
-    const x = Math.max(earliest, Math.min(anchor - chordCenter * scale, latest[index]))
+    const x = clamp(anchor - chordCenter * scale, earliest, latest[index])
     positions.push(x)
-    edge = x + width * scale + CHORD_GAP
+    edge = x + width * scale + gapAfter(index)
   }
   return positions
 }
@@ -129,13 +147,7 @@ function placeTier(items: MeasuredChord[], left: number, right: number) {
   const full = fitTier(items, left, right, 1)
   if (full) return { scaleX: 1, positions: full }
   let scaleX = MIN_BEAT_SCALE
-  let positions = fitTier(items, left, right, scaleX)
-  if (!positions) {
-    // A single oversized label still keeps its beat and the legibility floor.
-    const { anchor, centerLeft, centerRight, chordCenter, width } = items[0]
-    const closest = Math.max(left + chordCenter * scaleX, Math.min(anchor, right - (width - chordCenter) * scaleX))
-    return { scaleX, positions: [Math.max(centerLeft, Math.min(centerRight, closest)) - chordCenter * scaleX] }
-  }
+  let positions = fitTier(items, left, right, scaleX)!
   let high = 1
   for (let i = 0; i < 8; ++i) {
     const middle = (scaleX + high) / 2
@@ -150,27 +162,66 @@ function placeTier(items: MeasuredChord[], left: number, right: number) {
 
 function placeRow(items: MeasuredChord[], left: number, right: number, clearance: number) {
   const tiers: MeasuredChord[][] = []
+  const groups = new Map<string, MeasuredChord[]>()
+  const unplaced: string[] = []
   for (const item of items) {
-    const tier = tiers.find((row) => fitTier([...row, item], left, right, MIN_BEAT_SCALE))
-    if (tier) tier.push(item)
-    else tiers.push([item])
+    if (item.width * MIN_BEAT_SCALE > right - left) {
+      unplaced.push(item.text)
+      continue
+    }
+    const group = groups.get(item.groupId) ?? []
+    group.push(item)
+    groups.set(item.groupId, group)
+  }
+
+  const fits = (items: MeasuredChord[]) => fitTier(items, left, right, MIN_BEAT_SCALE)
+  let firstFreeTier = 0
+  for (const group of groups.values()) {
+    if (fits(group)) {
+      const tier = tiers.find((row, index) => index >= firstFreeTier && fits([...row, ...group]))
+      if (tier) tier.push(...group)
+      else tiers.push(group)
+      continue
+    }
+    // Split only this group, into contiguous fragments on successive tiers.
+    // Leave those tiers to the split group so another bracket can't read as nested.
+    let fragment: MeasuredChord[] = []
+    for (const item of group) {
+      if (fragment.length && !fits([...fragment, item])) {
+        tiers.push(fragment)
+        fragment = []
+      }
+      fragment.push(item)
+    }
+    tiers.push(fragment)
+    firstFreeTier = tiers.length
   }
 
   const placed = new Map<MeasuredChord, LayoutOptionalChord>()
   let top = ROW_PAD
-  for (let tier = tiers.length - 1; tier >= 0; --tier) {
-    const row = tiers[tier]
+  for (const [tier, row] of tiers.entries()) {
     const ascent = Math.max(...row.map(({ ascent }) => ascent))
     const descent = Math.max(...row.map(({ descent }) => descent))
     const y = top + ascent
     const { scaleX, positions } = placeTier(row, left, right)
+    let hasGuide = false
     row.forEach((item, i) => {
-      const { anchor: _anchor, centerLeft: _left, centerRight: _right, chordCenter: _center, ...symbol } = item
-      placed.set(item, { ...symbol, x: positions[i], y, scaleX, tier })
+      const { anchor, centerLeft, centerRight, chordCenter, ...symbol } = item
+      const x = positions[i]
+      const center = x + chordCenter * scaleX
+      const edgeGuide = center < centerLeft - 0.01 || center > centerRight + 0.01
+        ? { center, anchor: clamp(anchor, left, right), y: y + descent + 1 }
+        : undefined
+      hasGuide ||= !!edgeGuide
+      placed.set(item, { ...symbol, x, y, scaleX, tier, edgeGuide })
     })
-    top += ascent + descent + (tier > 0 ? TIER_GAP : 0)
+    top += ascent + descent + (hasGuide ? GUIDE_HEIGHT + 1 : 0) + (tier + 1 < tiers.length ? TIER_GAP : 0)
   }
-  return { items: items.map((item) => placed.get(item)!), height: Math.ceil(top + ROW_PAD + clearance) }
+  return {
+    items: items.flatMap((item) => placed.get(item) ?? []),
+    height: tiers.length ? Math.ceil(top + ROW_PAD + clearance) : 0,
+    ...(unplaced.length && { unplaced }),
+  }
 }
 
 /** Decorate already-packed systems. Alternatives never enter width budgeting. */
@@ -223,7 +274,9 @@ export function addOptionalRows(layout: LayoutResult, chart: ChordChart, config:
     let optionalRow: LayoutResult["lines"][number]["optionalRow"]
     if (measured.length) {
       const last = bars[bars.length - 1]
-      const right = Math.max(config.containerWidth, last.x + last.width) - ROW_PAD
+      const canvasWidth = layout.contentWidth ?? config.containerWidth
+      const systemWidth = config.print?.allowScaling ? Math.max(canvasWidth, last.x + last.width) : canvasWidth
+      const right = systemWidth - ROW_PAD
       const clearance = primaryClearance(bars, config, fonts, bars.some((bar) => voltas.has(bar.measureId)))
       optionalRow = placeRow(measured, ROW_PAD, right, clearance)
       offset += optionalRow.height

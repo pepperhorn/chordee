@@ -125,6 +125,7 @@ async function download(page, label, filename, scope = page) {
 
 async function geometry(root) {
   return root.evaluate((svg) => {
+    const { left, right } = svg.getBoundingClientRect()
     const ctx = document.createElement("canvas").getContext("2d")
     const ink = (text) => {
       const style = getComputedStyle(text)
@@ -156,7 +157,9 @@ async function geometry(root) {
         }
       })
       const primary = [...line.querySelectorAll("text.chord-symbol, .chord-symbol-compact text, .nashville-number, .nashville-number-compact text")].map(ink)
-      return { bars, slots, primary }
+      const guides = [...line.querySelectorAll(".optional-onset-guide")].map((line) => line.dataset.slotId)
+      const rehearsalBottom = line.querySelector(".section-rehearsal-mark")?.getBoundingClientRect().bottom ?? null
+      return { bars, slots, primary, svgBounds: { left, right }, guides, rehearsalBottom }
     })
   })
 }
@@ -164,12 +167,16 @@ async function geometry(root) {
 const bars = (lines) => lines.filter((line) => line.bars.length).map((line) => line.bars.map(({ id }) => id))
 const alternatives = (lines) => lines.flatMap((line) => line.slots)
 const parts = (item) => item.pieces.filter(({ part }) => part !== "chord").map(({ text }) => text)
+const edgeOverflow = (row, item) => Math.max(row.svgBounds.left - item.ink.left, item.ink.right - row.svgBounds.right)
 function checkInk(lines) {
-  const gaps = { brackets: [], neighbours: [], tiers: [], primary: [] }
+  const gaps = { brackets: [], neighbours: [], tiers: [], primary: [], rehearsal: [] }
+  let rehearsalBottom = null
   for (const row of lines) {
+    if (row.rehearsalBottom !== null) rehearsalBottom = row.rehearsalBottom
     const tiers = new Map()
     for (const item of row.slots) {
       assert.ok(item.scale >= 0.75 - 1e-6, `${item.name} too condensed: ${item.scale}`)
+      assert.ok(edgeOverflow(row, item) <= 0.01, `${item.id} clipped outside SVG by ${edgeOverflow(row, item)} px`)
       const start = item.pieces.find(({ part }) => part === "open")
       const end = item.pieces.find(({ part }) => part === "close")
       assert.ok(item.body.right > item.body.left, `${item.name} has no chord ink`)
@@ -183,11 +190,13 @@ function checkInk(lines) {
         gaps.primary.push(Math.min(...row.primary.map(({ top }) => top)) - item.ink.bottom)
         assert.ok(item.pieces.find(({ part }) => part === "chord").size < Math.max(...row.primary.map(({ size }) => size)))
       }
+      if (rehearsalBottom !== null) gaps.rehearsal.push(item.ink.top - rehearsalBottom)
     }
     for (let i = 1; i < tiers.size; ++i) {
-      gaps.tiers.push(Math.min(...tiers.get(i - 1).map(({ top }) => top))
-        - Math.max(...tiers.get(i).map(({ bottom }) => bottom)))
+      gaps.tiers.push(Math.min(...tiers.get(i).map(({ top }) => top))
+        - Math.max(...tiers.get(i - 1).map(({ bottom }) => bottom)))
     }
+    if (row.bars.length) rehearsalBottom = null
   }
   for (const [kind, values] of Object.entries(gaps)) {
     assert.ok(values.every((value) => value > 0), `${kind} ink collision: ${values}`)
@@ -198,14 +207,16 @@ function checkInk(lines) {
 async function pdf(page, name, count, raster = false) {
   await menuClick(page, "Export PDF")
   const dialog = page.getByRole("dialog", { name: "Export PDF" })
-  await dialog.locator(".preview-page-badge").first().waitFor()
   if (count) {
     await button(dialog, String(count)).click()
     await dialog.locator('button[aria-pressed="true"]').filter({ hasText: new RegExp(`^${count}$`) }).waitFor()
   }
   const preview = dialog.locator(".preview-page svg").first()
-  await preview.waitFor()
-  const lines = await geometry(preview)
+  const alert = dialog.getByRole("alert").first()
+  await preview.or(alert).first().waitFor()
+  if (await alert.isVisible()) throw new Error(await alert.innerText())
+  const pages = await dialog.locator(".preview-page svg").all()
+  const lines = (await Promise.all(pages.map(geometry))).flat()
   const bytes = await download(page, "Download PDF", `${name}.pdf`, dialog)
   assert.match(bytes.subarray(0, 8).toString(), /^%PDF-1\./)
   await dialog.waitFor({ state: "hidden" })
@@ -247,6 +258,73 @@ function placementMetrics(lines) {
   }).map(({ id, name }) => `${id} ${name}`))
   return { symbols: slots.length, misplaced, minScale: Math.min(...slots.map(({ scale }) => scale)),
     tiers: 1 + Math.max(...slots.map(({ tier }) => tier)), barCounts: bars(lines).map((row) => row.length) }
+}
+
+async function checkEdges() {
+  const cases = evidence.edges = {}
+  const failures = []
+  function record(name, lines, together = false) {
+    const clipped = lines.flatMap((row) => row.slots.map((item) => ({ id: item.id, overflow: edgeOverflow(row, item) })))
+      .filter(({ overflow }) => overflow > 0.01)
+    const split = lines.flatMap((row) => {
+      const groups = new Map()
+      for (const { group, tier } of row.slots) {
+        const tiers = groups.get(group) ?? new Set()
+        tiers.add(tier)
+        groups.set(group, tiers)
+      }
+      return [...groups].filter(([, tiers]) => tiers.size > 1).map(([group]) => group)
+    })
+    const guides = lines.flatMap((line) => line.guides)
+    cases[name] = { ...placementMetrics(lines), clipped, split, guides }
+    if (cases[name].misplaced.length) failures.push(`${name}: ${cases[name].misplaced.length} off-bar centres`)
+    if (clipped.length) failures.push(`${name}: ${clipped.length} clipped, max ${Math.max(...clipped.map(({ overflow }) => overflow)).toFixed(2)} px`)
+    if (together && split.length) failures.push(`${name}: split ${split.join(", ")}`)
+    if (!clipped.length) {
+      try { checkInk(lines) } catch (error) { failures.push(`${name}: ${error.message}`) }
+    }
+  }
+  for (const width of [360, 390]) {
+    await session(live, width, async (page) => {
+      await upload(page, await fixture(page, true, true))
+      await button(page, "Compact").click()
+      await score(page).locator(".bar-compact").first().waitFor()
+      const name = `AC2 Compact ${width}`
+      record(name, await geometry(score(page)), true)
+      await page.screenshot({ path: join(proof, `ac2-compact-${width}.png`) })
+      await button(page, "Full").click()
+      const wide = await page.evaluate(() => window.fixtures.wideOptionalFixture(true))
+      await upload(page, wide)
+      await button(page, "Compact").click()
+      await score(page).locator(".bar-compact").first().waitFor()
+      record(`Wide Compact ${width}`, await geometry(score(page)))
+    })
+  }
+  await session(live, 320, async (page) => {
+    await page.addScriptTag({ content: fixtureCode })
+    await upload(page, await page.evaluate(() => window.fixtures.wideOptionalFixture(true)))
+    record("Wide Full 320", await geometry(score(page)))
+  })
+  for (const count of ["Auto", 4, 5, 6]) {
+    await session(live, 1280, async (page) => {
+      await page.addScriptTag({ content: fixtureCode })
+      await upload(page, await page.evaluate(() => window.fixtures.wideOptionalFixture()))
+      const name = `Wide PDF ${count}`
+      try {
+        const result = await pdf(page, `wide-pdf-${count}`, count)
+        assert.equal(alternatives(result.lines)[0]?.id, slotId(4, 4))
+        assert.equal(alternatives(result.lines)[0]?.name, "Db7#9#11b13/Ab")
+        record(name, result.lines)
+        cases[name].bytes = result.bytes
+      } catch (error) {
+        cases[name] = { error: error.message }
+        failures.push(`${name}: ${error.message}`)
+      }
+    })
+  }
+  assert.deepEqual(failures, [], failures.join("\n"))
+  assert.ok([4, 5, 6, "Auto"].some((count) => cases[`Wide PDF ${count}`].guides.includes(slotId(4, 4))),
+    "A shifted edge chord must retain its onset guide")
 }
 
 async function checkPlacement() {
@@ -461,9 +539,15 @@ async function checkJourneys() {
 }
 
 try {
-  await checkPlacement()
-  console.log("Dense optional placement passed in Full, Compact and the fixed four-bar PDF.")
-  if (!process.argv.includes("--placement-only")) await checkJourneys()
+  if (!process.argv.includes("--placement-only")) {
+    await checkEdges()
+    console.log("System edge and bracket grouping checks passed, including Auto/4/5/6 PDF downloads.")
+  }
+  if (!process.argv.includes("--edge-only")) {
+    await checkPlacement()
+    console.log("Dense optional placement passed in Full, Compact and the fixed four-bar PDF.")
+    if (!process.argv.includes("--placement-only")) await checkJourneys()
+  }
 } finally {
   await writeFile(join(proof, "browser-evidence.json"), JSON.stringify(evidence, null, 2))
   await browser.close()

@@ -62,3 +62,18 @@ export function denseOptionalFixture(kind: "every-beat" | "every-bar") {
   }
   return chart
 }
+
+export function wideOptionalFixture(everyBeat = false) {
+  const chart = aprilShowers(false)
+  chart.meta.title = "April Showers — wide optional chord"
+  for (const bar of chart.sections[0].measures) {
+    for (const beat of bar.beats) {
+      if (!everyBeat && beat.id !== "april-bar-4-beat-4") continue
+      beat.slots[0].optional = {
+        chord: { root: "Db", quality: "dom7", extensions: ["#9", "#11", "b13"], bass: "Ab" },
+        groupId: bar.id,
+      }
+    }
+  }
+  return chart
+}
