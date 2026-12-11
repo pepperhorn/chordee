@@ -11,6 +11,24 @@ const fonts: CompactChordFonts = {
 
 describe("Compact chord symbols", () => {
   it.each([
+    ["C", "dom7", 2.16],
+    ["F", "6", 2.16],
+    ["B♭", "9", 2.16],
+    ["G", "13", 2.16],
+    ["Ab", "6", 2.16],
+    ["C", "min7", 1.2],
+    ["E", "dim7", 1.2],
+    ["A", "maj7", 1.2],
+    ["B", "hdim7", 1.2],
+  ])("leaves the expected ink gap after root %s for quality %s", (root, quality, expectedGap) => {
+    const shape = formatChordCompact({ root, quality }, "compact", fonts)
+    const [letter, suffix] = shape.segments
+    const letterRight = letter.x + fonts.measure(letter.text, letter.font).right
+    const suffixLeft = suffix.x + fonts.measure(suffix.text, suffix.font).left
+    expect(suffixLeft - letterRight).toBeCloseTo(expectedGap)
+  })
+
+  it.each([
     ["F", "min7", "Fm7", "Fm7"],
     ["E", "dim7", "Edim7", "E°7"],
     ["Ab", "maj7", "Abmaj7", "AbΔ7"],
@@ -36,6 +54,15 @@ describe("Compact chord symbols", () => {
 })
 
 describe("Compact accidentals", () => {
+  it.each([["B♭", "6"], ["E♭", "dom7"]])("clears digit suffix ink below the accidental in %s %s", (root, quality) => {
+    const { segments } = formatChordCompact({ root, quality }, "compact", fonts)
+    const suffix = segments.find(({ role }) => role === "suffix")!
+    const accidental = segments.find(({ role }) => role === "accidental")!
+    const suffixTop = suffix.y - fonts.measure(suffix.text, suffix.font).ascent
+    const accidentalBottom = accidental.y + fonts.measure(accidental.text, accidental.font).descent
+    expect(suffixTop - accidentalBottom).toBeGreaterThanOrEqual(2)
+  })
+
   it.each([
     [{ root: "Bb", quality: "dom7", extensions: ["#9", "b13"] }, ["\uED60", "\uED62", "\uED60"], "Bb7#9b13"],
     [{ root: "F#", quality: "min7", bass: "C#" }, ["\uED62", "\uED62"], "F#m7/C#"],

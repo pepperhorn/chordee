@@ -91,14 +91,15 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
     const suffix = quality + extensions
     const rootPiece = natural(root[1], rootFont, "root")
     pieces.push(rootPiece)
-    const suffixX = rootPiece.right + size * 0.04
+    const rootGap = size * 0.04
+    const suffixGap = /^\d/.test(suffix) ? suffixSize * 0.12 : rootGap
     const tokens = suffix.split(/([°øΔ#♯♭♮]|b(?=\d)|\d+)/).filter(Boolean)
-    const run = append(tokens, suffixX, suffixFont, "suffix")
+    const run = append(tokens, rootPiece.right + suffixGap, suffixFont, "suffix")
     let edge = tokens.length ? run.edge : rootPiece.right
     const rootAccidental = accidentals.get(root[2])
     if (rootAccidental) {
       const acc = natural(rootAccidental, pitchMusicFont, "accidental")
-      acc.x = suffixX - acc.left
+      acc.x = rootPiece.right + rootGap - acc.left
       acc.y = -Math.max(rootPiece.ascent * 0.35, run.ascent + ACCIDENTAL_GAP) - acc.descent
       edge = Math.max(edge, acc.x + acc.right)
       pieces.push(acc)
