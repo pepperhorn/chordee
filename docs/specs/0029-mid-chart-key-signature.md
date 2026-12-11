@@ -35,7 +35,7 @@ A chart stores one key, `meta.key` (`src/lib/schema.ts:185`). Real charts modula
   - When the new key has no accidentals (C major or A minor), draw naturals that cancel the old signature.
   - Otherwise draw only the new signature, with no cancellation naturals. That is the lead-sheet convention.
   - A key change at the first bar of a line is drawn once, in the clef and key position.
-- **Same key:** a key change to the key already in effect is allowed and saved, but draws nothing.
+- **Same key:** a key change to a key with the same signature as the key in effect (the same key, or its relative major or minor) is allowed and saved, but draws nothing.
 - **Visibility:** when `meta.showKeySignature` is false, key changes are not drawn either.
 - **Save and load:** JSON export and import and a read-only shared chart keep key changes.
 

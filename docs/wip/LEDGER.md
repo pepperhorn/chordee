@@ -11,7 +11,7 @@ Next ID: 0032
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0029 | Mid-chart key signature changes | in-review | review `node:delegated-task:command%3Amcp%3A7c72af13-b224-44a5-be60-1ea871116aed%3Adelegate-task%3A0029-review-r1` | codex/gpt-6.2-sol | `orch/0029-mid-chart-key-signature` | [#30](https://github.com/pepperhorn/chordee/pull/30) | `t3-d960257c-d5be651f1d1e31b3` | `thread:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Return](https://github.com/pepperhorn/chordee/blob/490d83bd99a8ecd5a0b83c4d2183bed194d06498/docs/handoffs/2026-12-11-0029-mid-chart-key-signature--codex-to-lead.md) | 2026-12-11 |
+| 0029 | Mid-chart key signature changes | changes-requested | child `node:delegated-task:command%3Amcp%3A6dbd823c-e9fa-4fd3-aee0-c5165cf298b4%3Athread-send%3A0029-impl-r1-fix1` | codex/gpt-6.2-sol | `orch/0029-mid-chart-key-signature` | [#30](https://github.com/pepperhorn/chordee/pull/30) | `t3-d960257c-d5be651f1d1e31b3` | `thread:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Return](https://github.com/pepperhorn/chordee/blob/490d83bd99a8ecd5a0b83c4d2183bed194d06498/docs/handoffs/2026-12-11-0029-mid-chart-key-signature--codex-to-lead.md) | 2026-12-11 |
 | 0030 | [quick] Compact digit gap after root | ready | human: approve merge of #31 at b466f66 (+139/−21, over the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0030-compact-digit-gap` | [#31](https://github.com/pepperhorn/chordee/pull/31) | `t3-4a14cc0c-2dd3f09abdf31b29` | `thread:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Adelegate-task%3A0030-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/b466f66fa5e1c006e2f315bfa1fd8b411186b7c2/docs/handoffs/2026-12-11-0030-compact-digit-gap--codex-to-lead.md) | 2026-12-11 |
 | 0031 | Bars per line: honour explicit counts, opinionated auto | blocked | 0029 and 0030 must merge first (layout and chordCompact ownership), then dispatch | — | — | — | — | — | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | — | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0029 merges (shares schema, engine and renderer); then plan and dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
@@ -96,6 +96,8 @@ Next ID: 0032
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0029 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294277058) at `490d83b`: (1) time signature overlaps the key signature on a line opening with a meter change in a changed-key region; (2) a key change on a line's first bar draws after the barline instead of in the opening position; (3) a relative-key change redraws the same signature. Lead decision: "same key" means the same accidental set (spec updated). Implementer resumed.
 
 - 2026-12-11 0029 returned done at `490d83b`: AC1–AC6 pass locally, 321 tests, 69 parity cases zero drift, sample PDFs byte-identical, broken fixture failed as expected. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 
