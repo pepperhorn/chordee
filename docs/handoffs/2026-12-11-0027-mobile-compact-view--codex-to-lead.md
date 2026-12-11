@@ -7,7 +7,7 @@
 - **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-defd619b-b79283f481bb51ec`
 - **PR:** [#29](https://github.com/pepperhorn/chordee/pull/29)
 - **Base:** `d9abecc`
-- **Tested code:** `73778463eb95aa7bcd326e570c579b55f53855a5`. The following commit changes only this handoff.
+- **Tested code:** `e5a68bf875b1fa91e469eca1be7982ca803c9ca1`. The following commit changes only this handoff.
 - **Outcome:** done. Awaiting cross-model re-review and CI.
 
 ## Goal and scope
@@ -15,6 +15,17 @@
 Compact is an opt-in reading view. It fits four bars where measured ink allows, enlarges chords, and hides the slash row on systems of plain quarters. Full remains the default. The header switch preserves the bar at the top of the viewport. Chart JSON, undo history, Full engraving, print and PDF stay independent of the view preferences.
 
 Changes stay in the owned layout and chart components, UI preference slice, formatter, Wake Lock hook, fixtures, browser runner and handoffs. No chart schema, dependency, PDF module, spec, plan or ledger changes. Mid-chart key changes are out of scope per the [answers](2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md).
+
+## Review round 2
+
+[Changes requested on `0e610f1`](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291134089). Tested `e5a68bf875b1fa91e469eca1be7982ca803c9ca1` on Linux, Node 22.23.5, Chromium 156.0.8078.4. The accidental assertions ran at 360 px portrait and DPR 2.
+
+- **Old head failed.** The same SVG ink check on the `0e610f1` build found inline sharps 6 px and flats 3 px below the digit or bass-letter baseline. The bass-only glyph was 17.4 px against its 29 px pitch letter. See `/tmp/chordee-0027-r2-base-browser.log`.
+- **Revised code passed.** Compact uses chord-symbol flats, naturals and sharps (U+ED60–U+ED62) and subtracts measured descent from inline placement. In the Petaluma and Bravura override fixtures, all 24 measured accidentals met the 1 px limit. Root and bass pitch accidentals both used 29 px. The root accidental keeps its raised tier above the suffix, with at least 2.25 px of ink clearance. The root assertion measures that tier, separate from the inline baseline.
+- **Font coverage.** Fontconfig reported U+ED60–U+ED66 in the bundled PetalumaText, BravuraText and Bravura. Chromium rejected BravuraText's cmap, so the Compact font stack uses Bravura before PetalumaText. Chromium reported the actual rendered faces as `Petaluma Text` and `Bravura`, respectively.
+- **AC4 and AC11.** Inspected the 360 px screenshots and checked every chord accidental in the SVG. AC4's eight accidentals aligned while the long chords still packed 2 + 2. AC11's fifteen Compact accidentals kept the raised clearance and Stock kept all sixteen ordinary `b` or `#` characters in the original spelling. See `long-chords-360.png`, `chord-style-compact-360.png` and `chord-style-stock-360.png` in `/tmp/chordee-0027-r2-final/`.
+
+After `orch-deslop`, type, docs and PWA checks, 311 tests and both Chromium suites passed. Cleanup moved the font choice outside the segment loop and reused the augmented-triad decision. All 69 Full and print parity cases matched with 0.00000 px maximum drift. Fixed-clock PDF exports remained byte-identical (SHA-256 `6142a94fd18780383ed107ddd78972728a8123819540a215413ace6fd3a249dc`). Raw Compact measurements are in `/tmp/chordee-0027-r2-final/evidence.json` and the Full report is in `/tmp/chordee-0027-r2-full/browser-evidence.json`. Real phones, Safari and physical Wake Lock remain unverified.
 
 ## Review round 1
 
@@ -57,7 +68,7 @@ All rows passed on `e07e89671a48a594ee1a316ddc1dc03171382b4a` on Linux with Node
 
 ## Verification commands
 
-The commands below are from the initial implementation run. The review round reran the same commands with its own proof directories, linked above. On Node 22.23.5, `npm ci --legacy-peer-deps` ran before implementation. After `orch-deslop`, the verification commands passed against the final code tree. Astro reported zero errors. Vitest passed 305 tests.
+The commands below are from the initial implementation run. The review rounds reran the same commands with their own proof directories, listed above. On Node 22.23.5, `npm ci --legacy-peer-deps` ran before implementation. After `orch-deslop`, the verification commands passed against the final code tree. Astro reported zero errors. Vitest passed 305 tests.
 
 ```sh
 npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
