@@ -160,6 +160,95 @@ async function chordGaps(page) {
   })
 }
 
+async function accidentalInk(page) {
+  return page.locator(".chord-symbol-compact").evaluateAll((chords) => {
+    const ctx = document.createElement("canvas").getContext("2d")
+    // Accept the staff forms here so the old build reaches the ink assertions.
+    const isAccidental = (el) => /[\uE260-\uE262\uED60-\uED62]/.test(el.textContent)
+    const measure = (part) => {
+      const { fontSize, fontFamily } = getComputedStyle(part)
+      ctx.font = `${fontSize} ${fontFamily}`
+      const ink = ctx.measureText(part.textContent)
+      const { d, f } = part.getScreenCTM()
+      const baseline = +part.getAttribute("y") * d + f
+      return { baseline, top: baseline - ink.actualBoundingBoxAscent * d,
+        bottom: baseline + ink.actualBoundingBoxDescent * d, size: parseFloat(fontSize), fontFamily }
+    }
+    return chords.flatMap((chord) => {
+      const parts = [...chord.querySelectorAll("text")]
+      const label = chord.getAttribute("data-chord")
+      const suffix = parts.filter((el) => el.classList.contains("chord-suffix-compact"))
+      return parts.flatMap((part, i) => {
+        if (!isAccidental(part)) return []
+        const ink = measure(part)
+        let target, neighbour, role, stackGap = null
+        if (part.classList.contains("chord-accidental-compact")) {
+          // The root accidental is on the raised tier above the suffix, not on the inline baseline.
+          neighbour = measure(parts[0])
+          const suffixTop = Math.min(...suffix.map((el) => measure(el).top))
+          target = Math.min(neighbour.baseline - 0.35 * (neighbour.baseline - neighbour.top), suffixTop - 2.25)
+          stackGap = Number.isFinite(suffixTop) ? suffixTop - ink.bottom : null
+          role = "root"
+        } else if (part.classList.contains("chord-bass-compact")) {
+          neighbour = measure(parts[i - 1])
+          target = neighbour.baseline
+          role = label.startsWith("/") ? "bass-only" : "bass"
+        } else {
+          neighbour = measure(parts[i + 1])
+          target = neighbour.baseline
+          role = "extension"
+        }
+        return [{ label, role, glyph: part.textContent.codePointAt(0).toString(16), fontFamily: ink.fontFamily,
+          size: ink.size, neighbourSize: neighbour.size, offset: ink.bottom - target, stackGap }]
+      })
+    })
+  })
+}
+
+function assertAccidentalInk(samples) {
+  assert.ok(samples.length, "No rendered accidentals measured")
+  const root = samples.find(({ role }) => role === "root")
+  const failures = samples.filter(({ role, offset, stackGap, size, neighbourSize }) =>
+    Math.abs(offset) > 1 || (stackGap !== null && stackGap < 2) ||
+    Math.abs(size - neighbourSize) >= 0.05 ||
+    (root && (role === "bass" || role === "bass-only") && size !== root.size))
+  assert.ok(!failures.length, `Accidental baseline or size: ${JSON.stringify(failures)}`)
+}
+
+async function checkAccidentalFixture(browser, fixture, font) {
+  const context = await newContext(browser, 360, "present")
+  try {
+    const page = await context.newPage()
+    await load(page)
+    await loadFixture(page, fixture)
+    await toggle(page, "Compact")
+    const loaded = await page.evaluate(async (musicFont) => Promise.all(
+      [`${musicFont}Text`, musicFont].map(async (family) => {
+        try {
+          const faces = await document.fonts.load(`29px ${family}`, "\uED60\uED61\uED62")
+          return { family, status: faces[0]?.status }
+        } catch {
+          return { family, status: "rejected" }
+        }
+      })), font)
+    await page.screenshot({ path: join(proof, `accidentals-${font.toLowerCase()}-360.png`) })
+    const samples = await accidentalInk(page)
+    assert.equal(samples.length, 12, JSON.stringify(samples))
+    assert.ok(samples.every(({ fontFamily }) => fontFamily.startsWith(`${font}Text`)), JSON.stringify(samples))
+    const session = await context.newCDPSession(page)
+    await session.send("DOM.enable")
+    await session.send("CSS.enable")
+    const { root } = await session.send("DOM.getDocument")
+    const { nodeId } = await session.send("DOM.querySelector", {
+      nodeId: root.nodeId, selector: ".chord-accidental-compact",
+    })
+    const { fonts: platformFonts } = await session.send("CSS.getPlatformFontsForNode", { nodeId })
+    return { loaded, samples, platformFonts }
+  } finally {
+    await context.close()
+  }
+}
+
 async function checkReviewRhythm(browser, fixture) {
   const context = await newContext(browser, 360, "present")
   try {
@@ -271,6 +360,17 @@ try {
   const fixtures = await sourcePage.evaluate(() => Object.fromEntries(
     ["fineRomanceFixture", "longCompactChordsFixture", "compactRhythmFixture", "timeChangeFixture", "reviewRhythmFixture"]
       .map((name) => [name, window.compactProof[name]()])))
+  const accidentalFixtures = await sourcePage.evaluate(() => Object.fromEntries(
+    ["Petaluma", "Bravura"].map((font) => [font, window.compactProof.reviewAccidentalFixture(font)])))
+  results.reviewAccidentals = Object.fromEntries(await Promise.all(Object.entries(accidentalFixtures)
+    .map(async ([font, fixture]) => [font, await checkAccidentalFixture(browser, fixture, font)])))
+  for (const [font, { loaded, samples, platformFonts }] of Object.entries(results.reviewAccidentals)) {
+    assert.ok(loaded.some(({ status }) => status === "loaded"))
+    assertAccidentalInk(samples)
+    assert.ok(samples.every(({ glyph }) => /^ed6[012]$/.test(glyph)), JSON.stringify(samples))
+    assert.ok(platformFonts.some(({ familyName, isCustomFont, glyphCount }) =>
+      isCustomFont && glyphCount > 0 && familyName.replaceAll(" ", "").startsWith(font)), JSON.stringify(platformFonts))
+  }
   results.reviewRhythm = await checkReviewRhythm(browser, fixtures.reviewRhythmFixture)
   const checks = [
     [results.reviewRhythm.slice(0, 4).every(({ marcato, beams }) => beams && marcato >= 4), "marcato-to-beam clearance"],
@@ -331,9 +431,12 @@ try {
   await page.screenshot({ path: join(proof, "long-chords-360.png") })
   assert.ok(longGaps.every(({ start, right, nextX, barEnd }) => start >= 0 && right < barEnd && (nextX === null || right < nextX)), JSON.stringify(longGaps))
   const altered = page.locator('.chord-symbol-compact[data-chord="Bb7(#9b13)"]')
-  assert.equal(await altered.locator("text").allTextContents().then((parts) => parts.join("")), "B7(\uE2629\uE26013)\uE260")
+  assert.equal(await altered.locator("text").allTextContents().then((parts) => parts.join("")), "B7(\uED629\uED6013)\uED60")
   assert.equal(await page.locator(".chord-root-compact").first().evaluate((el) => getComputedStyle(el).fontSize), "29px")
-  results.long = { longLines, longGaps }
+  const longAccidentals = await accidentalInk(page)
+  assert.equal(longAccidentals.length, 8)
+  assertAccidentalInk(longAccidentals)
+  results.long = { longLines, longGaps, accidentals: longAccidentals }
 
   await toggle(page, "Full")
   await loadFixture(page, fixtures.timeChangeFixture)
@@ -395,8 +498,17 @@ try {
   const style = page.getByRole("combobox", { name: "Chord symbols" })
   await style.selectOption("stock")
   for (const name of stockLabels) assert.ok(await page.locator(`.chord-symbol-compact[data-chord="${name}"]`).count() > 0)
+  const stockRender = await page.locator(".chord-symbol-compact").evaluateAll((chords) =>
+    chords.map((el) => ({ label: el.getAttribute("data-chord"), drawn: el.textContent })))
+  assert.ok(stockRender.every(({ label, drawn }) => label === drawn && !/[\uED60-\uED62]/.test(drawn)))
+  assert.equal(stockRender.flatMap(({ drawn }) => drawn.match(/[b#]/g) ?? []).length, 16)
+  await page.screenshot({ path: join(proof, "chord-style-stock-360.png") })
   await style.selectOption("compact")
   for (const name of compactLabels) assert.ok(await page.locator(`.chord-symbol-compact[data-chord="${name}"]`).count() > 0)
+  await page.screenshot({ path: join(proof, "chord-style-compact-360.png"), fullPage: true })
+  const styleAccidentals = await accidentalInk(page)
+  assert.equal(styleAccidentals.length, 15)
+  assertAccidentalInk(styleAccidentals)
   const gaps = (await chordGaps(page)).filter(({ chord }) => compactLabels.includes(chord))
   assert.ok(gaps.every(({ digits, accidental }) => digits.length && digits.every((gap) => gap >= 1.9) &&
     (accidental === null || accidental >= 2)), JSON.stringify(gaps))
@@ -408,7 +520,7 @@ try {
   const after = await exportedJson(page)
   assert.deepEqual(after, before)
   assert.deepEqual(await fullSpelling(), fullBefore)
-  results.controls = { chartAndUndoUnchanged: true, labels: { compactLabels, stockLabels }, gaps }
+  results.controls = { chartAndUndoUnchanged: true, labels: { compactLabels, stockLabels }, gaps, accidentals: styleAccidentals }
 
   const anchored = beforeStyle.sections[2].measures[0].id
   const fullBar = page.locator(`#chart-area .bar-group[data-measure-id="${anchored}"]`)

@@ -1,3 +1,4 @@
+import { DEFAULT_FONT_CONFIG } from "../../fonts"
 import { createBeat, createEmptyChart, createMeasure, createSection } from "../../utils"
 import type { Chord } from "../../schema"
 
@@ -124,4 +125,32 @@ export function reviewRhythmFixture() {
   }
   chart.sections.push(tuplets)
   return chart
+}
+
+export function reviewAccidentalFixture(musicFont: "Petaluma" | "Bravura" = "Petaluma") {
+  const chart = createEmptyChart()
+  chart.meta.title = `Accidentals — ${musicFont}`
+  const notes: Chord[] = [
+    { root: "Bb", quality: "dom7", extensions: ["#9", "b13"] },
+    { root: "F#", quality: "min7", bass: "C#" },
+    { root: "Eb", quality: "maj7", bass: "Bb" },
+    { root: "C", quality: "dom7", extensions: ["b5"] },
+    { root: "C", quality: "maj", bass: "Bb", bassOnly: true },
+    { root: "C", quality: "maj", bass: "C#", bassOnly: true },
+    { root: "F#", quality: "maj" },
+    { root: "Bb", quality: "maj" },
+  ]
+  chart.sections[0].measures = notes.map((chord) => {
+    const bar = createMeasure()
+    bar.beats[0].slots[0].chord = chord
+    return bar
+  })
+  return {
+    ...chart,
+    style: {
+      schema: "chordee/user-style", version: 1,
+      layout: { measuresPerLineMode: "auto", justification: "proportional" },
+      fonts: { ...DEFAULT_FONT_CONFIG, clef: musicFont, chord: musicFont === "Bravura" ? "Georgia, serif" : DEFAULT_FONT_CONFIG.chord },
+    },
+  }
 }

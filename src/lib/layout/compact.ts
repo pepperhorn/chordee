@@ -84,7 +84,8 @@ export function computeCompactLayout(
     if (!value) {
       value = formatChordCompact(chord, options.chordStyle, {
         family: number ? "Poppins, sans-serif" : options.chordFont ?? "PetalumaScript",
-        text: `${musicFont}Text, PetalumaText, serif`,
+        // BravuraText has the chord glyphs but Chromium can reject its cmap.
+        text: musicFont === "Bravura" ? "BravuraText, Bravura, PetalumaText, serif" : "PetalumaText, serif",
         size: secondary ? Math.round(size * 0.48) : size,
         measure: (text, font) => measurementCache.measureInk(text, font),
         runWidth: (items) => measurementCache.measureRich(items, `compact:${size}:${options.chordStyle}:`),
