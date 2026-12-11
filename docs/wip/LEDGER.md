@@ -90,10 +90,13 @@ Next ID: 0031
 | S34 | Compact | Use the 0.12 em digit gap when a Compact suffix starts with a digit right after the root (`C7`). | `src/lib/chordCompact.ts:94` applies the 0.04 em root gap; `C7` nearly touches with a Bravura + Georgia override at 360 px. | S | Legible dominant sevenths under font overrides | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | accepted → 0030 |
 | S35 | Fonts | Replace `public/fonts/BravuraText.woff2`, whose cmap Chromium rejects, and drop the Compact fallback workaround. | `src/lib/layout/compact.ts:88` | S | Removes a workaround; Bravura text glyphs render natively | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
 | S36 | Tests | Add a natural (`♮`) chord to the Compact browser fixture so U+ED61 is covered with real metrics. | `src/lib/layout/parity/compactFixtures.ts:137`; only a stub-metric unit test covers it. | S | Closes a coverage gap | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
+| S37 | Compact | When Compact falls back from 4 bars per line, fix the packing: no 1-bar opening line, balanced rows (B section came out 3/2/3), and no ink collision between two chords in a bar (`Am7b5D7` touching). | Operator phone screenshots of Autumn Leaves, Compact + Stock, 2026-12-11; `packCompactBars` in `src/lib/layout/barPacking.ts`, fit in `src/lib/layout/compact.ts` | S/M | Fallback rows obey spec AC4 and the balancing rule | Operator testing | new — after 0029 (owns layout) |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0030 scope extended: operator found Compact+Stock draws the whole stock string at root size. Stock keeps formatChord spelling but takes Compact's size hierarchy (root letter and bass large, the rest at suffix size). Fallback packing bugs seen in the same screenshots are logged as S37, to follow 0029.
 
 - 2026-12-11 0029 blocked at `6516651` (draft [#30](https://github.com/pepperhorn/chordee/pull/30), handoffs only): later key signatures can't be sized without the active clef scale and accidental metrics, which `src/lib/useChartLayout.ts` (unowned) resolves. Lead extended scope to that hook, with optional `LayoutConfig` fields and the opening width kept. Implementer resumed.
 
