@@ -21,6 +21,8 @@ export function ChordInput({ layout }: ChordInputProps) {
   const chordScale = useEffectiveScale("chordSize")
   const metrics = useGlyphMetrics()
   const zoom = useChartStore((s) => s.ui.zoom)
+  const readOnly = useChartStore((s) => s.ui.readOnly)
+  const scale = layout.scale ?? 1
 
   const [value, setValue] = useState("")
   const [error, setError] = useState("")
@@ -68,13 +70,14 @@ export function ChordInput({ layout }: ChordInputProps) {
       return
     }
 
-    const slotRect = slotEl.getBoundingClientRect()
+    const slotRect = (slotEl.querySelector(".slot-hit-area") ?? slotEl).getBoundingClientRect()
     const wrapperRect = zoomWrapper.getBoundingClientRect()
     const zoomScale = zoom / 100
 
     // Find a visible chord-symbol on the same line to get the correct chord text Y
     const lineGroup = slotEl.closest(".chart-line")
-    const refChord = lineGroup?.querySelector(".chord-symbol") as SVGTextElement | null
+    const refChord = slotEl.querySelector(".chord-symbol, .nashville-number--primary")
+      ?? lineGroup?.querySelector(".chord-symbol, .nashville-number--primary")
     const refRect = refChord?.getBoundingClientRect()
 
     // Position relative to the zoom wrapper, undoing the zoom transform
@@ -92,16 +95,16 @@ export function ChordInput({ layout }: ChordInputProps) {
     setError("")
   }, [committedValue, selection?.slotId, editMode])
 
-  const inputVisible = !!selectedEntry && editMode === "chord" && !isMobile && !!pos
+  const inputVisible = !!selectedEntry && editMode === "chord" && !readOnly && (!isMobile || scale < 1) && !!pos
   useEffect(() => {
-    if (!inputVisible) return
+    if (!inputVisible || isMobile) return
     // Moving the overlay must not pull focus back from a toolbar control.
     const frame = requestAnimationFrame(() => {
       inputRef.current?.focus()
       inputRef.current?.select()
     })
     return () => cancelAnimationFrame(frame)
-  }, [inputVisible, selection])
+  }, [inputVisible, isMobile, selection])
 
   const handleSubmit = useCallback(() => {
     if (!selection?.slotId || !selection.sectionId || !selection.measureId || !selection.beatId) return
@@ -166,7 +169,7 @@ export function ChordInput({ layout }: ChordInputProps) {
 
   if (!inputVisible || !pos || !selection?.slotId) return null
 
-  const fontSize = Math.round(metrics.chordFontSize * chordScale)
+  const fontSize = Math.round(metrics.chordFontSize * chordScale * scale)
 
   return (
     <div
@@ -181,7 +184,7 @@ export function ChordInput({ layout }: ChordInputProps) {
       <input
         ref={inputRef}
         data-chord-entry=""
-        className={`chord-input-field rounded border border-brand bg-white/80 px-1 outline-none caret-brand ${
+        className={`chord-input-field rounded border border-brand px-1 outline-none caret-brand ${isMobile ? "bg-white" : "bg-white/80"} ${
           error ? "chord-input-field--error border-destructive text-destructive" : ""
         }`}
         style={{

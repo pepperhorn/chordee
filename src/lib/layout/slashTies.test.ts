@@ -10,6 +10,7 @@ function layout(chart: ReturnType<typeof fixture>["chart"], measuresPerLine: num
     fonts: { chord: "18px serif", lyric: "13px serif", section: "15px serif", rehearsal: "13px serif", dynamic: "13px serif" },
     chartKey: "C", notationDisplay: "chords", clefDisplay: "start", justification: "equal",
   }
+  chart.sections[0].showTimeSignature = "never"
   return computeLayout(chart, config)
 }
 

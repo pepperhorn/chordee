@@ -65,14 +65,15 @@ export function DynamicInput({ layout }: DynamicInputProps) {
   if (activeInput !== "dynamic" || !selectedEntry || !selection?.beatId) return null
 
   const { rect } = selectedEntry
+  const scale = layout.scale ?? 1
 
   return (
     <div
       className="dynamic-input-popover absolute z-50"
       data-beat-id={selection.beatId}
       style={{
-        left: rect.x - 5,
-        top: rect.y + rect.height - 4,
+        left: rect.x * scale - 5,
+        top: (rect.y + rect.height) * scale - 4,
       }}
     >
       <div className="dynamic-input-wrapper flex flex-col">

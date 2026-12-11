@@ -86,7 +86,7 @@ export function useChartLayout(
     const clefKeySigWidth = metrics && (showClef || showKeySig)
       ? printClefWidth(clef, showKeySig ? chartKey : "C", clefFontSize, metrics.accidentalFontRatio, showClef)
       : showClef
-      ? estimateClefKeySigWidth(chartKey, clef, clefFontSize)
+      ? estimateClefKeySigWidth(showKeySig ? chartKey : "C", clef, clefFontSize)
       : showKeySig
         ? Math.max(0, estimateClefKeySigWidth(chartKey, clef, clefFontSize) - clefFontSize * 1.0)
         : 0
@@ -146,8 +146,9 @@ export function useChartLayout(
     }
   }, [chart, effectiveContainerWidth, fontConfig, justification, measuresPerLine, clef, showClef, showKeySig, clefDisplay, chartKey, print, showLyrics, showDynamics, glyphOverrides])
   const measureFonts = config?.signatureMetrics
-  const signatureFonts = showKeySig && measureFonts &&
+  const printHasKeyChanges = print && showKeySig &&
     chart.sections.some(({ measures }) => measures.some(({ keySignature }) => keySignature !== undefined))
+  const signatureFonts = measureFonts && (!print || printHasKeyChanges)
     ? [`16px ${measureFonts.barlineFont}, Petaluma, Bravura, serif`, measureFonts.timeFont] : []
   const fontsKey = config && JSON.stringify(config.print
     ? [...Object.values(config.fonts), config.print.nashville, config.print.timeSignature, ...signatureFonts]
