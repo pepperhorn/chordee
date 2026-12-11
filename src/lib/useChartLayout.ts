@@ -1,6 +1,7 @@
-import { useMemo } from "react"
+import { useLayoutEffect, useMemo, useState } from "react"
 import { useChartStore } from "./store"
 import { computeLayout } from "./layout/engine"
+import { useLayoutFontsReady } from "./layout/fontReady"
 import { buildFontStrings, RELATIVE_SIZE_SCALE, type FontConfig } from "./fonts"
 import { estimateClefKeySigWidth } from "./keySignature"
 import { printClefWidth } from "./layout/printWidths"
@@ -47,7 +48,7 @@ export function useChartLayout(
   const chartKey = useChartStore((s) => s.chart.meta.key)
   const showKeySig = useChartStore((s) => s.chart.meta.showKeySignature ?? false)
 
-  return useMemo(() => {
+  const config = useMemo((): LayoutConfig | null => {
     if (effectiveContainerWidth <= 0 || print?.fontsReady === false) return null
 
     // Scale spacing based on font size settings to avoid collisions.
@@ -95,7 +96,7 @@ export function useChartLayout(
     const chartPaddingX = isMobile ? 12 : DEFAULT_SPACING.chartPaddingX
     const chartPaddingY = isMobile ? 16 : DEFAULT_SPACING.chartPaddingY
 
-    const config: LayoutConfig = {
+    return {
       containerWidth: effectiveContainerWidth,
       fonts: buildFontStrings(fontConfig, metrics ? {
         ...DEFAULT_FONT_SIZES,
@@ -132,7 +133,15 @@ export function useChartLayout(
       notationDisplay: chart.meta.notationDisplay,
       chartKey,
     }
-
-    return computeLayout(chart, config)
   }, [chart, effectiveContainerWidth, fontConfig, justification, measuresPerLine, clef, showClef, showKeySig, clefDisplay, chartKey, print, showLyrics, showDynamics, glyphOverrides])
+  const fontsKey = config && JSON.stringify(config.print
+    ? [...Object.values(config.fonts), config.print.nashville, config.print.timeSignature]
+    : [config.fonts.chord, config.fonts.lyric])
+  const fontsReady = useLayoutFontsReady(fontsKey)
+  const layout = useMemo(() => config && fontsReady ? computeLayout(chart, config) : null, [chart, config, fontsReady])
+  const [lastLayout, setLastLayout] = useState<LayoutResult | null>(null)
+  useLayoutEffect(() => {
+    if (layout) setLastLayout(layout)
+  }, [layout])
+  return config ? layout ?? lastLayout : null
 }

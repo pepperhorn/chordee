@@ -1,50 +1,43 @@
-/**
- * MeasurementCache wraps canvas-based text measurement with deduplication.
- * In production this would use Pretext's prepareWithSegments + measureNaturalWidth,
- * but we provide a Canvas 2D fallback for environments where Pretext isn't available.
- */
-
-let canvas: HTMLCanvasElement | null = null
-
-function getContext(): CanvasRenderingContext2D {
-  if (!canvas) {
-    canvas = document.createElement("canvas")
-  }
-  return canvas.getContext("2d")!
-}
+import { measureNaturalWidth, prepareWithSegments } from "@chenglou/pretext"
+import { measureRichInlineStats, prepareRichInline, type RichInlineItem } from "@chenglou/pretext/rich-inline"
 
 export class MeasurementCache {
-  private cache = new Map<string, number>()
-
-  private key(text: string, font: string): string {
-    return `${font}|||${text}`
-  }
+  private widths = new Map<string, number>()
+  private richWidths = new Map<string, number>()
 
   measureText(text: string, font: string): number {
     if (!text) return 0
-
-    const k = this.key(text, font)
-    const cached = this.cache.get(k)
+    const key = `${font}|||${text}`
+    const cached = this.widths.get(key)
     if (cached !== undefined) return cached
 
-    // Use Canvas 2D for measurement — works universally
-    // TODO: swap to Pretext's prepareWithSegments + measureNaturalWidth
-    // once we verify the API shape at runtime
-    const ctx = getContext()
-    ctx.font = font
-    const width = ctx.measureText(text).width
-
-    this.cache.set(k, width)
+    const width = measureNaturalWidth(prepareWithSegments(text, font, { whiteSpace: "pre-wrap" }))
+    this.widths.set(key, width)
     return width
   }
 
+  measureRich(items: RichInlineItem[]): number {
+    const key = JSON.stringify(items)
+    const cached = this.richWidths.get(key)
+    if (cached !== undefined) return cached
+
+    const { maxLineWidth } = measureRichInlineStats(prepareRichInline(items, { whiteSpace: "pre-wrap" }), Infinity)
+    this.richWidths.set(key, maxLineWidth)
+    return maxLineWidth
+  }
+
   clear(): void {
-    this.cache.clear()
+    this.widths.clear()
+    this.richWidths.clear()
   }
 
   get size(): number {
-    return this.cache.size
+    return this.widths.size + this.richWidths.size
   }
 }
 
 export const measurementCache = new MeasurementCache()
+
+export function measureRich(items: RichInlineItem[]): number {
+  return measurementCache.measureRich(items)
+}

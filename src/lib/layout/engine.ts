@@ -1,7 +1,8 @@
 import type { ChordChart, Section, Measure, Beat, BeatSlot } from "../schema"
 import { formatChord } from "../utils"
 import { chordToNashville, formatNashville } from "../nashville"
-import { measurementCache } from "./cache"
+import { measureRich, measurementCache } from "./cache"
+import { barsFit, uniformBarsPerLine } from "./barPacking"
 import { justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
 import { engravingRhythm } from "../slashRhythm"
@@ -59,11 +60,12 @@ function collectUniqueStrings(chart: ChordChart, key: string): {
 
 function measureStrings(
   strings: Set<string>,
-  font: string
+  font: string,
+  measure: (text: string, font: string) => number = (text, font) => measurementCache.measureText(text, font),
 ): Map<string, number> {
   const widths = new Map<string, number>()
   for (const text of strings) {
-    widths.set(text, measurementCache.measureText(text, font))
+    widths.set(text, measure(text, font))
   }
   return widths
 }
@@ -248,8 +250,13 @@ function breakPrintLines(bars: BarInfo[], config: LayoutConfig): BarInfo[][] {
     const available = config.containerWidth - printEdgeInset(bars[start].measure, "start", config) - clefWidth
     let end = start + 1
     while (end < bars.length && end - start < limit && bars[end].sectionId === bars[start].sectionId) {
-      const right = printEdgeInset(bars[end].measure, "end", config)
-      if (!config.print?.allowScaling && printBarsWidth(bars.slice(start, end + 1), config.justification === "equal") > available - right) break
+      if (!config.print?.allowScaling) {
+        const row = bars.slice(start, end + 1)
+        const equalWidth = config.justification === "equal" ? Math.max(...row.map((bar) => bar.minWidth)) : undefined
+        const widths = row.map((bar) => (equalWidth ?? bar.minWidth) + bar.print!.timeWidth)
+        const right = printEdgeInset(bars[end].measure, "end", config)
+        if (!barsFit(widths, available - right)) break
+      }
       end++
     }
     lines.push(bars.slice(start, end))
@@ -292,18 +299,6 @@ function breakIntoLines(
       ? TARGET_BPL
       : Math.min(config.measuresPerLine, MAX_BPL)
 
-  const groupWidth = (
-    sectionBars: BarInfo[],
-    start: number,
-    count: number,
-  ): number => {
-    let w = 0
-    for (let i = 0; i < count; i++) {
-      w += sectionBars[start + i]!.minWidth
-    }
-    return w + Math.max(0, count - 1) * barGap
-  }
-
   const lines: BarInfo[][] = []
   let sectionStart = 0
   while (sectionStart < bars.length) {
@@ -315,20 +310,8 @@ function breakIntoLines(
     const sectionBars = bars.slice(sectionStart, sectionEnd)
     const n = sectionBars.length
 
-    // Pick the largest bpl <= ceiling where every k-window fits at natural
-    // width. (Trailing partial group is <= chosen, so it always fits.)
-    let chosen = Math.max(1, Math.min(ceiling, n))
-    while (chosen > 1) {
-      let allFit = true
-      for (let i = 0; i + chosen <= n; i++) {
-        if (groupWidth(sectionBars, i, chosen) > available) {
-          allFit = false
-          break
-        }
-      }
-      if (allFit) break
-      chosen--
-    }
+    // Every window in the section must fit, including those crossing a row boundary.
+    const chosen = uniformBarsPerLine(sectionBars.map((bar) => bar.minWidth), ceiling, available, barGap)
 
     // Split section into uniform lines of `chosen` bars each
     for (let i = 0; i < n; i += chosen) {
@@ -658,7 +641,8 @@ export function computeLayout(
   // Step 2: Measure all strings (Nashville sits in the chord row when display is
   // "nashville"; in "both" it sits above at smaller size — we still pre-measure
   // so width budgeting accounts for it.)
-  const chordWidths = measureStrings(chords, config.fonts.chord)
+  const chordWidths = measureStrings(chords, config.fonts.chord, (text, font) =>
+    measureRich([{ text, font }]))
   const lyricWidths = measureStrings(lyrics, config.fonts.lyric)
   if (config.notationDisplay === "nashville") {
     // When Nashville replaces the chord row, treat Nashville texts as the
