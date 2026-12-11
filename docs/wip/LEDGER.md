@@ -11,7 +11,7 @@ Next ID: 0030
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0029 | Mid-chart key signature changes | dispatched | lead: delegate | — | `orch/0029-mid-chart-key-signature` | — | — | — | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Dispatch](../handoffs/2026-12-11-0029-mid-chart-key-signature--lead-to-codex.md) | 2026-12-11 |
+| 0029 | Mid-chart key signature changes | dispatched | child `node:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | codex/gpt-6.2-sol | `orch/0029-mid-chart-key-signature` | — | T3 | `thread:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Dispatch](../handoffs/2026-12-11-0029-mid-chart-key-signature--lead-to-codex.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0029 merges (shares schema, engine and renderer); then plan and dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
 
 ## Done / closed
@@ -94,7 +94,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
-- 2026-12-11 0029 specced, planned and dispatched as accepted S33. Operator: "just the key sig" — a bar-level key change redraws the key signature only; chord spelling, Nashville and playback stay on `meta.key`.
+- 2026-12-11 0029 specced, planned and dispatched as accepted S33. Delegated to codex/gpt-6.2-sol (high) from `dbc54ef`. Operator: "just the key sig" — a bar-level key change redraws the key signature only; chord spelling, Nashville and playback stay on `meta.key`.
 - 2026-12-11 0025 approved by the operator ("go for 3"). Lead resolved its open questions: above-staff row only, Nashville in the optional row against `meta.key`, Markdown `[opt: …]`, older editors drop the field, endpoint and meter edit rules. Compact shows groups without changing bars per line. Blocked behind 0029 because both edit the schema, engine and renderer.
 - 2026-12-11 0027 merged and closed — operator approved ("merge when ready"); squashed reviewed green `8590b19` as `f42a229`. Merged-main verify passed (311 tests).
 
