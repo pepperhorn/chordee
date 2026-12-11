@@ -1,6 +1,6 @@
 # 0025 — Bracketed optional chord changes
 
-- **Status:** draft
+- **Status:** approved
 - **Ledger:** 0025 · **Plan:** not started
 - **Author:** lead · **Date:** 2026-12-10
 
@@ -41,7 +41,18 @@ Lead sheets can give a short alternate progression without replacing the standar
 - [ ] After editing an endpoint or a slash bass, verify Undo/Redo, JSON export and re-import, and a read-only reopen. The optional data survives, and the primary chords, timing and slashes are unchanged.
 - [ ] Compare the on-screen chart and exported PDF at a narrow layout and at four bars per system. Optional chords are visibly subordinate, readable in monochrome, and distinguishable without relying on colour.
 
+## Compact view
+
+Compact view (0027) is for reading on a gig, so it shows optional groups too. They sit in the optional row above the chords at Compact chord formatting and the same subordinate treatment. The optional row adds height, never width. It must not force Compact to fall back to fewer bars per line.
+
+## Decisions (resolved 2026-12-11)
+
+- **First release:** the above-staff row only. The inline lighter style is deferred.
+- **Nashville:** in Nashville-only display, the optional group is drawn in the same optional row as Nashville numbers, inside the same brackets. Number it against `meta.key`, consistent with 0029, where key changes don't affect Nashville.
+- **Markdown export:** the group is written after the bar's primary chords as `[opt: (F#dim Bm7b5/F)]` with its beat positions. It must never be inlined as primary chords.
+- **Older editors:** the field is optional. An older build drops it when it saves, and that is accepted.
+- **Edited meters and deleted endpoints:** shortening a bar's meter drops optional chords past the new end. Deleting an endpoint chord moves the boundary to the next or previous optional chord in the group. Deleting the last one removes the group.
+
 ## Open questions
 
-- Default to the above-staff row in the first release. Decide whether an inline lighter style is also needed then or can wait.
-- During planning, decide how Nashville-only display and Markdown export should represent a bracketed group without letting the alternate reading look like a primary chord.
+None.

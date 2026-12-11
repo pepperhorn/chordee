@@ -5,19 +5,20 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0029
+Next ID: 0030
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | ready | human: approve merge of #29 at 8590b19 (+2228/−99, over the 50-line auto-merge limit) | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | [#29](https://github.com/pepperhorn/chordee/pull/29) | `t3-defd619b-b79283f481bb51ec` | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Return](https://github.com/pepperhorn/chordee/blob/8590b19bc2473c0801e8dc20865ce93023339930/docs/handoffs/2026-12-11-0027-mobile-compact-view--codex-to-lead.md) | 2026-12-11 |
-| 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
+| 0029 | Mid-chart key signature changes | dispatched | lead: delegate | — | `orch/0029-mid-chart-key-signature` | — | — | — | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Dispatch](../handoffs/2026-12-11-0029-mid-chart-key-signature--lead-to-codex.md) | 2026-12-11 |
+| 0025 | Bracketed optional chord changes | blocked | after 0029 merges (shares schema, engine and renderer); then plan and dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0027 | Mobile compact view | [#29](https://github.com/pepperhorn/chordee/pull/29) | `f42a229` | Operator approved. [r3 approved](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) and green at `8590b19`, after 3 review rounds. Merged-main Node 22 type, docs, PWA and 311 tests passed. Full/print parity 69/69 zero drift; PDFs byte-identical. Mid-chart key changes deferred to 0029. No real-phone, Safari or physical Wake Lock check. |
 | 0028 | Route layout through Pretext | [#28](https://github.com/pepperhorn/chordee/pull/28) | `0b3e462` | [Approved](https://github.com/pepperhorn/chordee/pull/28#pullrequestreview-6289645082) and green at `d54d69d`. Pretext 1.0.0 now measures and breaks lines. 63/63 parity snapshots exact, layout +3.8% warm / +14.3% cold. Merged-main Node 22 type, docs, PWA and 291 tests passed. AC5/AC6 last run on `0d3c582`; no real-phone, Safari or Firefox check. |
 | 0026 | Engrave long rhythm notes, rests, and ties | [#27](https://github.com/pepperhorn/chordee/pull/27) | `5d7d94eaad0d3e7c2d24ca811061b5db78925a3a` | [Approved](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) and green at `1d3459a`. Merged app and scripts match the reviewed head. Fresh Node 22 type, docs, PWA and 282 tests passed. Actual April Showers JSON and downloaded PDF checked on the identical reviewed tree. No live or physical device verification. |
 | 0024 | Set note durations on offbeat subdivisions | [#26](https://github.com/pepperhorn/chordee/pull/26) | `84b08a123c36d8abe02d0003713b83774154f1c5` | [Approved](https://github.com/pepperhorn/chordee/pull/26#pullrequestreview-6269582894) and green at `963327c`. Merged app and scripts match the Chromium- and PDF-tested head. Fresh Node 22 type, docs, PWA and 266 tests passed. Older builds can drop the optional duration on re-save. No deployment or physical device verified. |
@@ -84,7 +85,7 @@ Next ID: 0029
 | S30 | Test coverage | Query offbeat tie assertions across the score. | `scripts/check-offbeat-durations.mjs:108` counts ties inside beat groups, but ties now render at line level. | S | Keeps the no-tie assertion meaningful | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 | S31 | Rhythm | Curve ties above stem-down notes. | `src/components/chord-chart/SlashTie.tsx` uses a fixed below-note tie height. | S/M | More conventional engraving | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 | S32 | Rhythm | Handle a whole-rest division whose continuation beats also carry rest flags, if emitted by the importer. | `src/lib/slashRhythm.ts:115` accepts flagged continuations for half rests only. | S/M | Avoids four quarter-rest glyphs for one whole rest | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
-| S33 | Schema | Support mid-chart key changes: a per-section or per-bar key override in the chart schema, key picker, import/share parsing, and the key signature drawn at the change in Full, Compact and print. | Charts store one key (`meta.key`); `SectionSchema`/`MeasureSchema` have no key field and the parser drops ad hoc ones (`src/lib/schema.ts`; 0027 return handoff parser probe at `a8d1788`). | M | Real charts modulate; Compact's "key sig again at key change" rule needs it | 0027 blocker | new |
+| S33 | Schema | Support mid-chart key changes: a per-section or per-bar key override in the chart schema, key picker, import/share parsing, and the key signature drawn at the change in Full, Compact and print. | Charts store one key (`meta.key`); `SectionSchema`/`MeasureSchema` have no key field and the parser drops ad hoc ones (`src/lib/schema.ts`; 0027 return handoff parser probe at `a8d1788`). | M | Real charts modulate; Compact's "key sig again at key change" rule needs it | 0027 blocker | accepted → 0029 |
 | S34 | Compact | Use the 0.12 em digit gap when a Compact suffix starts with a digit right after the root (`C7`). | `src/lib/chordCompact.ts:94` applies the 0.04 em root gap; `C7` nearly touches with a Bravura + Georgia override at 360 px. | S | Legible dominant sevenths under font overrides | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
 | S35 | Fonts | Replace `public/fonts/BravuraText.woff2`, whose cmap Chromium rejects, and drop the Compact fallback workaround. | `src/lib/layout/compact.ts:88` | S | Removes a workaround; Bravura text glyphs render natively | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
 | S36 | Tests | Add a natural (`♮`) chord to the Compact browser fixture so U+ED61 is covered with real metrics. | `src/lib/layout/parity/compactFixtures.ts:137`; only a stub-metric unit test covers it. | S | Closes a coverage gap | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
@@ -92,6 +93,10 @@ Next ID: 0029
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0029 specced, planned and dispatched as accepted S33. Operator: "just the key sig" — a bar-level key change redraws the key signature only; chord spelling, Nashville and playback stay on `meta.key`.
+- 2026-12-11 0025 approved by the operator ("go for 3"). Lead resolved its open questions: above-staff row only, Nashville in the optional row against `meta.key`, Markdown `[opt: …]`, older editors drop the field, endpoint and meter edit rules. Compact shows groups without changing bars per line. Blocked behind 0029 because both edit the schema, engine and renderer.
+- 2026-12-11 0027 merged and closed — operator approved ("merge when ready"); squashed reviewed green `8590b19` as `f42a229`. Merged-main verify passed (311 tests).
 
 - 2026-12-11 0027 review r3 [approved](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) at `8590b19bc2473c0801e8dc20865ce93023339930`; CI verify green, MERGEABLE/CLEAN. 311 tests, 69/69 parity zero drift, PDFs byte-identical. Unverified: real phones, Safari, physical Wake Lock. Suggestions S34–S36 harvested. Waiting on operator merge approval (+2228/−99).
 
