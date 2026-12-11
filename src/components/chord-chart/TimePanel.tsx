@@ -1,6 +1,8 @@
+import { useState } from "react"
 import { useChartStore } from "@/lib/store"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
+import { KEY_SIGNATURE_OPTIONS } from "./KeySigPicker"
 
 const TIME_SIG_OPTIONS: Array<{ beats: number; beatUnit: 2 | 4 | 8 | 16; label: string }> = [
   { beats: 2, beatUnit: 4, label: "2/4" },
@@ -24,10 +26,13 @@ const DISPLAY_OPTIONS: Array<{ value: "auto" | "always" | "never"; label: string
 
 export function TimePanel() {
   const selection = useChartStore((s) => s.ui.selection)
+  const readOnly = useChartStore((s) => s.ui.readOnly)
   const chart = useChartStore((s) => s.chart)
   const setMeasureTimeSignature = useChartStore((s) => s.setMeasureTimeSignature)
   const clearMeasureTimeSignature = useChartStore((s) => s.clearMeasureTimeSignature)
+  const setMeasureKeySignature = useChartStore((s) => s.setMeasureKeySignature)
   const updateSection = useChartStore((s) => s.updateSection)
+  const [keyPickerBar, setKeyPickerBar] = useState<string | null>(null)
 
   const section = selection
     ? chart.sections.find((s) => s.id === selection.sectionId)
@@ -56,6 +61,8 @@ export function TimePanel() {
   const isFirstBar = measureIdx === 0
   const hasOverride = !!measure.timeSignature
   const currentShow = section.showTimeSignature ?? "auto"
+  const keyPickerOpen = keyPickerBar === measure.id
+  const keyOverride = KEY_SIGNATURE_OPTIONS.find(({ value }) => value === measure.keySignature)
 
   return (
     <div className="time-panel space-y-4">
@@ -111,6 +118,39 @@ export function TimePanel() {
           </Button>
         )}
       </div>
+
+      {!readOnly && <div className="bar-key-actions space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" aria-expanded={keyPickerOpen}
+            onClick={() => setKeyPickerBar(keyPickerOpen ? null : measure.id)}>
+            Key change…
+          </Button>
+          {measure.keySignature !== undefined && (
+            <span className="text-xs text-muted-foreground">{keyOverride?.label ?? measure.keySignature}</span>
+          )}
+        </div>
+        {keyPickerOpen && (
+          <div className="grid grid-cols-3 gap-1" role="group" aria-label="Key signature from this bar">
+            {KEY_SIGNATURE_OPTIONS.map(({ label, value }) => (
+              <Button key={value} variant="outline" size="sm" aria-pressed={value === measure.keySignature}
+                onClick={() => {
+                  setMeasureKeySignature(section.id, measure.id, value)
+                  setKeyPickerBar(null)
+                }}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        )}
+        {measure.keySignature !== undefined && (
+          <Button variant="outline" size="sm" onClick={() => {
+            setMeasureKeySignature(section.id, measure.id)
+            setKeyPickerBar(null)
+          }}>
+            Remove key change
+          </Button>
+        )}
+      </div>}
 
       {isFirstBar && (
         <div className="time-display-group space-y-2">

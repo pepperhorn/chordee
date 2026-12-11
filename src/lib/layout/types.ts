@@ -10,6 +10,8 @@ export interface CompactLayoutOptions {
   musicFont?: SmuflFontName
   glyphMetrics?: GlyphMetricsPx
   clefScale?: number
+  barlineScale?: number
+  barlineFont?: string
   timeFont?: string
   lyricFont?: string
 }
@@ -28,6 +30,13 @@ export interface LayoutConfig {
   containerWidth: number
   print?: PrintLayoutOptions
   compact?: CompactLayoutOptions
+  signatureMetrics?: {
+    clefSize: number
+    accidentalAdvance: number
+    barlineScale: number
+    barlineFont?: string
+    timeFont: string
+  }
   fonts: {
     chord: string
     lyric: string
@@ -118,6 +127,10 @@ export interface LayoutBar {
   wholeRest?: boolean
   timeSignature?: { beats: number; beatUnit: number }
   showClef?: boolean
+  keyName?: string
+  openingSignature?: { x?: number; previousKey?: string; timeX?: number }
+  keyChange?: { x: number; previousKey: string }
+  inlineTimeX?: number
   compact?: {
     rhythmY?: number
     signatureY: number

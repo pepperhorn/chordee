@@ -48,6 +48,19 @@ export const DIVISION_MULTIPLIERS: Record<string, number> = {
 export const MIN_BEAT_WIDTH = 40
 export const MIN_BAR_WIDTH = 80
 
+export const BARLINE_GLYPHS: Record<string, string> = {
+  single: "\uE030",
+  double: "\uE031",
+  final: "\uE032",
+  repeatStart: "\uE040",
+  repeatEnd: "\uE041",
+}
+
+export function barlineFontSize(style: string, height: number, scale: number) {
+  const repeat = style === "repeatStart" || style === "repeatEnd"
+  return height * scale * (repeat ? 1.4 : style in BARLINE_GLYPHS ? 1.3 : 1)
+}
+
 export const BARLINE_WIDTHS: Record<string, number> = {
   single: 1,
   double: 3,

@@ -138,8 +138,10 @@ export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
 
   const showKeySig = useChartStore((s) => s.chart.meta.showKeySignature ?? true)
   const shouldShowClef = !!bar.showClef && showClefSetting
-  const shouldShowKeySig = !!bar.showClef && showKeySig
+  const opening = bar.openingSignature
+  const shouldShowKeySig = showKeySig && (opening ? opening.x !== undefined : !!bar.showClef)
   const shouldShowAnything = shouldShowClef || shouldShowKeySig
+  const keyName = bar.keyName ?? chartKey
 
   // Clef + key sig width for offset calculation
   const clefFontSize = Math.round(32 * clefScale)
@@ -147,9 +149,7 @@ export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
     ? bar.printClefKeySigWidth ?? (estimateClefKeySigWidth(chartKey, clef, clefFontSize) - (shouldShowClef ? 0 : clefFontSize))
     : 0
 
-  // Time sig offset: after clef+keysig if present
-  const timeSigX = -(clefKeySigWidth + (bar.timeSignature ? 24 : 0))
-  const clefX = -(clefKeySigWidth + 4 + (bar.printTimeSignatureWidth ?? 0))
+  const clefX = opening?.x ?? -(clefKeySigWidth + 4 + (bar.printTimeSignatureWidth ?? 0))
 
   return (
     <g
@@ -176,7 +176,8 @@ export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
       {shouldShowAnything && (
         <ClefKeySignature
           clef={clef}
-          keyName={chartKey}
+          keyName={keyName}
+          previousKey={opening?.previousKey}
           x={clefX}
           y={staveY}
           staffHeight={32}
@@ -185,12 +186,23 @@ export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
         />
       )}
 
-      {/* Time signature — before the first barline */}
+      {bar.keyChange && showKeySig && (
+        <ClefKeySignature
+          clef={clef}
+          keyName={keyName}
+          previousKey={bar.keyChange.previousKey}
+          x={bar.keyChange.x}
+          y={staveY}
+          staffHeight={32}
+          showClef={false}
+          showKeySig
+        />
+      )}
       {bar.timeSignature && (
         <TimeSignatureDisplay
           beats={bar.timeSignature.beats}
           beatUnit={bar.timeSignature.beatUnit}
-          x={print ? -(bar.printTimeSignatureWidth ?? 0) / 2 : timeSigX + clefKeySigWidth}
+          x={opening?.timeX ?? bar.inlineTimeX ?? (print ? -(bar.printTimeSignatureWidth ?? 0) / 2 : -24)}
           y={staveY}
           height={32}
         />
@@ -332,21 +344,23 @@ export function CompactBarGroup({ bar }: { bar: LayoutBar }) {
   const volta = useVoltaSlice(bar.measureId)
   const compact = bar.compact!
   const lyric = compact.lyric
+  const opening = bar.openingSignature
   const barlineHeight = (compact.bottom - 4) / 1.35
   const barlineY = (compact.bottom - barlineHeight) / 2
   return (
     <g className="bar-group bar-compact" data-measure-id={bar.measureId} data-section-id={bar.sectionId}
       transform={`translate(${bar.x},0)`}>
-      {bar.showClef && (
+      {(bar.showClef || ((opening || bar.keyChange) && meta.showKeySignature)) && (
         <g className="key-stub-compact"
-          transform={`translate(${-compact.signatureWidth - compact.timeWidth + 3}, ${compact.signatureY}) scale(${COMPACT_SIGNATURE_SCALE})`}>
-          <ClefKeySignature clef={meta.clef} keyName={meta.key} x={0} y={0} staffHeight={28}
-            showClef={meta.showClef} showKeySig={meta.showKeySignature} />
+          transform={`translate(${opening?.x ?? bar.keyChange?.x ?? -compact.signatureWidth - compact.timeWidth + 3}, ${compact.signatureY}) scale(${COMPACT_SIGNATURE_SCALE})`}>
+          <ClefKeySignature clef={meta.clef} keyName={bar.keyName ?? meta.key} x={0} y={0} staffHeight={28}
+            previousKey={opening?.previousKey ?? bar.keyChange?.previousKey}
+            showClef={meta.showClef && !!bar.showClef} showKeySig={meta.showKeySignature} />
         </g>
       )}
       {bar.timeSignature && (
         <g className="time-stub-compact"
-          transform={`translate(${-compact.timeWidth / 2}, ${compact.signatureY}) scale(${COMPACT_SIGNATURE_SCALE})`}>
+          transform={`translate(${opening?.timeX ?? bar.inlineTimeX ?? -compact.timeWidth / 2}, ${compact.signatureY}) scale(${COMPACT_SIGNATURE_SCALE})`}>
           <TimeSignatureDisplay {...bar.timeSignature} x={0} y={0} height={28} />
         </g>
       )}

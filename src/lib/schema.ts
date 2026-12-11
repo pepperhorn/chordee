@@ -99,6 +99,8 @@ export const MeasureSchema = z.object({
    *  changes at this measure and propagates forward until the next
    *  override or the end of the section. */
   timeSignature: TimeSignatureSchema.optional(),
+  /** Staff key signature from this measure onward, including later sections. */
+  keySignature: z.string().optional(),
   barlineStart: BarlineSchema.default("single"),
   barlineEnd: BarlineSchema.default("single"),
   repeatStart: z.boolean().default(false),

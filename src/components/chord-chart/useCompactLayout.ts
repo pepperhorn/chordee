@@ -15,7 +15,7 @@ export function useCompactLayout(width: number, active: boolean) {
   const chordStyle = useChartStore((s) => s.ui.compactChordStyle)
   const lyrics = useChartStore((s) => s.ui.compactLyrics)
   const config = useMemo((): LayoutConfig => {
-    const scale = (field: "clefSize" | "chordSize" | "lyricSize" | "timeSignatureSize" | "rehearsalSize") =>
+    const scale = (field: "clefSize" | "chordSize" | "lyricSize" | "timeSignatureSize" | "rehearsalSize" | "barlineSize") =>
       RELATIVE_SIZE_SCALE[fontConfig[field]] * RELATIVE_SIZE_SCALE[fontConfig.globalScale]
     const musicFont = smuflFontFor(fontConfig.clef)
     const metrics = resolveMetricsPx(musicFont, glyphOverrides)
@@ -33,15 +33,21 @@ export function useCompactLayout(width: number, active: boolean) {
         chordFont: fontConfig.chord,
         chordSize: Math.round(Math.round(metrics.chordFontSize * scale("chordSize")) * 1.6),
         clefScale: scale("clefSize"),
+        barlineScale: scale("barlineSize"),
+        barlineFont: fontConfig.barline,
         timeFont: `700 ${metrics.timeSigFontSize * scale("timeSignatureSize") * COMPACT_SIGNATURE_SCALE}px ${fontConfig.timeSignature}, serif`,
         lyricFont: `${Math.round(11 * scale("lyricSize"))}px ${fontConfig.lyric}, sans-serif`,
       },
     }
   }, [width, fontConfig, glyphOverrides, chart.meta.notationDisplay, chart.meta.key, chordStyle, lyrics])
   const options = config.compact!
+  const signatureFonts = chart.meta.showKeySignature &&
+    chart.sections.some(({ measures }) => measures.some(({ keySignature }) => keySignature !== undefined))
+    ? [`16px ${options.barlineFont}, Petaluma, Bravura, serif`] : []
   const fontKey = JSON.stringify([
     `${options.chordSize}px ${options.chordFont}, serif`, `16px ${options.musicFont}`,
     `16px ${options.musicFont}Text`, "16px PetalumaText", options.timeFont, options.lyricFont, "16px Poppins, sans-serif",
+    ...signatureFonts,
   ])
   const ready = useLayoutFontsReady(fontKey)
   return useMemo(() => active && width > 0 && ready ? computeLayout(chart, config) : null, [width, active, chart, config, ready])
