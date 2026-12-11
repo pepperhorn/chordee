@@ -6,8 +6,9 @@ import { readFile, writeFile } from "node:fs/promises"
 import { layoutSource, withChromium } from "./chromium.mjs"
 
 const whitespaceOnly = process.argv.includes("--whitespace-only")
+const romanceOnly = process.argv.includes("--romance")
 const baselineFiles = [layoutSource("canvas-baseline.json"), layoutSource("canvas-whitespace-baseline.json")]
-const baselineFile = baselineFiles[Number(whitespaceOnly)]
+const baselineFile = romanceOnly ? layoutSource("fine-romance-baseline.json") : baselineFiles[Number(whitespaceOnly)]
 const capture = process.argv.includes("--capture")
 const perturb = process.argv.includes("--perturb")
 assert.ok(!(capture && perturb), "Cannot record a perturbed baseline")
@@ -19,11 +20,12 @@ const { chromium, result: rows } = await withChromium(async (page) => {
       cache.measureRich = (items) => measure(items) + (items[0]?.text === "Bb7b9#11/Ab" ? 2 : 0)
     })
   }
-  return page.evaluate(async ({ whitespaceOnly, capture }) => {
+  return page.evaluate(async ({ whitespaceOnly, romanceOnly, capture }) => {
+    if (romanceOnly) return window.layoutSnapshot.run(undefined, "romance")
     if (whitespaceOnly) return window.layoutSnapshot.run(undefined, "whitespace")
     const standard = await window.layoutSnapshot.run()
     return capture ? standard : [...standard, ...await window.layoutSnapshot.run(undefined, "whitespace")]
-  }, { whitespaceOnly, capture })
+  }, { whitespaceOnly, romanceOnly, capture })
 })
 
 const pathDigest = (paths) => createHash("sha256").update(JSON.stringify(paths)).digest("hex")
@@ -36,7 +38,7 @@ if (capture) {
   await writeFile(baselineFile, `{\n  "base": "${sha}",\n  "chromium": "${chromium}",\n  "cases": [\n    ${snapshot.join(",\n    ")}\n  ]\n}\n`, { flag: "wx" })
   console.log(`Captured ${rows.length} cases from ${sha} on Chromium ${chromium}`)
 } else {
-  const files = whitespaceOnly ? [baselineFile] : baselineFiles
+  const files = whitespaceOnly || romanceOnly ? [baselineFile] : baselineFiles
   const cases = []
   for (const file of files) {
     const baseline = JSON.parse(await readFile(file, "utf8"))

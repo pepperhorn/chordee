@@ -1,7 +1,9 @@
 import { Fragment } from "react"
 import type { LayoutBar } from "@/lib/layout/types"
 import { BeatSlotGroup } from "./BeatSlotGroup"
-import { ChordSymbol } from "./ChordSymbol"
+import { CompactRhythm } from "./CompactRhythm"
+import { COMPACT_SIGNATURE_SCALE } from "@/lib/layout/compact"
+import { ChordSymbol, CompactChordSymbol } from "./ChordSymbol"
 import { getStaveMetrics } from "@/lib/layout/constants"
 import { Barline } from "./Barline"
 import { TimeSignatureDisplay } from "./TimeSignatureDisplay"
@@ -324,13 +326,56 @@ export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
   )
 }
 
+export function CompactBarGroup({ bar }: { bar: LayoutBar }) {
+  const meta = useChartStore((s) => s.chart.meta)
+  const lyricColor = useFontConfigField("lyricColor")
+  const volta = useVoltaSlice(bar.measureId)
+  const compact = bar.compact!
+  const lyric = compact.lyric
+  const barlineHeight = (compact.bottom - 4) / 1.35
+  const barlineY = (compact.bottom - barlineHeight) / 2
+  return (
+    <g className="bar-group bar-compact" data-measure-id={bar.measureId} data-section-id={bar.sectionId}
+      transform={`translate(${bar.x},0)`}>
+      {bar.showClef && (
+        <g className="key-stub-compact"
+          transform={`translate(${-compact.signatureWidth - compact.timeWidth + 3}, ${compact.signatureY}) scale(${COMPACT_SIGNATURE_SCALE})`}>
+          <ClefKeySignature clef={meta.clef} keyName={meta.key} x={0} y={0} staffHeight={28}
+            showClef={meta.showClef} showKeySig={meta.showKeySignature} />
+        </g>
+      )}
+      {bar.timeSignature && (
+        <g className="time-stub-compact"
+          transform={`translate(${-compact.timeWidth / 2}, ${compact.signatureY}) scale(${COMPACT_SIGNATURE_SCALE})`}>
+          <TimeSignatureDisplay {...bar.timeSignature} x={0} y={0} height={28} />
+        </g>
+      )}
+      {bar.startBarline && <Barline style={bar.startBarline} x={0} height={barlineHeight} yOffset={barlineY} />}
+      {bar.endBarline && <Barline style={bar.endBarline} x={bar.width} height={barlineHeight} yOffset={barlineY} />}
+      {bar.beats.flatMap(({ slots }) => slots.map(({ slotId, chord, nashville }) => (
+        <Fragment key={slotId}>
+          {chord?.compact && <CompactChordSymbol shape={chord.compact} x={chord.x} y={chord.y} />}
+          {nashville?.compact && <CompactChordSymbol shape={nashville.compact} x={nashville.x} y={nashville.y} nashville />}
+        </Fragment>
+      )))}
+      <CompactRhythm compact={compact} wholeRest={bar.wholeRest} width={bar.width} />
+      {lyric && (
+        <text className="lyric-compact" x={lyric.x} y={lyric.y} style={{ font: lyric.font }} fill={lyricColor ?? "currentColor"}>
+          {lyric.text}
+        </text>
+      )}
+      {volta && <VoltaBracket slice={volta} width={bar.width} y={-6} />}
+    </g>
+  )
+}
+
 // ── Repeat-ending bracket ──────────────────────────────────────────────
 
 interface VoltaBracketProps {
   slice: VoltaSlice
   width: number
   y: number
-  onClick: (e: React.MouseEvent<SVGElement>) => void
+  onClick?: (e: React.MouseEvent<SVGElement>) => void
 }
 
 function VoltaBracket({ slice, width, y, onClick }: VoltaBracketProps) {
@@ -353,7 +398,7 @@ function VoltaBracket({ slice, width, y, onClick }: VoltaBracketProps) {
   // and should visually trail off rather than close.
   const showRightTick = slice.absoluteEnd && !slice.openEnd
   return (
-    <g className="ending-bracket" onClick={onClick} cursor="pointer">
+    <g className="ending-bracket" onClick={onClick} cursor={onClick ? "pointer" : undefined}>
       {/* Invisible hit area covering the top line + label band so the
           whole bracket is clickable, not just the 1px stroke. */}
       <rect

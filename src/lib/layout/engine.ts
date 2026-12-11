@@ -6,6 +6,7 @@ import { barsFit, uniformBarsPerLine } from "./barPacking"
 import { justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
 import { engravingRhythm } from "../slashRhythm"
+import { computeCompactLayout } from "./compact"
 import { connectSlashTies } from "./slashTies"
 import {
   DIVISION_MULTIPLIERS,
@@ -634,6 +635,8 @@ export function computeLayout(
   if (config.print) {
     return buildLayoutResult(breakPrintLines(computePrintBars(chart, config, config.print), config), config)
   }
+
+  if (config.compact) return computeCompactLayout(chart, config, getSlotChordText, getSlotNashvilleText)
 
   // Step 1: Collect unique strings
   const { chords, lyrics, nashvilles } = collectUniqueStrings(chart, config.chartKey)

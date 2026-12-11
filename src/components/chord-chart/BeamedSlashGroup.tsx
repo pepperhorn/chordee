@@ -10,6 +10,9 @@
 import { useGlyphMetrics } from "@/lib/glyphs/useGlyphMetrics"
 import { useFontConfigField } from "@/lib/fontConfigContext"
 import { smuflChar, type SmuflGlyphName } from "@/lib/glyphs/registry"
+import { beamFlag, beamLevels } from "@/lib/layout/rhythmGlyphs"
+
+export { beamLevels }
 
 interface BeamedSlashGroupProps {
   slotCount: number
@@ -29,6 +32,7 @@ export interface FigureNote {
   isRest: boolean
   articulation: string
   levels: number
+  marcatoY?: number
 }
 
 /** Rest glyph appropriate to each beamed division. */
@@ -41,21 +45,6 @@ function restGlyphFor(division: string): SmuflGlyphName {
       return "rest32nd"
     default:
       return "rest8th"
-  }
-}
-
-export function beamLevels(division: string): number {
-  switch (division) {
-    case "eighth":
-    case "eighthTriplet":
-      return 1
-    case "sixteenth":
-    case "sixteenthTriplet":
-      return 2
-    case "thirtySecond":
-      return 3
-    default:
-      return 0
   }
 }
 
@@ -91,7 +80,7 @@ export function BeamedSlashGroup({
   const beamDirection = isUp ? -1 : 1
   const slotWidth = width / slotCount
 
-  const notes = figure ?? Array.from({ length: slotCount }, (_, i) => ({
+  const notes: FigureNote[] = figure ?? Array.from({ length: slotCount }, (_, i) => ({
     index: i,
     cx: i * slotWidth + slotWidth / 2,
     isRest: rests[i] ?? false,
@@ -164,6 +153,9 @@ export function BeamedSlashGroup({
 
         const nhX = note.cx - NH_WIDTH / 2
         const sx = stemAttachX(nhX)
+        const marcatoY = note.marcatoY ?? (isUp ? beamY - 3 : beamY + 3)
+        const marcatoPeak = note.marcatoY === undefined
+          ? (isUp ? beamY - 7 : beamY + 7) : note.marcatoY + beamDirection * 4
 
         return (
           <g key={note.index} className="beamed-slash-note" data-slot-index={note.index} data-flag-count={note.levels}>
@@ -194,7 +186,7 @@ export function BeamedSlashGroup({
               <text className="slash-flag" x={sx} y={beamY} fontSize={32}
                 fontFamily={`${musicFont}, Petaluma, Bravura, serif`} fill="currentColor">
                 {/* SMuFL flag8thUp through flag32ndDown are adjacent up/down pairs. */}
-                {String.fromCodePoint(0xE240 + 2 * (note.levels - 1) + (isUp ? 0 : 1))}
+                {beamFlag(note.levels, isUp)}
               </text>
             )}
 
@@ -220,7 +212,8 @@ export function BeamedSlashGroup({
             {note.articulation === "marcato" && (
               <path
                 className="beamed-slash-articulation beamed-slash-articulation--marcato"
-                d={`M${note.cx - 2.5},${isUp ? beamY - 3 : beamY + 3} L${note.cx},${isUp ? beamY - 7 : beamY + 7} L${note.cx + 2.5},${isUp ? beamY - 3 : beamY + 3}`}
+                d={`M${note.cx - 2.5},${marcatoY} L${note.cx},${marcatoPeak} L${note.cx + 2.5},${marcatoY}`}
+                strokeLinejoin={note.marcatoY === undefined ? undefined : "round"}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={STEM_THICKNESS}

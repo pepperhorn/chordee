@@ -7,14 +7,15 @@ import { useGlyphMetrics } from "@/lib/glyphs/useGlyphMetrics"
 interface SectionHeaderProps {
   header: LayoutSectionHeader
   print?: boolean
+  compact?: boolean
 }
 
-export function SectionHeader({ header, print = false }: SectionHeaderProps) {
+export function SectionHeader({ header, print = false, compact = false }: SectionHeaderProps) {
   const rehearsalFont = useFontConfigField("rehearsal")
   const rehearsalSize = useFontConfigField("rehearsalSize")
   const rehearsalColor = useFontConfigField("rehearsalColor")
   const setSelection = useChartStore((s) => s.setSelection)
-  const selection = useChartStore((s) => print ? null : s.ui.selection)
+  const selection = useChartStore((s) => print || compact ? null : s.ui.selection)
 
   const isSelected = selection?.sectionId === header.sectionId && selection?.type === "section"
   const showSectionName = !header.rehearsalMark || header.text.trim() !== header.rehearsalMark.trim()
@@ -42,8 +43,8 @@ export function SectionHeader({ header, print = false }: SectionHeaderProps) {
       data-section-id={header.sectionId}
       data-rehearsal-size={rehearsalSize}
       transform={`translate(${header.x}, 0)`}
-      onClick={handleClick}
-      style={{ cursor: "pointer" }}
+      onClick={compact ? undefined : handleClick}
+      style={compact ? undefined : { cursor: "pointer" }}
     >
       {/* Selection highlight */}
       {isSelected && (

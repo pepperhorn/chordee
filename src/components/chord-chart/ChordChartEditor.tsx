@@ -1,3 +1,4 @@
+import { useWakeLock } from "@/lib/useWakeLock"
 import { useChartStore } from "@/lib/store"
 import { ChartContainer } from "./ChartContainer"
 import { Toolbar } from "./Toolbar"
@@ -55,6 +56,8 @@ function PluginPanel() {
 
 export function ChordChartEditor() {
   const theme = useChartStore((s) => s.ui.theme)
+  const compact = useChartStore((s) => s.ui.viewMode === "compact")
+  useWakeLock(compact)
   const notationDisplay = useChartStore((s) => s.chart.meta.notationDisplay)
 
   // Radix dialogs, selects and popovers can all portal to the document body.
@@ -85,7 +88,7 @@ export function ChordChartEditor() {
     return () => observer.disconnect()
   }, [])
 
-  const layout = useChartLayout(editorWidth > 0 ? editorWidth : 0)
+  const layout = useChartLayout(!compact && editorWidth > 0 ? editorWidth : 0)
 
   return (
     <AuthProvider>
@@ -101,11 +104,11 @@ export function ChordChartEditor() {
         </a>
         <Toolbar />
         <div className="editor-main relative flex flex-1 overflow-hidden">
-          <PluginPanel />
+          {!compact && <PluginPanel />}
           <ChartContainer />
-          <PropertiesPanel />
+          {!compact && <PropertiesPanel />}
         </div>
-        <MobileBar layout={layout} />
+        {!compact && <MobileBar layout={layout} />}
         <Toast />
       </div>
     </AuthProvider>

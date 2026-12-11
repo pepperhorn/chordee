@@ -333,6 +333,9 @@ export function Toolbar() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const auth = useAuthContext()
   const readOnly = useChartStore((s) => s.ui.readOnly)
+  const compact = ui.viewMode === "compact"
+  const hasLyrics = useChartStore((s) => s.chart.sections.some((section) => section.measures.some((bar) =>
+    bar.beats.some((beat) => !!beat.lyrics?.trim()))))
   const canFork = useChartStore((s) => s.ui.canFork)
   const activeShare = useChartStore((s) => s.ui.activeShare)
   const openLocalDocument = useChartStore((s) => s.openLocalDocument)
@@ -434,6 +437,7 @@ export function Toolbar() {
   // Keyboard shortcuts: Cmd/Ctrl+N (new score), Cmd/Ctrl+S (save)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (compact) return
       const mod = e.metaKey || e.ctrlKey
       if (!mod) return
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase()
@@ -448,13 +452,53 @@ export function Toolbar() {
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [handleCloudSave, openNewScore])
+  }, [compact, handleCloudSave, openNewScore])
+  const viewSwitch = (
+    <div role="group" aria-label="Chart view" className="chart-view-switch inline-flex shrink-0 rounded-md border border-current/30 p-0.5 text-xs">
+      {(["compact", "full"] as const).map((mode) => (
+        <button type="button" key={mode} aria-pressed={ui.viewMode === mode}
+          className="chart-view-button min-h-8 rounded px-2 font-medium aria-pressed:bg-muted aria-pressed:text-foreground"
+          onClick={() => {
+            if (mode === ui.viewMode) return
+            store.setViewMode(mode)
+            setMobileMenuOpen(false)
+            requestAnimationFrame(() => {
+              [...document.querySelectorAll<HTMLButtonElement>(".chart-view-button[aria-pressed=true]")]
+                .find((button) => button.getClientRects().length)?.focus({ preventScroll: true })
+            })
+          }}>
+          {mode === "compact" ? "Compact" : "Full"}
+        </button>
+      ))}
+    </div>
+  )
+
   const isMac = typeof navigator !== "undefined" && navigator.platform?.includes("Mac")
   const mod = isMac ? "⌘" : "Ctrl+"
 
   return (
     <TooltipProvider delayDuration={300}>
       <>
+      {compact ? (
+        <div role="toolbar" aria-label="Compact chart toolbar"
+          className="toolbar-compact flex min-h-12 shrink-0 flex-wrap items-center gap-2 border-b bg-background px-2 py-1">
+          {viewSwitch}
+          <label className="compact-chord-style flex items-center gap-1 text-xs">
+            <span className="sr-only md:not-sr-only">Chord symbols</span>
+            <select className="min-h-8 rounded border border-border bg-background px-1" value={ui.compactChordStyle}
+              onChange={(event) => store.setCompactChordStyle(event.target.value === "stock" ? "stock" : "compact")}>
+              <option value="compact">Compact</option>
+              <option value="stock">Stock</option>
+            </select>
+          </label>
+          {hasLyrics && (
+            <button type="button" className="lyrics-toggle-compact min-h-8 rounded border border-border px-2 text-xs aria-pressed:bg-muted"
+              aria-pressed={ui.compactLyrics} onClick={() => store.setCompactLyrics(!ui.compactLyrics)}>Lyrics</button>
+          )}
+          <ToolbarButton icon={PdfIcon} label="Export PDF" onClick={openPdfDialog}
+            buttonRef={pdfDesktopButton} disabled={pdfLoading} className="btn-export-pdf ml-auto" />
+        </div>
+      ) : <>
       {/* Mobile: minimal bar with logo + hamburger */}
       <div className="toolbar-mobile md:hidden flex h-12 shrink-0 items-center justify-between border-b bg-background/95 px-2">
         <img
@@ -463,6 +507,7 @@ export function Toolbar() {
           className="chordee-logo select-none h-5 w-auto"
           draggable={false}
         />
+        {viewSwitch}
         <Button
           variant="ghost"
           size="icon"
@@ -611,6 +656,8 @@ export function Toolbar() {
         />
 
         <Separator orientation="vertical" className="toolbar-sep mx-1.5 h-5 bg-white/20" />
+
+        <div className="text-white">{viewSwitch}</div>
 
         {/* History group */}
         <div className="toolbar-group-history flex items-center gap-0.5">
@@ -897,6 +944,8 @@ export function Toolbar() {
         </div>
       </div>
 
+      </>}
+
       {PdfDialog && (
         <PdfDialog open={pdfDialogOpen} onOpenChange={setPdfDialogOpen} onCloseAutoFocus={restorePdfFocus} />
       )}
@@ -911,7 +960,9 @@ export function Toolbar() {
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} auth={auth} />
       {readOnly && (
         <div
-          className="read-only-banner fixed left-1/2 top-12 z-40 -translate-x-1/2 rounded-md bg-amber-100 px-3 py-1.5 text-xs font-medium text-amber-900 shadow-md dark:bg-amber-950 dark:text-amber-200"
+          className={`read-only-banner bg-amber-100 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200 ${compact
+            ? "shrink-0 border-b px-2 py-1 text-center"
+            : "fixed left-1/2 top-12 z-40 -translate-x-1/2 rounded-md px-3 py-1.5 shadow-md"}`}
           role="status"
         >
           Viewing a shared chart {activeShare?.source === "anonymous" ? "(snapshot)" : ""} — read only.

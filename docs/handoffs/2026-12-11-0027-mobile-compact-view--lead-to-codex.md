@@ -115,7 +115,7 @@ None. If four bars can't be reached in *A Fine Romance* at 360 px without shrink
 ---
 ## Receiver ack
 
-_(implementer fills this in first)_
+I will add the opt-in, read-only Compact view through the existing layout and engraving pipeline. I will capture the Full baseline first and verify four bars at 360 px without shrinking chords. Full editing, chart data, print and PDF must stay unchanged. I will record candidate and broken-fixture parity, browser results and device limits in the return handoff. No open questions.
 
 ---
 ## Return

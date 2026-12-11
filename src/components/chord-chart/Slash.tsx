@@ -1,5 +1,5 @@
 import { useGlyphMetrics, useSmuflFont } from "@/lib/glyphs/useGlyphMetrics"
-import { LONG_SLASH_SIZE, longSlashGlyph, rhythmGlyph } from "./rhythmGlyphs"
+import { LONG_SLASH_SIZE, longSlashGlyph, rhythmGlyph } from "@/lib/layout/rhythmGlyphs"
 import type { EngravedDuration } from "@/lib/slashRhythm"
 
 interface SlashProps {
@@ -12,6 +12,7 @@ interface SlashProps {
   fullStem?: boolean
   stemDirection?: "up" | "down"
   duration?: EngravedDuration
+  compactMarcatoY?: number
 }
 
 export function Slash({
@@ -24,6 +25,7 @@ export function Slash({
   fullStem = false,
   stemDirection = "up",
   duration,
+  compactMarcatoY,
 }: SlashProps) {
   const metrics = useGlyphMetrics()
   const font = useSmuflFont()
@@ -38,6 +40,9 @@ export function Slash({
   const articOffset = metrics.articulationOffset
   const strokeW = metrics.slashNoteheadThickness
   const stemW = metrics.stemThickness
+  const marcatoY = compactMarcatoY ?? (isUp ? -14 : height + 14)
+  const marcatoPeak = compactMarcatoY === undefined
+    ? (isUp ? -18 : height + 18) : compactMarcatoY + (isUp ? -4 : 4)
 
   return (
     <g
@@ -87,7 +92,8 @@ export function Slash({
       {articulation === "marcato" && (
         <path
           className="slash-articulation slash-articulation--marcato"
-          d={`M${width / 2 - 3},${isUp ? -14 : height + 14} L${width / 2},${isUp ? -18 : height + 18} L${width / 2 + 3},${isUp ? -14 : height + 14}`}
+          d={`M${width / 2 - 3},${marcatoY} L${width / 2},${marcatoPeak} L${width / 2 + 3},${marcatoY}`}
+          strokeLinejoin={compactMarcatoY === undefined ? undefined : "round"}
           fill="none"
           stroke="currentColor"
           strokeWidth={stemW}

@@ -2,6 +2,7 @@ import type { ChordChart } from "../../schema"
 import { measurementCache } from "../cache"
 import { computeLayout } from "../engine"
 import { ensureFontsReady } from "../fontReady"
+import { fineRomanceFixture } from "./compactFixtures"
 import { layoutConfig, layoutFixtures, whitespaceFixture } from "./fixtures"
 
 export { measurementCache }
@@ -15,12 +16,13 @@ const widePrintWidth = 595.28 - 2 * 18
 export async function run(notationDisplay?: ChordChart["meta"]["notationDisplay"], suite = "standard") {
   await ensureFontsReady()
 
-  const fixtures = suite === "whitespace" ? { "whitespace-lyrics": whitespaceFixture() } : layoutFixtures()
+  const fixtures = suite === "whitespace" ? { "whitespace-lyrics": whitespaceFixture() }
+    : suite === "romance" ? { "fine-romance": fineRomanceFixture() } : layoutFixtures()
   return Object.entries(fixtures).flatMap(([name, fixture]) => {
     const chart = notationDisplay ? { ...fixture, meta: { ...fixture.meta, notationDisplay } } : fixture
     const barIds = chart.sections.flatMap(({ measures }) => measures.map(({ id }) => id))
     const configs = [
-      ...screenWidths.map((width) => [String(width), layoutConfig(chart, width)] as const),
+      ...(suite === "romance" ? [360, 390, 430] : screenWidths).map((width) => [String(width), layoutConfig(chart, width)] as const),
       ["print", layoutConfig(chart, printWidth, true)] as const,
       ["print-quarter-inch", layoutConfig(chart, widePrintWidth, true)] as const,
       ["print-scaled", layoutConfig(chart, printWidth, true, true)] as const,

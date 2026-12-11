@@ -1,11 +1,12 @@
 import { useEffectiveScale } from "@/lib/fontConfigContext"
 import { useGlyphMetrics, useSmuflFont } from "@/lib/glyphs/useGlyphMetrics"
+import { COMPACT_RHYTHM_SCALE } from "@/lib/layout/compactRhythm"
 import { getStaveMetrics } from "@/lib/layout/constants"
 import type { LayoutTie } from "@/lib/layout/types"
 import { beamLevels } from "./BeamedSlashGroup"
-import { LONG_SLASH_SIZE, PLAIN_SLASH_WIDTH, longSlashGlyph, rhythmGlyph } from "./rhythmGlyphs"
+import { LONG_SLASH_SIZE, PLAIN_SLASH_WIDTH, longSlashGlyph, rhythmGlyph } from "@/lib/layout/rhythmGlyphs"
 
-export function SlashTies({ ties }: { ties: LayoutTie[] }) {
+export function SlashTies({ ties, compactY }: { ties: LayoutTie[]; compactY?: number }) {
   const { beamedY } = getStaveMetrics(useEffectiveScale("chordSize"))
   const metrics = useGlyphMetrics()
   const font = useSmuflFont()
@@ -14,7 +15,7 @@ export function SlashTies({ ties }: { ties: LayoutTie[] }) {
     const glyph = longSlashGlyph(end.division)
     const width = glyph ? rhythmGlyph(font, glyph, LONG_SLASH_SIZE).width
       : beamLevels(end.division) ? metrics.slashNoteheadWidth : PLAIN_SLASH_WIDTH
-    return width / 2 + 2
+    return (width / 2 + 2) * (compactY === undefined ? 1 : COMPACT_RHYTHM_SCALE)
   }
   return (
     <g className="slash-ties" pointerEvents="none">
@@ -25,7 +26,7 @@ export function SlashTies({ ties }: { ties: LayoutTie[] }) {
         if (maxInset <= 0) return null
         const x1 = start + Math.min(halfWidth(from), maxInset)
         const x2 = end - Math.min(halfWidth(to), maxInset)
-        const y = beamedY + 6
+        const y = (compactY ?? beamedY) + 6
         const endDepth = 4
         const left = kind === "in" ? y + endDepth : y
         const right = kind === "out" ? y + endDepth : y

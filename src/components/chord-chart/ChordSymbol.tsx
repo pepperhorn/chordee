@@ -31,3 +31,21 @@ export function ChordSymbol({ text, x, y, centered = false }: ChordSymbolProps) 
     </text>
   )
 }
+
+export function CompactChordSymbol({ shape, x, y, nashville }: {
+  shape: import("@/lib/chordCompact").CompactChordShape
+  x: number
+  y: number
+  nashville?: boolean
+}) {
+  const color = useFontConfigField("chordColor")
+  return (
+    <g className={nashville ? "nashville-number-compact" : "chord-symbol chord-symbol-compact"}
+      data-chord={shape.text} aria-label={shape.text} transform={`translate(${x}, ${y})`}
+      fill={color ?? "currentColor"}>
+      {shape.segments.map(({ font, role, text, x: dx, y: dy }, i) => (
+        <text key={i} className={`chord-${role}-compact`} style={{ font }} x={dx} y={dy}>{text}</text>
+      ))}
+    </g>
+  )
+}
