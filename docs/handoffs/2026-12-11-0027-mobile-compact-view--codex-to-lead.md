@@ -2,62 +2,65 @@
 
 - **Date:** 2026-12-11
 - **Type:** return
-- **Ledger:** 0027 · [Spec](../specs/0027-mobile-compact-view.md) · [Plan, T1](../plans/0027-mobile-compact-view.md) · [Dispatch](2026-12-11-0027-mobile-compact-view--lead-to-codex.md)
+- **Ledger:** 0027 · [Spec](../specs/0027-mobile-compact-view.md) · [Plan, T1](../plans/0027-mobile-compact-view.md) · [Dispatch](2026-12-11-0027-mobile-compact-view--lead-to-codex.md) · [Answers](2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md)
 - **Branch:** `orch/0027-mobile-compact-view`
 - **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-defd619b-b79283f481bb51ec`
-- **Base:** `91d6e508e402ff7d2fe2019d2b73336f96bc9272`
-- **Status:** blocked
+- **PR:** [#29](https://github.com/pepperhorn/chordee/pull/29)
+- **Base:** `d9abecc`
+- **Tested code:** `e07e89671a48a594ee1a316ddc1dc03171382b4a`. The following commit changes only this handoff.
+- **Outcome:** done. Awaiting cross-model review and CI.
 
-## Goal
+## Goal and scope
 
-Add an opt-in, read-only Compact view and keep Full, print and PDF unchanged. This handback contains the scope blocker. It contains no feature code.
+Compact is an opt-in reading view. It fits four bars where measured ink allows, enlarges chords, and hides the slash row on systems of plain quarters. Full remains the default. The header switch preserves the bar at the top of the viewport. Chart JSON, undo history, Full engraving, print and PDF stay independent of the view preferences.
 
-## Context you need
+Changes stay in the owned layout and chart components, UI preference slice, formatter, Wake Lock hook, fixtures, browser runner and handoffs. No chart schema, dependency, PDF module, spec, plan or ledger changes. Mid-chart key changes are out of scope per the [answers](2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md).
 
-AC2 requires *A Fine Romance* to show a changed key signature at a specific bar. The chart has one key, `meta.key`. Neither `SectionSchema` nor `MeasureSchema` stores a key override. The existing key picker sets `meta.key` for the whole chart. Import and read-only share paths run the chart schema parser, which drops ad hoc key fields. Read [the chart schema](../../src/lib/schema.ts), [key picker](../../src/components/chord-chart/KeySigPicker.tsx) and [share parser](../../src/lib/cloudShare.ts).
+## Proof of done
 
-A bar can carry a time signature override, so time changes do not have this blocker. The optional free-text `instruction` field has no key-change semantics. Treating it as one would introduce a new document convention outside the approved plan.
-
-## Scope
-
-- In this branch: dispatch acknowledgement and return handoff.
-- Out: schema, chart data, application code, PDF, print and protected files. No fixture-only workaround.
-
-## Acceptance criteria and proof
-
-Baseline `b37e4b0` has the same app and scripts as the dispatch base. Checks ran locally on Linux, Node 22.23.5 and Chromium 156.0.8078.4 where applicable. No Compact candidate exists.
+All rows passed on `e07e89671a48a594ee1a316ddc1dc03171382b4a` on Linux with Node 22.23.5 and Chromium 156.0.8078.4. The browser runner used the built editor, touch emulation at phone sizes and DPR 2. Raw results and PNG/PDF files are in `/tmp/chordee-0027-compact-final/`.
 
 | Criterion | Result | Check and evidence |
 | --- | --- | --- |
-| AC1 | Not run for Compact or the new fixture | No 360/390/430 px layout or screenshots. Existing Full and print parity passed on `b37e4b0` as noted below. |
-| AC2 | Fail on the base data model. Rendering not run. | `b37e4b0`, Node 22.23.5. Bundled `src/lib/schema.ts` with Rolldown and parsed an E♭ chart with `section.key: "Ab"`, `bar.key: "Ab"`, `bar.keyChange: "Ab"` and a 3/4 bar override. The parser returned `{"chartKey":"Eb","sectionHasKey":false,"barHasKey":false,"barHasKeyChange":false,"instruction":"Key: Ab","timeSignature":{"beats":3,"beatUnit":4}}`. |
-| AC3 | Not run | No Compact rhythm fixture render or SVG ink gaps measured. |
-| AC4 | Not run | No Compact long-chord fallback or overlap check. |
-| AC5 | Not run | No toggle, persistence, fresh-profile, chart JSON or undo check. |
-| AC6 | Not run | No Compact tap, Full edit or scroll-anchor click-through. |
-| AC7 | Not run for Compact vs Full | No paired PDF export. Existing print parity passed on `b37e4b0`. |
-| AC8 | Not run | No Compact read-only share replay. |
-| AC9 | Not run | No 64-bar toggle timing at 4× CPU throttle. |
-| AC10 | Not run | No lyrics toggle, layout or reload replay. |
-| AC11 | Not run | No Stock swap, SVG gap or chart JSON replay. |
-| AC12 | Not run | No stubbed Wake Lock replay. Real phones, Safari and physical Wake Lock remain unverified. |
+| AC1 | Pass | Imported *A Fine Romance* and switched to Compact at 360, 390 and 430 px. All eight systems held four equal-width bars at each width. See `romance-{full,compact}-{360,390,430}.png` and the parity results below. |
+| AC2 | Pass | The E♭ chart showed three key accidentals, one clef and only the five short staff lines in the opening stub. No rhythm lanes. SVG root height rose from 19 to 29 px (1.53×). In the time-change fixture, 3/4 appeared at the overridden bar while the key stub stayed at the start. |
+| AC3 | Pass | At 360 px, the flagged eighth and following quarter rest had 16.60 px horizontal clearance. The stemmed quarter/quarter-rest/half-rest bar had at least 28.21 px between events. Chord-to-stem/flag or beam clearance in the three fixture bars was 4.50 / 11.50 / 4.16 px. Chromium rendered the marcato, accented anticipation, beam, cross-system tie, quarter rest and half note in the 5/4 bar. The receiving bar rendered four plain slashes. The all-quarter section had no rhythm lane. See `rhythm-360.png`. |
+| AC4 | Pass | The altered-symbol and four-chord fixture packed as 2 + 2 at 360 px. All measured chord extents cleared the next symbol and the bar end. The root remained 29 px. See `long-chords-360.png`. |
+| AC5 | Pass | Fresh profiles at 390 and 1280 px opened in Full. Compact survived reload. Toggling back produced identical exported chart JSON with a fixed export clock and left Undo enabled. The store test checks chart and history references and history index directly. |
+| AC6 | Pass | At 360 px, tapped a chord and pressed the key-picker shortcut in Compact. No dock, selection, bar action or picker appeared. Switched to Full, selected the first chord of the third section, entered G7, and switched back. G7 appeared with the same bar 2.5 px from the top. Returning to Full kept it 2 px from the top. See `anchored-edit-360.png`. |
+| AC7 | Pass | Clicked Export PDF and Download PDF in each mode. Both files were byte-identical with a fixed clock (144,232 bytes, SHA-256 `6142a94fd18780383ed107ddd78972728a8123819540a215413ace6fd3a249dc`). Chromium print media hid the Compact SVG and showed the Full SVG. |
+| AC8 | Pass | Opened an intercepted anonymous read-only share. Full was selected initially, the read-only banner remained on switch, and Compact rendered all 32 bars. No live share endpoint was used. |
+| AC9 | Pass | 64 bars at 390 px, Chromium CDP 4× CPU throttle. Twelve Full-to-Compact layout runs had a 7.75 ms median against the 100 ms target. This measures layout time, separate from DOM painting. |
+| AC10 | Pass | The rhythm chart initially hid its lyrics at 360 px. Clicked Lyrics and saw “Cold and clear” with 7.40 px above it clear of the rhythm ink. Reloaded and reopened the fixture. The Lyrics button stayed pressed and the lyric rendered. See `lyrics-360.png`. |
+| AC11 | Pass | Stock displayed `Fm7`, `Edim7`, `Abmaj7` and `Am7b5`. Switching back gave `Fm7`, `E°7`, `AbΔ7` and `Aø7`. Each tested symbol-to-digit gap was 2.09 px. The stacked flat cleared the suffix by 2.25 px. Full's chord labels and the chart export matched before and after. |
+| AC12 | Pass | The present stub logged request, release on hide, request on visibility return, and release on exit. The missing stub logged nothing and the rejecting stub logged two requests. In both cases the chart rendered without a Wake Lock error or prompt. |
 
-No preview journey ran because the branch does not contain a Compact view.
+## Must not break
 
-## Verification
+- Captured the *A Fine Romance* Full snapshot at base `1165d29` before changing the engine. The baseline is in its own commit `f93969f` and covers 360, 390 and 430 px plus three print configurations.
+- Broke Full on `f93969f` by setting `chartPaddingX: 6` inside `computeLayout` after the print guard. The existing runner exited 1 as expected. It reported `sample/320 lines.0.elements.0.width: expected 238.4, got 250.39999999999998 (Δ 12.00000 px)`. Reverted the perturbation. Raw output is in `/tmp/chordee-0027-broken-parity.txt`.
+- Candidate `e07e89671a48a594ee1a316ddc1dc03171382b4a` matched the 0028 baseline across 63 line assignments and 14,039 numeric positions with 0.00000 px maximum drift. The separate *A Fine Romance* baseline matched six line assignments and 8,954 positions with 0.00000 px drift. No line assignments changed.
 
-On `b37e4b0`, with Node 22.23.5, `npm ci --legacy-peer-deps` and `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test` passed. Astro reported zero errors and 291 tests passed.
+## Verification commands
 
-Must not break, Full and print:
+On Node 22.23.5, `npm ci --legacy-peer-deps` ran before implementation. After `orch-deslop`, the verification commands passed against the final code tree. Astro reported zero errors. Vitest passed 305 tests.
 
-- Baseline pass. `CHORDEE_BROWSER_MODULES=/tmp/chordee-0028-runner.iVB1D7/node_modules node scripts/layout-parity/snapshot.mjs` reported 63 line assignments, 14,039 numeric positions and maximum drift 0.00000 px on `b37e4b0`.
-- Candidate rerun and the standalone *A Fine Romance* snapshot were not run because implementation stopped at the schema blocker.
-- Deliberately broken run was not run. The required case is a Compact spacing token applied when `compact` is absent. The expected failure is a changed Full line assignment or drift over 0.5 px.
+```sh
+npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
+export CHORDEE_BROWSER_MODULES=/tmp/chordee-0028-runner.iVB1D7/node_modules
+node scripts/layout-parity/snapshot.mjs
+node scripts/layout-parity/snapshot.mjs --romance
+CHORDEE_BROWSER_PROOF=/tmp/chordee-0027-compact-final node scripts/check-compact-view.mjs --serve
+CHORDEE_BROWSER_PROOF=/tmp/chordee-0027-full-final node scripts/check-editor-browser.mjs
+```
 
-The `orch-deslop` pass covered the handoff and draft PR text. There was no code diff to clean up.
+The Compact runner starts the built-editor server on 5470 via `scripts/check-editor-browser.mjs --serve`. The Full runner also completed its desktop, mobile, shared and offline flows. Its results are in `/tmp/chordee-0027-full-final/browser-evidence.json`. The T3 shared-preview click timed out. The isolated Chromium run provided the click-through and captured artifacts.
 
-## Decisions and open question
+The `orch-deslop` pass removed unused Compact layout fields and grouped the rhythm-render loop. It also checked the draft PR and handoff wording. The verification above passed after those changes.
 
-Recommend deferring mid-chart key signatures to a separate work item. Keep the opening key and the already-supported time signature changes in 0027. If mid-chart keys are required in 0027, revise the spec and plan to authorize their chart representation and specify how edited, imported and shared charts supply them.
+## Decisions and follow-ups
 
-GBrain context: `projects/chordee` records the existing 0026 rhythm work and its unchanged chart data. The repository schema and parser probe establish this blocker. No GBrain write.
+- Compact packs chords and rhythm from measured SVG ink. Pretext supplies advances and row fit. Only Canvas ink bounds and the existing glyph geometry reserve overhang.
+- The browser print lane keeps the existing Full SVG. PDF export uses the unmodified PDF and print layout paths.
+- Phones, Safari and physical Wake Lock were not tested. No deployment or live service check.
+- GBrain context: `projects/chordee` records that 0026 added long notes, duration-specific rests and ties without changing chart data. Compact reuses that engraving model. No GBrain write.
