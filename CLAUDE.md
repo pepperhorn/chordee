@@ -89,9 +89,14 @@ npm run dev -- --host 0.0.0.0
 
 ## Pretext API Notes
 
-The spec references `prepareInlineFlow` / `walkInlineFlowLines` — these don't exist. Use instead:
-- `prepareRichInline` / `walkRichInlineLineRanges` from `@chenglou/pretext/rich-inline`
-- `prepareWithSegments` → `measureNaturalWidth` from `@chenglou/pretext` (not `prepare`)
+Pretext (`@chenglou/pretext` 1.x) has been the measure and line-break path since 0028 (PR #28). The spec's `prepareInlineFlow` / `walkInlineFlowLines` don't exist. What the engine actually calls:
+- **Advances:** `prepareWithSegments` → `measureNaturalWidth` (root export) in `MeasurementCache` (`src/lib/layout/cache.ts`).
+- **Multi-font runs:** `measureRich(items)` in `cache.ts` wraps `prepareRichInline` + `measureRichInlineStats` from `@chenglou/pretext/rich-inline`.
+- **Bar fit / line breaking:** `src/lib/layout/barPacking.ts` (`uniformBarsPerLine`, `barsFit`) uses `prepareRichInline` + `layoutNextRichInlineLineRange`, bars as atomic items. Section-uniform bars per line and print breaking keep their old policies.
+- **Whitespace:** always pass `whiteSpace: "pre-wrap"`; the default collapses spaces in lyrics.
+- **Fonts:** `src/lib/layout/fontReady.ts` gates layout on chart fonts (≈1.5 s timeout, then fallback), calls `clearCache()` on each late font load and re-lays out in place.
+- **Print ink:** Pretext gives the advance only. `printTextMeasurer` (`printWidths.ts`) adds the Canvas ink overhang (e.g. italic `mf`) on top.
+- **Known gap:** Pretext loses kerning across segments, so kern-heavy text in non-music fonts can measure slightly narrow (13px Georgia lyric: 1.64 px). Petaluma shows no drift. Parity runners live in `scripts/layout-parity/`.
 
 ## Reference
 

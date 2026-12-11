@@ -2,7 +2,7 @@
 
 - **Spec:** [../specs/0027-mobile-compact-view.md](../specs/0027-mobile-compact-view.md)
 - **Mockup:** [../specs/assets/0027-compact-mockup.html](../specs/assets/0027-compact-mockup.html). The operator approved it as a visual reference. It is not a pixel spec, and its code is not to be reused.
-- **Base:** `main` after 0026 (#27) merges. Compact draws 0026's long-note rhythm, so build on it, not around it.
+- **Base:** `main` at `0b3e462` or later: 0026 (#27, long-note rhythm) and 0028 (#28, Pretext layout) are both merged. Build on both.
 - **Verification (whole item):** `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test`, plus the browser and PDF proofs listed for each task
 
 ## Approach
@@ -17,7 +17,8 @@ Compact is a second set of options for the existing layout pipeline. It is not a
    - The clef, key and time signature stub appears on the first system and at key or time changes only (see `clefDisplay`). It is not drawn per line.
    - Rhythm row: beat-grid positions, then an ink-extent sweep (notehead, stem, flag, rest glyph) that keeps at least about 4 px between events. Rests are centred on their beat, and stems clear the chord row by at least 4 px. If the sweep overflows the bar, it triggers the same fewer-bars fallback as chord overflow. The mockup's `drawRhythm()` shows the sweep.
    - Lyrics are laid out only when `compact.lyrics` is true.
-   - Chord measurement uses the Compact formatter (below) so widths match what is drawn. Measure through the engine's existing `LayoutCache` (`src/lib/layout/cache.ts`), which uses Canvas `measureText` today. Despite CLAUDE.md, Pretext is not yet in the measure or line-break path, and the installed `@chenglou/pretext@0.0.4` has no `rich-inline` export. Don't adopt Pretext as part of 0027 (see ledger S10).
+   - Chord measurement uses the Compact formatter (below) so widths match what is drawn. Measure through Pretext as 0028 wired it (see CLAUDE.md "Pretext API Notes"): segment advances via `MeasurementCache`, a whole segmented chord (root, accidental, suffix, bass in different fonts and sizes) via `measureRich` with each segment as a `RichInlineItem` (`extraWidth` for the computed gaps, `break: "never"`). Ink bounds for the accidental lift still come from Canvas `actualBoundingBox*`, the same split print uses.
+   - Bar fit and the 4→3→2 fallback go through `barPacking.ts` (`uniformBarsPerLine` / `barsFit`). Extend it with a Compact ceiling and the balancing rule; don't add a second line breaker.
    - After a fallback to fewer bars, balance the rest of the section rather than leaving an orphan bar. Key the measurement cache by mode, size and chord style.
 3. **Chord formatting.** Add a pure function, e.g. `formatChordCompact(chord)` in `src/lib/`. It returns segments (root, accidental, stacked quality/extension, bass) with `m` for minor and jazz symbols (`°` `ø` `Δ`) from the text SMuFL font. Each segment carries its offset, computed from measured advance width and ink bounds: root-to-suffix about 0.04 em, a digit to a letter or symbol about 0.12 em, and the accidental lifted until it clears the suffix's ink by at least 2 px. The mockup's `chordPieces()` shows the arithmetic. Under `chordStyle: "stock"` it returns the `formatChord` string, at Compact size. Unit-test both.
 4. **Rendering.** Compact-aware branches in the chart components draw the segmented chord, stemless plain-quarter slashes, and the rhythm row only where the layout supplies one. Add `chart--compact` and `*-compact` class hooks. In Compact, editing is disabled: no selection handles, no mobile entry dock, no bar actions, and taps do nothing.
@@ -34,7 +35,7 @@ Compact is a second set of options for the existing layout pipeline. It is not a
 ## Tasks
 
 ### T1 — Compact view (single task)
-- **Depends on:** 0026 merged
+- **Depends on:** 0026 and 0028 merged (done)
 - **Route:** implement (default), Codex
 - **Owns:** `src/lib/layout/**`; `src/lib/store.ts` (view-preference slice only) with its tests; new `src/lib/chordCompact.ts` (or similar) with its tests; new `src/lib/useWakeLock.ts`; `src/components/chord-chart/**` (Compact branches, header switch, settings); the app header component where the switch lives; Compact fixtures (*A Fine Romance*, a rhythm-heavy bar set, a long-chord bar set) and a browser check script under `scripts/`
 - **May read:** anything
@@ -51,5 +52,5 @@ Compact is a second set of options for the existing layout pipeline. It is not a
 T1
 
 ## Risks
-- 0026 is still in review. If it slips, hold dispatch rather than branching from pre-0026 `main`.
+- Full-mode parity: reuse 0028's parity runner (`scripts/layout-parity/`) and its baseline for AC1 rather than inventing a new snapshot format.
 - Larger chord text may expose measurement drift between Pretext and SVG rendering for the stacked segments. Measure the segments themselves, not the concatenated string.
