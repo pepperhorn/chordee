@@ -5,13 +5,14 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0030
+Next ID: 0031
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0029 | Mid-chart key signature changes | dispatched | child `node:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | codex/gpt-6.2-sol | `orch/0029-mid-chart-key-signature` | — | T3 | `thread:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Dispatch](../handoffs/2026-12-11-0029-mid-chart-key-signature--lead-to-codex.md) | 2026-12-11 |
+| 0030 | [quick] Compact digit gap after root | dispatched | lead: delegate | — | `orch/0030-compact-digit-gap` | — | — | — | — | — | [Dispatch](../handoffs/2026-12-11-0030-compact-digit-gap--lead-to-codex.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0029 merges (shares schema, engine and renderer); then plan and dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
 
 ## Done / closed
@@ -86,13 +87,15 @@ Next ID: 0030
 | S31 | Rhythm | Curve ties above stem-down notes. | `src/components/chord-chart/SlashTie.tsx` uses a fixed below-note tie height. | S/M | More conventional engraving | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 | S32 | Rhythm | Handle a whole-rest division whose continuation beats also carry rest flags, if emitted by the importer. | `src/lib/slashRhythm.ts:115` accepts flagged continuations for half rests only. | S/M | Avoids four quarter-rest glyphs for one whole rest | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 | S33 | Schema | Support mid-chart key changes: a per-section or per-bar key override in the chart schema, key picker, import/share parsing, and the key signature drawn at the change in Full, Compact and print. | Charts store one key (`meta.key`); `SectionSchema`/`MeasureSchema` have no key field and the parser drops ad hoc ones (`src/lib/schema.ts`; 0027 return handoff parser probe at `a8d1788`). | M | Real charts modulate; Compact's "key sig again at key change" rule needs it | 0027 blocker | accepted → 0029 |
-| S34 | Compact | Use the 0.12 em digit gap when a Compact suffix starts with a digit right after the root (`C7`). | `src/lib/chordCompact.ts:94` applies the 0.04 em root gap; `C7` nearly touches with a Bravura + Georgia override at 360 px. | S | Legible dominant sevenths under font overrides | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
+| S34 | Compact | Use the 0.12 em digit gap when a Compact suffix starts with a digit right after the root (`C7`). | `src/lib/chordCompact.ts:94` applies the 0.04 em root gap; `C7` nearly touches with a Bravura + Georgia override at 360 px. | S | Legible dominant sevenths under font overrides | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | accepted → 0030 |
 | S35 | Fonts | Replace `public/fonts/BravuraText.woff2`, whose cmap Chromium rejects, and drop the Compact fallback workaround. | `src/lib/layout/compact.ts:88` | S | Removes a workaround; Bravura text glyphs render natively | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
 | S36 | Tests | Add a natural (`♮`) chord to the Compact browser fixture so U+ED61 is covered with real metrics. | `src/lib/layout/parity/compactFixtures.ts:137`; only a stub-metric unit test covers it. | S | Closes a coverage gap | [0027 r3](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0030 [quick] from S34, approved by the operator: Compact digit suffix after the root uses the 0.12 em gap. Owns `src/lib/chordCompact.ts` and its test only, disjoint from 0029.
 
 - 2026-12-11 0029 specced, planned and dispatched as accepted S33. Delegated to codex/gpt-6.2-sol (high) from `dbc54ef`. Operator: "just the key sig" — a bar-level key change redraws the key signature only; chord spelling, Nashville and playback stay on `meta.key`.
 - 2026-12-11 0025 approved by the operator ("go for 3"). Lead resolved its open questions: above-staff row only, Nashville in the optional row against `meta.key`, Markdown `[opt: …]`, older editors drop the field, endpoint and meter edit rules. Compact shows groups without changing bars per line. Blocked behind 0029 because both edit the schema, engine and renderer.
