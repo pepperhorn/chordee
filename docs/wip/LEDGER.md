@@ -11,7 +11,7 @@ Next ID: 0032
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0031 | Bars per line: honour explicit counts, opinionated auto | dispatched | lead: delegate | — | `orch/0031-bars-per-line` | — | — | — | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Dispatch](../handoffs/2026-12-11-0031-bars-per-line--lead-to-codex.md) | 2026-12-11 |
+| 0031 | Bars per line: honour explicit counts, opinionated auto | dispatched | child `node:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | codex/gpt-6.2-sol | `orch/0031-bars-per-line` | — | T3 | `thread:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Dispatch](../handoffs/2026-12-11-0031-bars-per-line--lead-to-codex.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0031 merges (shares layout and renderer); plan is next | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
 
 ## Done / closed
