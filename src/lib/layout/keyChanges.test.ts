@@ -33,7 +33,8 @@ describe("key signature layout", () => {
       timeSignature: { beats: 3, beatUnit: 4 },
       openingSignature: { x: expect.any(Number), timeX: expect.any(Number) },
     })
-    expect(opening!.openingSignature!.timeX! - opening!.openingSignature!.x).toBeCloseTo(32 + 4 * 11.2 + 8 + 7)
+    const { timeX, x } = opening!.openingSignature!
+    expect(timeX! - x!).toBeCloseTo(32 + 4 * 11.2 + 8 + 7)
   })
 
   it.each(["screen", "print", "compact"])("draws opening key changes once before the barline in %s", (mode) => {
