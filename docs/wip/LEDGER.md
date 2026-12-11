@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | planned | lead: dispatch T1 to Codex | — | — | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | — | 2026-12-11 |
+| 0027 | Mobile compact view | dispatched | lead: delegate | — | `orch/0027-mobile-compact-view` | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Dispatch](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
