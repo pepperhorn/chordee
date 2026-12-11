@@ -36,6 +36,7 @@ export const SlashSchema = z.object({
 export const BeatSlotSchema = z.object({
   id: z.string(),
   chord: ChordSchema.nullable().default(null),
+  optional: z.object({ chord: ChordSchema, groupId: z.string() }).optional(),
   nashvilleChord: NashvilleChordSchema.nullable().default(null),
   noChord: z.boolean().default(false),
   slash: SlashSchema.default({}),

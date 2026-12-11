@@ -10,6 +10,7 @@ import {
 import { formatChord, getInheritedChord, getQualitySymbol, isLegacyAugmentedTriad } from "@/lib/utils"
 import type { Chord, Division, SlashDuration } from "@/lib/schema"
 import { measureMeter, measureRhythm } from "@/lib/slashRhythm"
+import { OptionalChordActions } from "./OptionalChordActions"
 
 const DIVISIONS: { div: Division; label: string; symbol: string }[] = [
   { div: "whole", label: "Whole", symbol: "𝅝" },
@@ -472,6 +473,7 @@ export function TouchControls({ compact = false }: TouchControlsProps) {
             <button type="button" className={`${isNC ? btnActiveClass : btnClass} ${btnH}`} aria-pressed={isNC} disabled={readOnly || !currentSlot} onClick={handleNoChord}>N.C.</button>
             <button type="button" className={`${btnClass} ${btnH}`} disabled={!canRedo} onClick={redo}>Redo</button>
           </div>
+          <OptionalChordActions />
         </details>
       </div>
     )

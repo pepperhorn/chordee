@@ -7,6 +7,7 @@ import { distributeWithMinimums, justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
 import { engravingRhythm } from "../slashRhythm"
 import { computeCompactLayout } from "./compact"
+import { addOptionalRows } from "./optionalRow"
 import { connectSlashTies } from "./slashTies"
 import { keyRegions, signatureAccidentals } from "../keyRegions"
 import { inlineSignatureX, openingSignatureGap } from "./signatureSpacing"
@@ -737,6 +738,16 @@ function buildLayoutResult(
 // ── Public API ─────────────────────────────────────────────────────────
 
 export function computeLayout(
+  chart: ChordChart,
+  config: LayoutConfig
+): LayoutResult {
+  const layout = computePrimaryLayout(chart, config)
+  if (!chart.sections.some(({ measures }) => measures.some(({ beats }) =>
+    beats.some(({ slots }) => slots.some(({ optional }) => optional))))) return layout
+  return addOptionalRows(layout, chart, config)
+}
+
+function computePrimaryLayout(
   chart: ChordChart,
   config: LayoutConfig
 ): LayoutResult {

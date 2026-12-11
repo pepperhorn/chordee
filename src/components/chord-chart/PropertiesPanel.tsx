@@ -22,6 +22,7 @@ import { BARLINE_TYPES, DYNAMICS, SECTION_PRESETS, TIME_SIGNATURES, NAVIGATION_T
 import { formatChord } from "@/lib/utils"
 import { ConfirmDialog } from "./ConfirmDialog"
 import { TouchControls } from "./TouchControls"
+import { OptionalChordActions } from "./OptionalChordActions"
 
 export function PropertiesPanel() {
   const [collapsed, setCollapsed] = useState(() =>
@@ -642,6 +643,7 @@ export function PropertiesPanel() {
 
           <TabsContent value="tools" className="tools-tab pb-4">
             <div className="tools-selection px-3 pt-2">
+              <OptionalChordActions />
               {!selection ? (
                 <p className="empty-selection text-sm text-muted-foreground">
                   Click a beat or slot to edit it

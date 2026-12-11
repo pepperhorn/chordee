@@ -1,6 +1,7 @@
 import type { Beat, BeatSlot, ChordChart, Measure } from "./schema"
 import { formatNashville } from "./nashville"
 import { formatChord, formatTimeSignature } from "./utils"
+import { optionalGroups, type OptionalOnset } from "./optionalGroups"
 
 // ── File Operations ────────────────────────────────────────────────────
 
@@ -220,6 +221,29 @@ function collectMeasureGroupLyrics(measures: Measure[]): string | null {
   return words.length > 0 ? words.join(" ") : null
 }
 
+function optionalMarkdown(section: ChordChart["sections"][number]) {
+  const result = new Map<Measure, string[]>()
+  for (const group of optionalGroups(section).values()) {
+    const bars = new Map<Measure, OptionalOnset[]>()
+    for (const onset of group) {
+      const fragment = bars.get(onset.measure) ?? []
+      fragment.push(onset)
+      bars.set(onset.measure, fragment)
+    }
+    for (const [measure, fragment] of bars) {
+      const positions = fragment.map(({ beatIndex, slotIndex }) => slotIndex === 0 ? String(beatIndex + 1)
+        : `${beatIndex + 1}+${slotIndex}/${measure.beats[beatIndex].slots.length}`)
+      const chords = fragment.map(({ optional }) => formatChord(optional.chord)).join(" ")
+      const open = fragment[0] === group[0] ? "(" : "… "
+      const close = fragment.at(-1) === group.at(-1) ? ")" : " …"
+      const lines = result.get(measure) ?? []
+      lines.push(`Bar ${section.measures.indexOf(measure) + 1}, beat ${positions.join(", ")}: [opt: ${open}${chords}${close}]`)
+      result.set(measure, lines)
+    }
+  }
+  return result
+}
+
 export function exportToMarkdown(chart: ChordChart): string {
   const lines: string[] = []
 
@@ -255,6 +279,7 @@ export function exportToMarkdown(chart: ChordChart): string {
     const activeChord = { current: null as string | null }
     const lyricParagraphs: string[] = []
     const mpl = chart.meta.measuresPerLine || 4
+    const optional = optionalMarkdown(section)
 
     for (let i = 0; i < section.measures.length; i += mpl) {
       const group = section.measures.slice(i, i + mpl)
@@ -270,6 +295,7 @@ export function exportToMarkdown(chart: ChordChart): string {
       // Skip empty chord line so we don't emit blank lines above the rhythm
       if (chord.trim()) lines.push(chord)
       lines.push(rhythm)
+      for (const measure of group) lines.push(...(optional.get(measure) ?? []))
       lines.push("")
 
       const lyricPara = collectMeasureGroupLyrics(group)
