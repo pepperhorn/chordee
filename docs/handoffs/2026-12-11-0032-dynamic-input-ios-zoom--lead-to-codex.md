@@ -35,3 +35,7 @@ export PATH=$HOME/.nvm/versions/node/v22.23.5/bin:$PATH
 npm ci --legacy-peer-deps
 npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
 ```
+
+## Receiver ack
+
+I’ll keep the focused dynamic input at a computed 16 px or larger while matching the SVG marking at natural and fixed-count scales. I’ll prove the font-size regression on the dispatch base and verify alignment and keyboard editing on the candidate. Scope is DynamicInput, one browser check, and the two handoffs. No open questions.
