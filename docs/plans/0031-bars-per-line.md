@@ -6,6 +6,12 @@
 
 ## Approach
 
+**Pretext is the point.** The operator chose Pretext so that layout could be flexible like this. Every fit, row and scale decision goes through Pretext's rich-inline API, with bars as atomic `RichInlineBox` items:
+- `layoutNextRichInlineLineRange` / `walkRichInlineLineRanges` for rows
+- `measureRichInlineStats` for a row's required width (and so the explicit-count scale)
+
+No hand-rolled width sums or greedy loops outside `barPacking.ts`. See CLAUDE.md "Pretext API Notes".
+
 1. **Explicit count.** In `breakIntoLines`, when `measuresPerLine` is a number, chunk each section into lines of exactly N bars. Compute a chart scale: `min(1, available / requiredWidth)` over all lines, where `requiredWidth` is the sum of the bars' minimum widths, gaps and the clef or key width on lines that draw it. Expose it on `LayoutResult` (e.g. `scale`).
    - Lay out positions at the unscaled width `containerWidth / scale`.
    - Apply the scale once, at the SVG root (viewBox or transform), in `ChartContainer`/`ChartSVG`.
