@@ -11,7 +11,7 @@ Next ID: 0032
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0031 | Bars per line: honour explicit counts, opinionated auto | in-review | review `node:delegated-task:command%3Amcp%3A6286cadf-923c-469d-bafb-589d609dd24d%3Adelegate-task%3A0031-review-r1` | codex/gpt-6.2-sol | `orch/0031-bars-per-line` | [#32](https://github.com/pepperhorn/chordee/pull/32) | `t3-2673c572-2b0deee82fa34f02` | `thread:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Return](https://github.com/pepperhorn/chordee/blob/2deeaa3e662e61f428d342529816f7e905a51094/docs/handoffs/2026-12-11-0031-bars-per-line--codex-to-lead.md) | 2026-12-11 |
+| 0031 | Bars per line: honour explicit counts, opinionated auto | changes-requested | child `node:delegated-task:command%3Amcp%3Afa3b85a7-0521-42c3-837c-8cdf12b2a532%3Athread-send%3A0031-impl-r1-fix1` | codex/gpt-6.2-sol | `orch/0031-bars-per-line` | [#32](https://github.com/pepperhorn/chordee/pull/32) | `t3-2673c572-2b0deee82fa34f02` | `thread:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Return](https://github.com/pepperhorn/chordee/blob/2deeaa3e662e61f428d342529816f7e905a51094/docs/handoffs/2026-12-11-0031-bars-per-line--codex-to-lead.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0031 merges (shares layout and renderer), then dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | — | 2026-12-11 |
 
 ## Done / closed
@@ -98,6 +98,12 @@ Next ID: 0032
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0031 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6294855143) at `2deeaa3`: one oversized bar in Full Auto widens every row and the chart scrolls sideways (main doesn't). Reviewer confirmed Pretext drives all packing and that A at 390 px genuinely can't fit 3. Lead also took three suggestions:
+  - Zoom multiplies the fit scale for explicit counts.
+  - The screen fit drops the never-drawn `barGap`.
+  - ChordInput stays at 16 px or more to avoid iOS focus zoom.
+  - Implementer resumed.
 
 - 2026-12-11 0031 returned done at `2deeaa3` (+759/−229, 22 files). Autumn Leaves at 390 px:
   - Explicit 3 gives 3+3+2 (scale 0.765) and explicit 4 gives 4+4 (scale 0.642).
