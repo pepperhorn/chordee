@@ -11,7 +11,7 @@ Next ID: 0032
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0031 | Bars per line: honour explicit counts, opinionated auto | dispatched | child `node:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | codex/gpt-6.2-sol | `orch/0031-bars-per-line` | — | T3 | `thread:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Dispatch](../handoffs/2026-12-11-0031-bars-per-line--lead-to-codex.md) | 2026-12-11 |
+| 0031 | Bars per line: honour explicit counts, opinionated auto | in-review | review `node:delegated-task:command%3Amcp%3A6286cadf-923c-469d-bafb-589d609dd24d%3Adelegate-task%3A0031-review-r1` | codex/gpt-6.2-sol | `orch/0031-bars-per-line` | [#32](https://github.com/pepperhorn/chordee/pull/32) | `t3-2673c572-2b0deee82fa34f02` | `thread:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Return](https://github.com/pepperhorn/chordee/blob/2deeaa3e662e61f428d342529816f7e905a51094/docs/handoffs/2026-12-11-0031-bars-per-line--codex-to-lead.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0031 merges (shares layout and renderer), then dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | — | 2026-12-11 |
 
 ## Done / closed
@@ -98,6 +98,13 @@ Next ID: 0032
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0031 returned done at `2deeaa3` (+759/−229, 22 files). Autumn Leaves at 390 px:
+  - Explicit 3 gives 3+3+2 (scale 0.765) and explicit 4 gives 4+4 (scale 0.642).
+  - Auto: A stays 2+2+2+2 and B goes from 2+2+2+2 to 3+2+3. 1280 px is unchanged at 4+4.
+  - Six tap-to-edit checks matched under scale.
+  - 30 print cases zero drift, PDFs byte-identical, and the broken print run failed as expected. 347 tests.
+  - Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 
 - 2026-12-11 0025 planned: an optional `{chord, groupId}` on `BeatSlotSchema`, groups by section-scoped id, an optional row on the shared beat grid that never changes bars per line, measured through Pretext. Dispatch waits for 0031.
 
