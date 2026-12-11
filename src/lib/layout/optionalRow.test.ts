@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { aprilShowers } from "../../../scripts/fixtures/april-showers"
+import { aprilShowers, denseOptionalFixture } from "../../../scripts/fixtures/april-showers"
 import { measurementCache } from "./cache"
 import { computeLayout } from "./engine"
 import { layoutConfig } from "./parity/fixtures"
@@ -16,8 +16,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.restoreAllMocks())
 
-const charts = () => {
-  const chart = aprilShowers(true, true)
+const charts = (chart = aprilShowers(true, true)) => {
   const primary = structuredClone(chart)
   for (const section of primary.sections) for (const bar of section.measures) for (const beat of bar.beats) {
     for (const slot of beat.slots) delete slot.optional
@@ -55,6 +54,58 @@ describe("optional chord rows", () => {
       .filter((item) => item.groupId === "wrap")
       .map((item) => [index, item.glyphs[0].part, item.glyphs.at(-1)?.part]) ?? [])
     expect(symptoms).toEqual([[1, "open", "continuation"], [2, "continuation", "close"]])
+  })
+
+  it.each(["full-auto", "full-fixed", "compact", "print"] as const)("keeps dense symbols in their own beats at 0.75× or larger in %s", (mode) => {
+    const { chart, primary } = charts(denseOptionalFixture("every-beat"))
+    const config = mode === "print" ? layoutConfig(chart, 523.28, true, true) : layoutConfig(chart, 390)
+    if (mode === "full-fixed") config.measuresPerLine = 4
+    if (mode === "compact") config.compact = { chordStyle: "compact", lyrics: false }
+    const before = computeLayout(primary, config)
+    const after = computeLayout(chart, config)
+    expect(after.lines.map(({ elements }) => elements)).toEqual(before.lines.map(({ elements }) => elements))
+    expect(after.contentWidth).toBe(before.contentWidth)
+    expect(after.scale).toBe(before.scale)
+    const items = after.lines.flatMap(({ optionalRow }) => optionalRow?.items ?? [])
+    expect(items).toHaveLength(32)
+    expect(items.some(({ tier }) => tier > 0)).toBe(true)
+    for (const line of after.lines) {
+      const tierIndex = new Map<number, { right: number; top: number; bottom: number }>()
+      for (const item of line.optionalRow?.items ?? []) {
+        const bar = line.elements.find((bar) => bar.type === "bar" && bar.measureId === item.target.measureId)
+        if (bar?.type !== "bar") throw new Error("Missing bar")
+        const beat = bar.beats.find(({ beatId }) => beatId === item.target.beatId)!
+        const slot = beat.slots.find(({ slotId }) => slotId === item.target.slotId)!
+        const glyphs = item.glyphs.filter(({ part }) => part === "chord")
+        const center = item.x + (
+          Math.min(...glyphs.map(({ x }) => x)) + Math.max(...glyphs.map(({ x, text }) => x + text.length * 4))
+        ) / 2 * item.scaleX
+        expect(item.scaleX).toBeGreaterThanOrEqual(0.75)
+        expect(center).toBeGreaterThanOrEqual(Math.max(bar.x, bar.x + beat.x + slot.x) - 1e-7)
+        expect(center).toBeLessThanOrEqual(Math.min(bar.x + bar.width, bar.x + beat.x + slot.x + slot.width) + 1e-7)
+        const previous = tierIndex.get(item.tier)
+        if (previous) expect(item.x - previous.right).toBeGreaterThan(0)
+        tierIndex.set(item.tier, { right: item.x + item.width * item.scaleX,
+          top: Math.min(previous?.top ?? Infinity, item.y - item.ascent),
+          bottom: Math.max(previous?.bottom ?? -Infinity, item.y + item.descent) })
+      }
+      for (let tier = 1; tier < tierIndex.size; tier++) {
+        expect(tierIndex.get(tier - 1)!.top - tierIndex.get(tier)!.bottom).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it("adds no row height to adjacent systems without optional chords", () => {
+    const { chart, primary } = charts(aprilShowers())
+    const config = { ...layoutConfig(chart, 390), measuresPerLine: 4 as const }
+    const [header, first, second] = computeLayout(chart, config).lines
+    const [, plainFirst, plainSecond] = computeLayout(primary, config).lines
+    expect(header.optionalRow).toBeUndefined()
+    expect(first.optionalRow?.height).toBeGreaterThan(0)
+    expect(first.height).toBe(plainFirst.height + first.optionalRow!.height)
+    expect(second.optionalRow).toBeUndefined()
+    expect(second.height).toBe(plainSecond.height)
+    expect(second.y).toBe(plainSecond.y + first.optionalRow!.height)
   })
 
   it("numbers alternatives against the chart tonic rather than the bar's effective key", () => {

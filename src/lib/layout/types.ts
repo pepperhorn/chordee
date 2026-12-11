@@ -83,7 +83,7 @@ export interface LayoutLine {
   elements: LayoutElement[]
   ties?: LayoutTie[]
   compactRhythmY?: number
-  optionalRow?: { height: number; y: number; items: LayoutOptionalChord[] }
+  optionalRow?: { height: number; items: LayoutOptionalChord[] }
 }
 
 export interface LayoutOptionalChord {
@@ -91,9 +91,10 @@ export interface LayoutOptionalChord {
   groupId: string
   text: string
   x: number
+  y: number
+  tier: number
   width: number
   scaleX: number
-  displaced?: { anchor: number; center: number }
   ascent: number
   descent: number
   glyphs: { text: string; font: string; x: number; y: number; part: "chord" | "open" | "close" | "continuation" }[]

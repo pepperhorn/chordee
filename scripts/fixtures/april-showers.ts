@@ -48,3 +48,17 @@ export function aprilShowers(optional = true, edges = false) {
   }
   return chart
 }
+
+export function denseOptionalFixture(kind: "every-beat" | "every-bar") {
+  const chart = aprilShowers(false)
+  chart.meta.title = kind === "every-beat" ? "Optional chords on every beat" : "April pair in every bar"
+  for (const bar of chart.sections[0].measures) {
+    for (const [index, beat] of bar.beats.entries()) {
+      if (kind === "every-bar" && index < 2) continue
+      const chord: Chord = kind === "every-beat" ? { root: "Db", quality: "min7", bass: "Ab" }
+        : index === 2 ? { root: "F#", quality: "dim" } : { root: "B", quality: "hdim7", bass: "F" }
+      beat.slots[0].optional = { chord, groupId: bar.id }
+    }
+  }
+  return chart
+}

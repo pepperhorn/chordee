@@ -141,13 +141,16 @@ async function geometry(root) {
     const box = (pieces) => ({ left: Math.min(...pieces.map(({ left }) => left)), right: Math.max(...pieces.map(({ right }) => right)),
       top: Math.min(...pieces.map(({ top }) => top)), bottom: Math.max(...pieces.map(({ bottom }) => bottom)) })
     return Array.from(svg.querySelectorAll(".chart-line")).map((line) => {
-      const bars = [...line.querySelectorAll(".bar-group")].map((bar) => ({
-        id: bar.dataset.measureId, x: bar.getScreenCTM().e,
-      }))
+      const bars = [...line.querySelectorAll(".bar-group")].map((bar) => {
+        const { a, e } = bar.getScreenCTM()
+        const end = [...bar.querySelectorAll(":scope > .barline .barline-glyph")].at(-1)
+        return { id: bar.dataset.measureId, x: e, right: e + a * Number(end?.getAttribute("x")) }
+      })
       const slots = [...line.querySelectorAll(".optional-chord")].map((node) => {
         const pieces = [...node.querySelectorAll("text")].map(ink)
         return {
           id: node.dataset.slotId, group: node.dataset.groupId, name: node.dataset.chord,
+          tier: Number(node.dataset.optionalTier ?? 0),
           pieces, ink: box(pieces), body: box(pieces.filter(({ part }) => part === "chord")),
           scale: node.getScreenCTM().a / node.getScreenCTM().d,
         }
@@ -162,20 +165,28 @@ const bars = (lines) => lines.filter((line) => line.bars.length).map((line) => l
 const alternatives = (lines) => lines.flatMap((line) => line.slots)
 const parts = (item) => item.pieces.filter(({ part }) => part !== "chord").map(({ text }) => text)
 function checkInk(lines) {
-  const gaps = { brackets: [], neighbours: [], primary: [] }
+  const gaps = { brackets: [], neighbours: [], tiers: [], primary: [] }
   for (const row of lines) {
-    for (const [index, item] of row.slots.entries()) {
-      assert.ok(item.scale > 0.75, `${item.name} too condensed: ${item.scale}`)
+    const tiers = new Map()
+    for (const item of row.slots) {
+      assert.ok(item.scale >= 0.75 - 1e-6, `${item.name} too condensed: ${item.scale}`)
       const start = item.pieces.find(({ part }) => part === "open")
       const end = item.pieces.find(({ part }) => part === "close")
       assert.ok(item.body.right > item.body.left, `${item.name} has no chord ink`)
       if (start) gaps.brackets.push(item.body.left - start.right)
       if (end) gaps.brackets.push(end.left - item.body.right)
-      if (index) gaps.neighbours.push(item.ink.left - row.slots[index - 1].ink.right)
+      const tier = tiers.get(item.tier) ?? []
+      if (tier.length) gaps.neighbours.push(item.ink.left - tier.at(-1).right)
+      tier.push(item.ink)
+      tiers.set(item.tier, tier)
       if (row.primary.length) {
         gaps.primary.push(Math.min(...row.primary.map(({ top }) => top)) - item.ink.bottom)
         assert.ok(item.pieces.find(({ part }) => part === "chord").size < Math.max(...row.primary.map(({ size }) => size)))
       }
+    }
+    for (let i = 1; i < tiers.size; ++i) {
+      gaps.tiers.push(Math.min(...tiers.get(i - 1).map(({ top }) => top))
+        - Math.max(...tiers.get(i).map(({ bottom }) => bottom)))
     }
   }
   for (const [kind, values] of Object.entries(gaps)) {
@@ -227,8 +238,62 @@ function primaryOnly(chart) {
   return sections
 }
 
-let saved
-try {
+function placementMetrics(lines) {
+  const slots = alternatives(lines)
+  const misplaced = lines.flatMap(({ bars, slots }) => slots.filter(({ id, body }) => {
+    const bar = bars.find(({ id: barId }) => id.startsWith(`${barId}-beat-`))
+    const center = (body.left + body.right) / 2
+    return !bar || !(center >= bar.x - 0.01 && center <= bar.right + 0.01)
+  }).map(({ id, name }) => `${id} ${name}`))
+  return { symbols: slots.length, misplaced, minScale: Math.min(...slots.map(({ scale }) => scale)),
+    tiers: 1 + Math.max(...slots.map(({ tier }) => tier)), barCounts: bars(lines).map((row) => row.length) }
+}
+
+async function checkPlacement() {
+  const cases = evidence.placement = {}
+  const layouts = new Map()
+  function record(name, lines) {
+    layouts.set(name, lines)
+    cases[name] = placementMetrics(lines)
+  }
+  await session(live, 390, async (page) => {
+    await page.addScriptTag({ content: fixtureCode })
+    for (const kind of ["every-bar", "every-beat"]) {
+      const chart = await page.evaluate((name) => window.fixtures.denseOptionalFixture(name), kind)
+      await upload(page, chart)
+      record(`Full 390/${kind}`, await geometry(score(page)))
+      if (kind === "every-beat") await page.screenshot({ path: join(proof, "dense-full-390.png") })
+      await button(page, "Compact").click()
+      await score(page).locator(".bar-compact").first().waitFor()
+      record(`Compact 390/${kind}`, await geometry(score(page)))
+      if (kind === "every-beat") await page.screenshot({ path: join(proof, "dense-compact-390.png") })
+      await button(page, "Full").click()
+    }
+  })
+  await session(live, 1280, async (page) => {
+    await upload(page, await fixture(page, true, true))
+    record("PDF four bars", (await pdf(page, "placement-four-bars", 4)).lines)
+  })
+  assert.deepEqual(cases["PDF four bars"].barCounts, [4, 4])
+  const failures = Object.entries(cases).flatMap(([name, result]) => {
+    const expected = name === "PDF four bars" ? 8 : name.endsWith("every-bar") ? 16 : 32
+    assert.equal(result.symbols, expected, name)
+    return [
+      ...(result.misplaced.length ? [`${name} has ${result.misplaced.length} off-bar centres`] : []),
+      ...(result.minScale < 0.75 - 1e-6 ? [`${name} squeezed to ${result.minScale.toFixed(3)}`] : []),
+    ]
+  })
+  assert.deepEqual(failures, [], failures.join("\n"))
+  assert.ok(cases["Full 390/every-beat"].tiers > 1 && cases["Compact 390/every-beat"].tiers > 1)
+  for (const [name, lines] of layouts) {
+    const gaps = checkInk(lines)
+    cases[name].minimumGaps = Object.fromEntries(Object.entries(gaps).filter(([, values]) => values.length)
+      .map(([key, values]) => [key, Math.min(...values)]))
+  }
+}
+
+async function checkJourneys() {
+  let saved
   await session(live, 390, async (page) => {
     const base = await fixture(page, false, false)
     await upload(page, base)
@@ -393,6 +458,12 @@ try {
   }
   assert.deepEqual(evidence.parityPdf.main, evidence.parityPdf.candidate)
   console.log("Optional chord browser, SVG ink, audition, read-only, and PDF checks passed.")
+}
+
+try {
+  await checkPlacement()
+  console.log("Dense optional placement passed in Full, Compact and the fixed four-bar PDF.")
+  if (!process.argv.includes("--placement-only")) await checkJourneys()
 } finally {
   await writeFile(join(proof, "browser-evidence.json"), JSON.stringify(evidence, null, 2))
   await browser.close()

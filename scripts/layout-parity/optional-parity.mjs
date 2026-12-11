@@ -14,7 +14,7 @@ const plugins = mode === "--broken" ? [{
     assert.ok(code.includes(line), "Candidate layout hook not found")
     return code.replace(line, `${line}
       // Deliberately broken fixture: reserve a 21px row for an empty group.
-      const emptyGroup = { height: 21, y: 0, items: [] }
+      const emptyGroup = { height: 21, items: [] }
       const system = layout.lines.find((line) => line.elements.some((el) => el.type === "bar"))
       if (system) {
         system.optionalRow = emptyGroup

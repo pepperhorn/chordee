@@ -5,17 +5,19 @@ import type { ChordChart } from "../schema"
 import { formatChord } from "../utils"
 import { computeVoltaSlices } from "../voltaState"
 import { measureRich, measurementCache } from "./cache"
-import { DEFAULT_SPACING, getMeasureBarlineWidths, getStaveMetrics } from "./constants"
+import { DEFAULT_SPACING, getStaveMetrics } from "./constants"
 import type { LayoutBar, LayoutConfig, LayoutOptionalChord, LayoutResult } from "./types"
 
 const ATTACHMENT_GAP = 1.5
 const CHORD_GAP = 4
 const ROW_PAD = 4
+const TIER_GAP = 4
 const MIN_BEAT_SCALE = 0.75
 type Glyph = LayoutOptionalChord["glyphs"][number]
-type MeasuredChord = Omit<LayoutOptionalChord, "x" | "scaleX"> & {
+type MeasuredChord = Omit<LayoutOptionalChord, "x" | "y" | "tier" | "scaleX"> & {
   anchor: number
-  slotWidth: number
+  centerLeft: number
+  centerRight: number
   chordCenter: number
 }
 
@@ -102,58 +104,73 @@ function primaryClearance(bars: LayoutBar[], config: LayoutConfig, fonts: Return
   return clearance
 }
 
-function placeRow(items: MeasuredChord[], left: number, right: number): LayoutOptionalChord[] {
-  const gap = Math.min(CHORD_GAP, (right - left) / (items.length * 4))
-  // Leave room for the following symbols before choosing a position.
-  // Keep each symbol's centre within its original slot whenever possible.
-  function fit(scale: number, stayOnBeat: boolean) {
-    const latest = Array<number>(items.length)
-    let edge = right
-    for (let i = items.length - 1; i >= 0; i--) {
-      const { anchor, slotWidth, chordCenter, width } = items[i]
-      latest[i] = Math.min(edge - width * scale, stayOnBeat ? anchor + slotWidth / 2 - chordCenter * scale : Infinity)
-      edge = latest[i] - gap
-    }
-    const positions = []
-    edge = left
-    for (const [index, { anchor, slotWidth, chordCenter, width }] of items.entries()) {
-      const ideal = anchor - chordCenter * scale
-      const earliest = Math.max(edge, stayOnBeat ? ideal - slotWidth / 2 : -Infinity)
-      if (earliest > latest[index] + 1e-7) return
-      const x = Math.max(earliest, Math.min(ideal, latest[index]))
-      positions.push(x)
-      edge = x + width * scale + gap
-    }
-    return positions
+function fitTier(items: MeasuredChord[], left: number, right: number, scale: number) {
+  // Sweep backward for the latest legal start, then forward toward the beat.
+  const latest = Array<number>(items.length)
+  let edge = right
+  for (let i = items.length - 1; i >= 0; i--) {
+    const { centerRight, chordCenter, width } = items[i]
+    latest[i] = Math.min(edge - width * scale, centerRight - chordCenter * scale)
+    edge = latest[i] - CHORD_GAP
+  }
+  const positions: number[] = []
+  edge = left
+  for (const [index, { anchor, centerLeft, chordCenter, width }] of items.entries()) {
+    const earliest = Math.max(edge, centerLeft - chordCenter * scale)
+    if (earliest > latest[index] + 1e-7) return
+    const x = Math.max(earliest, Math.min(anchor - chordCenter * scale, latest[index]))
+    positions.push(x)
+    edge = x + width * scale + CHORD_GAP
+  }
+  return positions
+}
+
+function placeTier(items: MeasuredChord[], left: number, right: number) {
+  const full = fitTier(items, left, right, 1)
+  if (full) return { scaleX: 1, positions: full }
+  let scaleX = MIN_BEAT_SCALE
+  let positions = fitTier(items, left, right, scaleX)
+  if (!positions) {
+    // A single oversized label still keeps its beat and the legibility floor.
+    const { anchor, centerLeft, centerRight, chordCenter, width } = items[0]
+    const closest = Math.max(left + chordCenter * scaleX, Math.min(anchor, right - (width - chordCenter) * scaleX))
+    return { scaleX, positions: [Math.max(centerLeft, Math.min(centerRight, closest)) - chordCenter * scaleX] }
+  }
+  let high = 1
+  for (let i = 0; i < 8; ++i) {
+    const middle = (scaleX + high) / 2
+    const fit = fitTier(items, left, right, middle)
+    if (fit) {
+      scaleX = middle
+      positions = fit
+    } else high = middle
+  }
+  return { scaleX, positions }
+}
+
+function placeRow(items: MeasuredChord[], left: number, right: number, clearance: number) {
+  const tiers: MeasuredChord[][] = []
+  for (const item of items) {
+    const tier = tiers.find((row) => fitTier([...row, item], left, right, MIN_BEAT_SCALE))
+    if (tier) tier.push(item)
+    else tiers.push([item])
   }
 
-  let scaleX = 1
-  let positions = fit(scaleX, true)
-  if (!positions) {
-    if (fit(MIN_BEAT_SCALE, true)) {
-      let low = MIN_BEAT_SCALE
-      let high = 1
-      for (let i = 0; i < 8; ++i) {
-        const middle = (low + high) / 2
-        if (fit(middle, true)) low = middle
-        else high = middle
-      }
-      scaleX = low
-      positions = fit(low, true)
-    } else {
-      const ink = items.reduce((sum, { width }) => sum + width, 0)
-      scaleX = Math.min(1, (right - left - gap * (items.length - 1)) / ink)
-      positions = fit(scaleX, false)
-    }
+  const placed = new Map<MeasuredChord, LayoutOptionalChord>()
+  let top = ROW_PAD
+  for (let tier = tiers.length - 1; tier >= 0; --tier) {
+    const row = tiers[tier]
+    const ascent = Math.max(...row.map(({ ascent }) => ascent))
+    const descent = Math.max(...row.map(({ descent }) => descent))
+    const y = top + ascent
+    const { scaleX, positions } = placeTier(row, left, right)
+    row.forEach((item, i) => {
+      const { anchor: _anchor, centerLeft: _left, centerRight: _right, chordCenter: _center, ...symbol } = item
+      placed.set(item, { ...symbol, x: positions[i], y, scaleX, tier })
+    })
+    top += ascent + descent + (tier > 0 ? TIER_GAP : 0)
   }
-  return items.map(({ anchor, slotWidth, chordCenter, ...item }, index) => {
-    const x = positions![index]
-    const center = x + chordCenter * scaleX
-    return {
-      ...item, x, scaleX,
-      ...(Math.abs(center - anchor) > slotWidth / 2 + 0.01 && { displaced: { anchor, center } }),
-    }
-  })
+  return { items: items.map((item) => placed.get(item)!), height: Math.ceil(top + ROW_PAD + clearance) }
 }
 
 /** Decorate already-packed systems. Alternatives never enter width budgeting. */
@@ -191,9 +208,13 @@ export function addOptionalRows(layout: LayoutResult, chart: ChordChart, config:
         const beat = bar.beats[onset.beatIndex]
         const slot = beat.slots[onset.slotIndex]
         const symbol = measureItem(onset.optional.chord, leading, trailing, config, fonts)
+        const beatLeft = bar.x + beat.x + slot.x
+        const barRight = bar.x + bar.width
+        const centerLeft = Math.min(barRight, Math.max(bar.x, beatLeft))
+        const centerRight = Math.max(centerLeft, Math.min(barRight, beatLeft + slot.width))
         return {
-          ...symbol, slotWidth: slot.width, groupId: onset.optional.groupId,
-          anchor: bar.x + beat.x + slot.x + slot.width / 2,
+          ...symbol, groupId: onset.optional.groupId, centerLeft, centerRight,
+          anchor: Math.max(centerLeft, Math.min(centerRight, beatLeft + slot.width / 2)),
           target: { sectionId: bar.sectionId, measureId: bar.measureId, beatId: beat.beatId, slotId: slot.slotId },
         }
       })
@@ -201,22 +222,11 @@ export function addOptionalRows(layout: LayoutResult, chart: ChordChart, config:
     const y = line.y + offset
     let optionalRow: LayoutResult["lines"][number]["optionalRow"]
     if (measured.length) {
-      const first = bars[0]
       const last = bars[bars.length - 1]
-      const firstBeat = first.beats.find((beat) => beat.slots.length)
-      const contentStart = firstBeat ? firstBeat.x + firstBeat.slots[0].x : 0
-      const { end } = getMeasureBarlineWidths({ barlineEnd: last.endBarline })
-      const left = first.x + Math.max(ROW_PAD, contentStart)
-      const right = Math.max(left + 1, last.x + last.width - end - ROW_PAD)
-      const items = placeRow(measured, left, right)
-      const ascent = Math.max(...items.map((item) => item.ascent))
-      const descent = Math.max(...items.map((item) => item.descent))
-      const hasVolta = bars.some((bar) => voltas.has(bar.measureId))
-      const clearance = primaryClearance(bars, config, fonts, hasVolta)
-      const leadingSpace = items.some(({ displaced }) => displaced) ? 6 : 0
-      const height = Math.ceil(ROW_PAD * 2 + ascent + descent + clearance + leadingSpace)
-      optionalRow = { y: ROW_PAD + ascent, height, items }
-      offset += height
+      const right = Math.max(config.containerWidth, last.x + last.width) - ROW_PAD
+      const clearance = primaryClearance(bars, config, fonts, bars.some((bar) => voltas.has(bar.measureId)))
+      optionalRow = placeRow(measured, ROW_PAD, right, clearance)
+      offset += optionalRow.height
     }
     for (const bar of bars) offsets.set(bar.measureId, offset)
     return optionalRow ? { ...line, y, height: line.height + optionalRow.height, optionalRow } : { ...line, y }
