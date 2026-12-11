@@ -390,12 +390,12 @@ function screenSignature(bar: BarInfo, first: boolean, showClef: boolean, config
 
 function screenRowBoxes(row: BarInfo[], showClef: boolean, config: LayoutConfig) {
   const equalWidth = config.justification === "equal" ? Math.max(...row.map((bar) => bar.minWidth)) : undefined
-  const { barGap, chartPaddingX } = config.spacing
+  const { chartPaddingX } = config.spacing
   return [
     chartPaddingX + openingWidth(row[0], showClef, config),
     ...row.map((bar, i) => {
       const { before, inline } = screenSignature(bar, i === 0, showClef, config)
-      return (equalWidth ?? bar.minWidth) + before + inline + (i > 0 ? barGap : 0)
+      return (equalWidth ?? bar.minWidth) + before + inline
     }),
     chartPaddingX,
   ]
@@ -418,8 +418,10 @@ function breakIntoLines(bars: BarInfo[], config: LayoutConfig) {
       ? packBalancedBars(section, (row, first) =>
           barsFit(screenRowBoxes(row, showsClef(first), config), config.containerWidth))
       : exactBarRows(section, config.measuresPerLine)
-    for (const [i, row] of rows.entries()) {
-      requiredWidth = Math.max(requiredWidth, rowWidth(screenRowBoxes(row, showsClef(i === 0), config)))
+    if (config.measuresPerLine !== "auto") {
+      for (const [i, row] of rows.entries()) {
+        requiredWidth = Math.max(requiredWidth, rowWidth(screenRowBoxes(row, showsClef(i === 0), config)))
+      }
     }
     lines.push(...rows)
   }
@@ -514,7 +516,10 @@ function buildLayoutResult(
       config.justification
     )
 
-    if (screen) {
+    // Keep the legacy compression for an oversized Auto bar.
+    const useMinimums = screen && (config.measuresPerLine !== "auto" ||
+      barLine.length > 1 || barLine[0].minWidth <= barArea)
+    if (useMinimums) {
       const widths = distributeWithMinimums(justified.map(({ width }) => width), barLine.map(({ minWidth }) => minWidth), barArea)
       let x = 0
       justified = widths.map((width, index) => {
@@ -570,7 +575,8 @@ function buildLayoutResult(
 
       const preferred = bar.beatWidths.map((width) => totalNaturalBeat > 0
         ? (width / totalNaturalBeat) * beatAreaWidth : beatAreaWidth / bar.measure.beats.length)
-      const beatWidths = bar.minBeatWidths ? distributeWithMinimums(preferred, bar.minBeatWidths, beatAreaWidth) : preferred
+      const beatWidths = useMinimums && bar.minBeatWidths
+        ? distributeWithMinimums(preferred, bar.minBeatWidths, beatAreaWidth) : preferred
 
       let beatX = barPaddingX + startBarlineW + extraWidth
       const layoutBeats: LayoutBeat[] = []
@@ -769,10 +775,10 @@ export function computeLayout(
   const { lines, requiredWidth } = breakIntoLines(bars, config)
   if (requiredWidth <= config.containerWidth) return buildLayoutResult(lines, config)
 
-  const scale = config.measuresPerLine === "auto" ? 1 : scaleToFit(config.containerWidth, requiredWidth)
+  const scale = scaleToFit(config.containerWidth, requiredWidth)
   return {
     ...buildLayoutResult(lines, { ...config, containerWidth: requiredWidth }),
     contentWidth: requiredWidth,
-    ...(scale < 1 && { scale }),
+    scale,
   }
 }

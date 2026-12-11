@@ -7,6 +7,7 @@ import { browserScript, layoutSource, runner } from "./layout-parity/chromium.mj
 
 const candidate = process.env.CHORDEE_BROWSER_ORIGIN ?? "http://localhost:5510"
 const main = process.env.CHORDEE_MAIN_ORIGIN ?? "http://localhost:5511"
+const reviewOnly = process.argv.includes("--review-only")
 const out = process.env.CHORDEE_BROWSER_PROOF
 assert.ok(out, "Set CHORDEE_BROWSER_PROOF")
 await mkdir(out, { recursive: true })
@@ -124,12 +125,22 @@ async function tapChords(page, count) {
     const input = page.locator(".chord-input-inline")
     assert.equal(await input.getAttribute("data-slot-id"), id)
     assert.equal(await input.getByRole("textbox").inputValue(), expected)
-    const box = await input.boundingBox()
+    const field = input.getByRole("textbox")
+    const { fontSize, visualFont } = await field.evaluate((el) => {
+      const style = getComputedStyle(el)
+      const fontSize = parseFloat(style.fontSize)
+      const scale = new DOMMatrixReadOnly(style.transform === "none" ? undefined : style.transform).a
+      return { fontSize, visualFont: fontSize * scale }
+    })
+    const box = await field.boundingBox()
+    const anchor = await input.boundingBox()
     const text = await chord.boundingBox()
     const dx = box.x + box.width / 2 - (text.x + text.width / 2)
-    const dy = box.y - text.y
+    const dy = anchor.y - text.y
+    const chordFont = await chord.evaluate((el) => parseFloat(getComputedStyle(el).fontSize) * el.getScreenCTM().a)
     assert.ok(Math.abs(dx) < 1 && Math.abs(dy + 2) < 1, `${expected}: input vs chord Δ ${dx}, ${dy}`)
-    matches.push({ chord: expected, dx, dy })
+    assert.ok(Math.abs(visualFont - chordFont) < 0.6, `${expected}: input font ${visualFont} vs chord font ${chordFont}`)
+    matches.push({ chord: expected, dx, dy, fontSize, visualFont })
   }
   await page.screenshot({ path: join(out, `full-fixed-${count}-tap-390.png`) })
   const slots = await score(page).locator(".slot-group").evaluateAll((nodes) => nodes.map((node) => node.dataset.slotId))
@@ -137,6 +148,78 @@ async function tapChords(page, count) {
   await score(page).press("ArrowRight")
   assert.equal(await score(page).locator(".slot-group--selected").getAttribute("data-slot-id"), slots[slots.indexOf(selected) + 1])
   return matches
+}
+
+async function checkZoom(page) {
+  const before = await rowsAndInk(page)
+  const menu = button(page, "Editor menu")
+  await menu.tap()
+  await button(page, "Zoom In").tap()
+  await menu.tap()
+  const after = await rowsAndInk(page)
+  return { before, after }
+}
+
+async function overflowGeometry(page) {
+  return score(page).evaluate((svg) => {
+    const chart = svg.closest(".chart-container")
+    const svgRect = svg.getBoundingClientRect()
+    const lines = [...svg.querySelectorAll(".chart-line")].flatMap((line) => {
+      const bars = [...line.querySelectorAll(":scope > .bar-group")]
+      if (!bars.length) return []
+      const last = [...bars.at(-1).querySelectorAll(":scope > .barline .barline-glyph")].at(-1)
+      const matrix = last.getScreenCTM()
+      const right = matrix.e + last.x.baseVal[0].value * matrix.a - svgRect.left
+      return [{ section: bars[0].dataset.sectionId, right,
+        longLyric: bars.some((bar) => bar.dataset.measureId === "oversized-lyric-bar"),
+        bars: bars.map((bar) => bar.getScreenCTM().e - svgRect.left) }]
+    })
+    const lyric = svg.querySelector(".beat-lyric-text")
+    return { width: chart.clientWidth, svgWidth: svgRect.width, chartScrollWidth: chart.scrollWidth,
+      pageWidth: document.documentElement.scrollWidth, viewport: innerWidth,
+      actualScale: svg.getScreenCTM().a, lyricFont: lyric && getComputedStyle(lyric).fontSize, lines }
+  })
+}
+
+async function checkOversizedLyric(page) {
+  const before = await overflowGeometry(page)
+  await importChart(page, "oversizedLyricFixture")
+  const after = await overflowGeometry(page)
+  return { before, after }
+}
+
+async function checkFixedCounts(page) {
+  const fixed = {}
+  for (const count of [3, 4]) {
+    await setCount(page, count)
+    const metrics = await rowsAndInk(page)
+    await page.screenshot({ path: join(out, `full-fixed-${count}-390.png`) })
+    fixed[count] = { ...metrics, taps: await tapChords(page, count) }
+  }
+  return fixed
+}
+
+function reviewFailures({ oversized, zoom, fixed }) {
+  const failures = []
+  const { before, after } = oversized
+  const sectionB = (lines) => lines.filter(({ section }) => section === lines.at(-1).section)
+    .map(({ right, bars }) => ({ right, bars }))
+  const rowEnd = before.lines.at(-1).right
+  if (after.svgWidth > after.width || after.chartScrollWidth > after.width ||
+      after.pageWidth > after.viewport || after.actualScale !== 1 || !after.lyricFont ||
+      after.lines.filter(({ longLyric, bars }) => longLyric && bars.length === 1).length !== 1 ||
+      after.lines.some(({ right }) => Math.abs(right - rowEnd) > 0.05) ||
+      JSON.stringify(sectionB(before.lines)) !== JSON.stringify(sectionB(after.lines))) {
+    failures.push("Full Auto oversized lyric must stay within the viewport without widening other rows")
+  }
+  if (Math.abs(zoom.after.actualScale / zoom.before.actualScale - 1.1) > 0.001 ||
+      zoom.after.overflow <= 0 || JSON.stringify(zoom.before.rows) !== JSON.stringify(zoom.after.rows)) {
+    failures.push("Zoom In must grow a fitted fixed-count chart by 10% without changing rows")
+  }
+  if (Object.values(fixed).some(({ taps }) => taps.some(({ fontSize }) => fontSize < 16))) {
+    failures.push("A scaled chord input must have a computed font-size of at least 16 px")
+  }
+  return failures
 }
 
 async function meterGaps(page) {
@@ -167,24 +250,21 @@ async function exportPDF(page, label) {
 }
 
 try {
-  for (const [label, origin] of [["main", main], ["candidate", candidate]]) {
+  for (const [label, origin] of reviewOnly ? [["candidate", candidate]] : [["main", main], ["candidate", candidate]]) {
     const data = evidence[label]
-    for (const width of [390, 1280]) {
+    for (const width of reviewOnly ? [390] : [390, 1280]) {
       await open(origin, width, async (page) => {
         if (width === 1280) await button(page, "Collapse properties").click()
         data[`auto${width}`] = await rowsAndInk(page)
         if (width === 390 && label === "candidate") {
-          data.fixed = {}
-          for (const count of [3, 4]) {
-            await setCount(page, count)
-            const metrics = await rowsAndInk(page)
-            await page.screenshot({ path: join(out, `full-fixed-${count}-390.png`) })
-            data.fixed[count] = { ...metrics, taps: await tapChords(page, count) }
-          }
+          data.fixed = await checkFixedCounts(page)
+          data.zoom = await checkZoom(page)
         }
         if (width === 1280) data.autumnPdf = await exportPDF(page, `${label}-autumn`)
       })
     }
+    await open(origin, 390, async (page) => { data.oversized = await checkOversizedLyric(page) })
+    if (reviewOnly) continue
     data.compact = {}
     await open(origin, 360, async (page) => {
       for (const chart of ["Autumn Leaves", "A Fine Romance"]) {
@@ -221,28 +301,36 @@ try {
 }
 
 const { candidate: c, main: b } = evidence
-for (const count of [3, 4]) {
-  const fixed = c.fixed[count]
-  assert.deepEqual(fixed.rows, Array(2).fill(count === 3 ? [3, 3, 2] : [4, 4]))
-  assert.ok(fixed.scale > 0 && fixed.scale < 1 && Math.abs(fixed.scale - fixed.actualScale) < 0.001)
-  assert.ok(fixed.minRowGap > 0 && fixed.minBarGap > 0 && fixed.overflow <= 0)
-}
-assert.equal(c.auto390.scale, 1)
-assert.equal(c.auto390.actualScale, 1)
-assert.ok(c.auto390.rows.flat().length < b.auto390.rows.flat().length)
-assert.ok(c.auto390.rows.flat().every((count) => count >= 2))
-assert.deepEqual(c.auto1280.rows, b.auto1280.rows)
-assert.deepEqual(c.auto1280.rows, [[4, 4], [4, 4]])
-for (const chart of Object.values(c.compact)) {
-  for (const style of Object.values(chart)) {
-    assert.ok(style.rows.every((section) => section.every((count, i) => count >= 2 && (i === 0 || count <= section[i - 1]))))
-    assert.ok(style.chordPairs > 0 && style.minChordGap >= 3.99 && style.overflow <= 0)
+const failures = reviewFailures(c)
+assert.deepEqual(failures, [], failures.join("\n"))
+if (reviewOnly) {
+  console.log("Review regressions passed.")
+} else {
+  for (const count of [3, 4]) {
+    const fixed = c.fixed[count]
+    assert.deepEqual(fixed.rows, Array(2).fill(count === 3 ? [3, 3, 2] : [4, 4]))
+    assert.ok(fixed.scale > 0 && fixed.scale < 1 && Math.abs(fixed.scale - fixed.actualScale) < 0.001)
+    assert.ok(fixed.minRowGap > 0 && fixed.minBarGap > 0 && fixed.overflow <= 0)
   }
+  assert.equal(c.oversized.after.svgWidth, b.oversized.after.svgWidth)
+  assert.equal(c.oversized.after.lyricFont, b.oversized.after.lyricFont)
+  assert.equal(c.auto390.scale, 1)
+  assert.equal(c.auto390.actualScale, 1)
+  assert.ok(c.auto390.rows.flat().length < b.auto390.rows.flat().length)
+  assert.ok(c.auto390.rows.flat().every((count) => count >= 2))
+  assert.deepEqual(c.auto1280.rows, b.auto1280.rows)
+  assert.deepEqual(c.auto1280.rows, [[4, 4], [4, 4]])
+  for (const chart of Object.values(c.compact)) {
+    for (const style of Object.values(chart)) {
+      assert.ok(style.rows.every((section) => section.every((count, i) => count >= 2 && (i === 0 || count <= section[i - 1]))))
+      assert.ok(style.chordPairs > 0 && style.minChordGap >= 3.99 && style.overflow <= 0)
+    }
+  }
+  assert.notDeepEqual(c.compact["A Fine Romance"].stock.rows[0], [3, 4, 1])
+  assert.ok(Math.abs(b.meter.headerDelta) > 1 && Math.abs(c.meter.headerDelta) < 0.01)
+  assert.equal(c.meter.openingKey, "Ab")
+  assert.ok(b.meter.meterToSlash < 0 && c.meter.meterToSlash > 0)
+  assert.equal(c.autumnPdf, b.autumnPdf)
+  assert.equal(c.meterPdf, b.meterPdf)
+  console.log("Bars per line, scaled touch and keyboard selection, SVG ink, and fixed-clock PDF checks passed.")
 }
-assert.notDeepEqual(c.compact["A Fine Romance"].stock.rows[0], [3, 4, 1])
-assert.ok(Math.abs(b.meter.headerDelta) > 1 && Math.abs(c.meter.headerDelta) < 0.01)
-assert.equal(c.meter.openingKey, "Ab")
-assert.ok(b.meter.meterToSlash < 0 && c.meter.meterToSlash > 0)
-assert.equal(c.autumnPdf, b.autumnPdf)
-assert.equal(c.meterPdf, b.meterPdf)
-console.log("Bars per line, scaled touch and keyboard selection, SVG ink, and fixed-clock PDF checks passed.")

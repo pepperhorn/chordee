@@ -133,6 +133,7 @@ export function ChartContainer() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const compact = useChartStore((s) => s.ui.viewMode === "compact")
   const zoom = useChartStore((s) => s.ui.zoom)
+  const fixedCount = useChartStore((s) => s.ui.measuresPerLineMode === "fixed")
   const theme = useChartStore((s) => s.ui.theme)
   const activeInput = useChartStore((s) => s.ui.activeInput)
   const paperTexture = useChartStore((s) => s.ui.paperTexture)
@@ -156,8 +157,8 @@ export function ChartContainer() {
     return () => observer.disconnect()
   }, [])
 
-  // Adjust for zoom — layout uses the un-zoomed width
-  const svgWidth = containerWidth / (zoom / 100)
+  // Fixed rows fit at 100% first. User zoom then magnifies or reduces that fit.
+  const svgWidth = fixedCount ? containerWidth : containerWidth / (zoom / 100)
   const scoreLayout = useChartLayout(svgWidth)
   const scale = scoreLayout?.scale ?? 1
   const screenZoom = scale * zoom / 100

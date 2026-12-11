@@ -169,7 +169,8 @@ export function ChordInput({ layout }: ChordInputProps) {
 
   if (!inputVisible || !pos || !selection?.slotId) return null
 
-  const fontSize = Math.round(metrics.chordFontSize * chordScale * scale)
+  const visualFontSize = Math.round(metrics.chordFontSize * chordScale) * scale
+  const fontSize = Math.max(16, visualFontSize)
 
   return (
     <div
@@ -190,6 +191,9 @@ export function ChordInput({ layout }: ChordInputProps) {
         style={{
           fontFamily: `${chordFont}, serif`,
           fontSize,
+          // iOS uses the computed font size on focus, not the transformed size.
+          transform: visualFontSize < fontSize ? `scale(${visualFontSize / fontSize})` : undefined,
+          transformOrigin: "center top",
           lineHeight: 1,
           textAlign: "center",
           width: `${Math.max(value.length + 1, 3)}ch`,
