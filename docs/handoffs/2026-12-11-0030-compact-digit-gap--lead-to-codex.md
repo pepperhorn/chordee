@@ -41,3 +41,9 @@ npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
 ```
 
 Also take one Compact screenshot at 360 px of `C7 F6 B♭9 Cm7`, with the default fonts and with the Bravura + Georgia override. Record it in the return handoff.
+
+## Receiver ack
+
+I’ll change the Compact root-to-suffix gap to 0.12 em only when the suffix starts with a digit. I’ll keep the 0.04 em quality-symbol gap, accidental clearance and Stock style unchanged. I’ll edit only the owned implementation, test and handoff files, and verify the regression on the dispatch base and candidate, Full and print parity, and both font setups at 360 px. No open questions.
+
+Scope addendum from the lead: Stock keeps the exact `formatChord` spelling and uses the Compact size hierarchy and spacing. The root and slash bass stay full size. The root's plain-text accidental, quality and extensions move to the 60% suffix size. String-only inputs stay unchanged. I’ll test the requested Stock spellings and sizes, compare Autumn Leaves bar packing at 360 px, and rerun Full and print parity. The owned files are unchanged.

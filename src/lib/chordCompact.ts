@@ -45,11 +45,13 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
   const { size, family, text: textFamily, measure } = fonts
   const rootFont = `${size}px ${family}, serif`
   const stock = typeof chord === "string" ? chord : formatChord(chord)
+  const stockStyle = style === "stock"
   const root = typeof chord === "string" ? null : /^([A-G])([b#♭♮♯])?$/.exec(chord.root)
   const natural = (text: string, font: string, role: Role) => ({ text, font, role, ...measure(text, font), x: 0, y: 0 })
   const pieces: ReturnType<typeof natural>[] = []
   let label = stock
   const suffixSize = size * 0.6
+  const digitGap = suffixSize * 0.12
   const suffixFont = `${suffixSize}px ${family}, serif`
   const suffixMusicFont = `${suffixSize}px ${textFamily}`
   const pitchMusicFont = `${size}px ${textFamily}`
@@ -60,12 +62,12 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
     let previous = ""
     let ascent = 0
     for (const token of tokens) {
-      const accidental = accidentals.get(token)
-      const glyph = accidental ?? jazz.get(token)
+      const accidental = stockStyle ? undefined : accidentals.get(token)
+      const glyph = stockStyle ? undefined : accidental ?? jazz.get(token)
       const part = natural(glyph ?? token, glyph ? glyphFont : font, role)
       if (accidental) part.y = -part.descent
-      const gap = !previous ? 0 : accidental || accidentals.has(previous) ? ACCIDENTAL_GAP
-        : /\d$/.test(previous) !== /^\d/.test(token) ? suffixSize * 0.12 : 0
+      const gap = !previous ? 0 : !stockStyle && (accidental || accidentals.has(previous)) ? ACCIDENTAL_GAP
+        : /\d$/.test(previous) !== /^\d/.test(token) ? digitGap : 0
       part.x = edge + gap - part.left
       edge = part.x + part.right
       ascent = Math.max(ascent, part.ascent - part.y)
@@ -75,8 +77,8 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
     return { edge, ascent }
   }
 
-  const bassTokens = (bass: string) => `/${bass}`.split(/([b#♭♮♯])/).filter(Boolean)
-  if (typeof chord === "string" || style === "stock") {
+  const bassTokens = (bass: string) => stockStyle ? [`/${bass}`] : `/${bass}`.split(/([b#♭♮♯])/).filter(Boolean)
+  if (typeof chord === "string") {
     pieces.push(natural(stock, rootFont, "root"))
   } else if (chord.bassOnly && chord.bass) {
     append(bassTokens(chord.bass), 0, rootFont, "bass")
@@ -88,23 +90,25 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
       : jazzQualities[chord.quality] ?? getQualitySymbol(chord.quality)
     const extensions = !legacyAugmented && chord.extensions?.length
       ? `(${chord.extensions.join("")})` : ""
-    const suffix = quality + extensions
+    const bass = chord.bass ? `/${chord.bass}` : ""
+    const suffix = stockStyle ? stock.slice(root[1].length, stock.length - bass.length) : quality + extensions
     const rootPiece = natural(root[1], rootFont, "root")
     pieces.push(rootPiece)
-    const suffixX = rootPiece.right + size * 0.04
-    const tokens = suffix.split(/([°øΔ#♯♭♮]|b(?=\d)|\d+)/).filter(Boolean)
-    const run = append(tokens, suffixX, suffixFont, "suffix")
+    const rootGap = size * 0.04
+    const suffixGap = /^\d/.test(suffix) ? digitGap : rootGap
+    const tokens = suffix.split(stockStyle ? /(\d+)/ : /([°øΔ#♯♭♮]|b(?=\d)|\d+)/).filter(Boolean)
+    const run = append(tokens, rootPiece.right + suffixGap, suffixFont, "suffix")
     let edge = tokens.length ? run.edge : rootPiece.right
-    const rootAccidental = accidentals.get(root[2])
+    const rootAccidental = stockStyle ? undefined : accidentals.get(root[2])
     if (rootAccidental) {
       const acc = natural(rootAccidental, pitchMusicFont, "accidental")
-      acc.x = suffixX - acc.left
+      acc.x = rootPiece.right + rootGap - acc.left
       acc.y = -Math.max(rootPiece.ascent * 0.35, run.ascent + ACCIDENTAL_GAP) - acc.descent
       edge = Math.max(edge, acc.x + acc.right)
       pieces.push(acc)
     }
-    if (chord.bass) append(bassTokens(chord.bass), edge + suffixSize * 0.12, rootFont, "bass")
-    label = chord.root + suffix + (chord.bass ? `/${chord.bass}` : "")
+    if (chord.bass) append(bassTokens(chord.bass), edge + digitGap, rootFont, "bass")
+    if (!stockStyle) label = chord.root + suffix + bass
   }
 
   // The accidental is overlaid, so charge its ink overhang, not a second advance.
