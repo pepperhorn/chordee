@@ -24,7 +24,7 @@ export function useChartLayout(
   overrides?: LayoutOverrides,
 ): LayoutResult | null {
   const print = overrides?.print
-  const glyphOverrides = useChartStore((s) => print ? s.ui.glyphOverrides : null)
+  const glyphOverrides = useChartStore((s) => s.ui.glyphOverrides)
   const showLyrics = useChartStore((s) => print ? s.ui.showLyrics : false)
   const showDynamics = useChartStore((s) => print ? s.ui.showDynamics : false)
   const chart = useChartStore((s) => s.chart)
@@ -90,6 +90,10 @@ export function useChartLayout(
       : showKeySig
         ? Math.max(0, estimateClefKeySigWidth(chartKey, clef, clefFontSize) - clefFontSize * 1.0)
         : 0
+    const signatureMetrics = metrics ?? resolveMetricsPx(smuflFontFor(fontConfig.clef), glyphOverrides)
+    const signatureClefSize = Math.round(signatureMetrics.clefFontSize * clefSizeScale)
+    const barlineScale = RELATIVE_SIZE_SCALE[fontConfig.barlineSize] * globalMul
+    const timeFont = `700 ${signatureMetrics.timeSigFontSize * RELATIVE_SIZE_SCALE[fontConfig.timeSignatureSize] * globalMul}px ${fontConfig.timeSignature}, serif`
 
     // Reduce padding on narrow screens (mobile)
     const isMobile = effectiveContainerWidth < 600
@@ -98,6 +102,13 @@ export function useChartLayout(
 
     return {
       containerWidth: effectiveContainerWidth,
+      signatureMetrics: {
+        clefSize: signatureClefSize,
+        accidentalAdvance: Math.round(signatureClefSize * signatureMetrics.accidentalFontRatio) * 0.7,
+        barlineScale,
+        barlineFont: fontConfig.barline,
+        timeFont,
+      },
       fonts: buildFontStrings(fontConfig, metrics ? {
         ...DEFAULT_FONT_SIZES,
         chord: Math.round(metrics.chordFontSize * chordScale),
@@ -121,11 +132,11 @@ export function useChartLayout(
         allowScaling: print.allowScaling && measuresPerLine !== "auto",
         showLyrics,
         showDynamics,
-        barlineScale: RELATIVE_SIZE_SCALE[fontConfig.barlineSize] * globalMul,
+        barlineScale,
         nashville: chart.meta.notationDisplay === "both"
           ? "500 14px sans-serif"
           : `600 ${22 * chordScale}px sans-serif`,
-        timeSignature: `700 ${metrics.timeSigFontSize * RELATIVE_SIZE_SCALE[fontConfig.timeSignatureSize] * globalMul}px ${fontConfig.timeSignature}, serif`,
+        timeSignature: timeFont,
       } : undefined,
       justification,
       measuresPerLine,
@@ -134,9 +145,13 @@ export function useChartLayout(
       chartKey,
     }
   }, [chart, effectiveContainerWidth, fontConfig, justification, measuresPerLine, clef, showClef, showKeySig, clefDisplay, chartKey, print, showLyrics, showDynamics, glyphOverrides])
+  const measureFonts = config?.signatureMetrics
+  const signatureFonts = showKeySig && measureFonts &&
+    chart.sections.some(({ measures }) => measures.some(({ keySignature }) => keySignature !== undefined))
+    ? [`16px ${measureFonts.barlineFont}, Petaluma, Bravura, serif`, measureFonts.timeFont] : []
   const fontsKey = config && JSON.stringify(config.print
-    ? [...Object.values(config.fonts), config.print.nashville, config.print.timeSignature]
-    : [config.fonts.chord, config.fonts.lyric])
+    ? [...Object.values(config.fonts), config.print.nashville, config.print.timeSignature, ...signatureFonts]
+    : [config.fonts.chord, config.fonts.lyric, ...signatureFonts])
   const fontsReady = useLayoutFontsReady(fontsKey)
   const layout = useMemo(() => config && fontsReady ? computeLayout(chart, config) : null, [chart, config, fontsReady])
   const [lastLayout, setLastLayout] = useState<LayoutResult | null>(null)

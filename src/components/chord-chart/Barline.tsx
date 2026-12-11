@@ -1,26 +1,7 @@
 import type * as React from "react"
 import { useFontConfigField, useEffectiveScale } from "@/lib/fontConfigContext"
 import type { Barline as BarlineType } from "@/lib/schema"
-
-// SMuFL barline glyphs (Petaluma / Bravura share these codepoints)
-const BARLINE_GLYPHS: Record<string, string> = {
-  single: "\uE030",
-  double: "\uE031",
-  final: "\uE032",
-  repeatStart: "\uE040",
-  repeatEnd: "\uE041",
-}
-
-// Single/double/final bumped to 1.3 so the double barline's interior gap
-// reads cleanly at screen sizes. Repeat signs stay a touch larger so the
-// bullet dots pop.
-const BARLINE_SIZE_MULTIPLIER: Record<string, number> = {
-  single: 1.3,
-  double: 1.3,
-  final: 1.3,
-  repeatStart: 1.4,
-  repeatEnd: 1.4,
-}
+import { BARLINE_GLYPHS, barlineFontSize } from "@/lib/layout/constants"
 
 export const BARLINE_CYCLE: BarlineType[] = [
   "single",
@@ -54,9 +35,7 @@ export function Barline({ style, x, height, yOffset, onCycle }: BarlineProps) {
   // Base font size keyed off the staff height so glyphs align with the
   // five-line staff metric used elsewhere. Repeat signs get a small bump
   // so the bullet dots are visually punchy.
-  const baseFontSize = height
-  const fontSize =
-    baseFontSize * scale * (BARLINE_SIZE_MULTIPLIER[style] ?? 1)
+  const fontSize = barlineFontSize(style, height, scale)
   const glyph = BARLINE_GLYPHS[style] ?? BARLINE_GLYPHS.single
 
   // SMuFL barline glyphs have their alphabetic baseline at the south staff

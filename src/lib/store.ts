@@ -189,6 +189,7 @@ export interface ChartState {
     beatUnit: 2 | 4 | 8 | 16
   ) => void
   clearMeasureTimeSignature: (sectionId: string, measureId: string) => void
+  setMeasureKeySignature: (sectionId: string, measureId: string, key?: string) => void
   deleteSection: (id: string) => void
   reorderSections: (fromIndex: number, toIndex: number) => void
 
@@ -341,6 +342,14 @@ function regroupRange(
   }
   newTail[0].barlineStart = firstStart
   newTail[newTail.length - 1].barlineEnd = lastEnd
+  // A meter edit replaces bar IDs. Keep signatures at their original opening beats.
+  let offset = 0
+  for (const measure of tail) {
+    if (measure.keySignature !== undefined) {
+      newTail[Math.min(Math.floor(offset / beats), newTail.length - 1)].keySignature = measure.keySignature
+    }
+    offset += measure.beats.length
+  }
 
   section.measures = [...section.measures.slice(0, startIdx), ...newTail]
 }
@@ -594,6 +603,16 @@ export const useChartStore = create<ChartState>()(
           if (section) {
             section.measures.push(createMeasure(section.timeSignature))
           }
+        })
+      },
+
+      setMeasureKeySignature: (sectionId, measureId, key) => {
+        mutateChart(key === undefined ? "Remove key change" : "Set key change", (chart) => {
+          const section = findSection(chart, sectionId)
+          const measure = section && findMeasure(section, measureId)
+          if (!measure || measure.keySignature === key) return false
+          if (key === undefined) delete measure.keySignature
+          else measure.keySignature = key
         })
       },
 

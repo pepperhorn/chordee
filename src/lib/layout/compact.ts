@@ -2,12 +2,13 @@ import type { BeatSlot, ChordChart, Measure, Section } from "../schema"
 import { formatChordCompact, type ChordInk, type CompactChordShape } from "../chordCompact"
 import { resolveMetricsPx, DEFAULT_SMUFL_FONT } from "../glyphs/registry"
 import type { EngravedRhythm } from "../slashRhythm"
-import { getKeySignatureAccidentals } from "../keySignature"
+import { keyRegions, signatureAccidentals } from "../keyRegions"
 import { barsFit, packCompactBars } from "./barPacking"
 import { measurementCache } from "./cache"
 import { COMPACT_INK_GAP, COMPACT_RHYTHM_SCALE, measureCompactRhythm, type CompactEvent, type CompactTuplet } from "./compactRhythm"
 import { getMeasureBarlineWidths } from "./constants"
 import { connectSlashTies } from "./slashTies"
+import { inlineSignatureX } from "./signatureSpacing"
 import type { LayoutBar, LayoutBeat, LayoutConfig, LayoutLine, LayoutResult, LayoutSlot } from "./types"
 
 const EDGE = 6
@@ -30,6 +31,8 @@ interface CompactBarInfo {
   signatureWidth: number
   timeWidth: number
   showClef: boolean
+  keyName?: string
+  keyChange?: Omit<NonNullable<LayoutBar["keyChange"]>, "x">
   timeSignature?: LayoutBar["timeSignature"]
 }
 
@@ -47,10 +50,10 @@ function sweep(
   })
 }
 
-function placeContents(bar: CompactBarInfo, width: number, rhythm: boolean) {
+function placeContents(bar: CompactBarInfo, width: number, rhythm: boolean, inlineWidth: number) {
   const { start, end } = getMeasureBarlineWidths(bar.measure)
-  const left = start + BAR_PADDING
-  const right = width - end - BAR_PADDING
+  const left = start + BAR_PADDING + inlineWidth
+  const right = width - end - BAR_PADDING + inlineWidth
   const span = right - left
   const beatCount = bar.measure.beats.length || bar.section.timeSignature.beats
   let chordEdge = left - CHORD_GAP
@@ -98,10 +101,10 @@ export function computeCompactLayout(
   const { showKeySignature, showClef, clef } = chart.meta
   const clefSize = Math.round(metrics.clefFontSize * (options.clefScale ?? 1))
   const clefWidth = showClef && clef !== "none" ? clefSize : 0
-  const accidentalCount = showKeySignature ? getKeySignatureAccidentals(config.chartKey, clef).length : 0
-  const keyWidth = (clefWidth || accidentalCount)
-    ? (clefWidth + accidentalCount * Math.round(clefSize * metrics.accidentalFontRatio) * 0.7 + 8) * COMPACT_SIGNATURE_SCALE
-    : 0
+  const advance = Math.round(clefSize * metrics.accidentalFontRatio) * 0.7
+  const keyWidth = (count: number, withClef: number) => withClef || count
+    ? (withClef + count * advance + 8) * COMPACT_SIGNATURE_SCALE : 0
+  const regions = showKeySignature ? keyRegions(chart) : undefined
 
   const lines: LayoutLine[] = []
   const entries: LayoutResult["positionMap"]["entries"] = []
@@ -119,12 +122,18 @@ export function computeCompactLayout(
       const timeSignature = (barIndex === 0 && section.showTimeSignature === "always") ||
         (meterKey !== previousMeter && !(barIndex === 0 && section.showTimeSignature === "never"))
         ? meter : undefined
-      const signatureWidth = opening ? keyWidth : 0
+      const region = regions?.get(measure)
+      const keyName = region?.key ?? config.chartKey
+      const count = showKeySignature && (opening || region?.previousKey !== undefined)
+        ? signatureAccidentals(keyName, clef, region?.previousKey).length : 0
+      const signatureWidth = keyWidth(count, opening ? clefWidth : 0)
       const timeWidth = timeSignature ? Math.ceil(Math.max(
         measurementCache.measureText(String(meter.beats), timeFont),
         measurementCache.measureText(String(meter.beatUnit), timeFont),
       )) + 8 : 0
-      const showClef = opening && signatureWidth > 0
+      const keyChange = region?.previousKey !== undefined && count
+        ? { previousKey: region.previousKey, showClef: opening } : undefined
+      const showClef = opening && signatureWidth > 0 && !keyChange
       opening = false
       previousMeter = meterKey
 
@@ -150,7 +159,7 @@ export function computeCompactLayout(
       const lyrics = options.lyrics ? measure.beats.flatMap(({ lyrics }) => lyrics ? [lyrics] : []).join(" ") : ""
       const lyricInk = lyrics ? measurementCache.measureInk(lyrics, lyricFont) : undefined
       return { section, measure, chords, shapes: chordShapes, lyrics, lyricInk, rhythm: rhythm.rhythm, events: rhythm.events, tuplets: rhythm.tuplets,
-        hasRhythm, signatureWidth, timeWidth, showClef, timeSignature }
+        hasRhythm, signatureWidth, timeWidth, showClef, timeSignature, keyName: region?.key, keyChange }
     })
 
     if (!bars.length) continue
@@ -164,28 +173,8 @@ export function computeCompactLayout(
       y += height
     }
 
-    const available = (row: CompactBarInfo[]) => config.containerWidth - EDGE * 2 -
-      row.reduce((total, bar) => total + bar.signatureWidth + bar.timeWidth, 0)
-    const barLines = packCompactBars(bars, (row) => {
-      const width = available(row) / row.length
-      const rhythm = row.some(({ hasRhythm }) => hasRhythm)
-      if (width <= 0) return false
-      return barsFit(row.map((bar) => width + Math.max(0, placeContents(bar, width, rhythm).overflow)), available(row) + 1e-7)
-    })
-    for (const row of barLines) {
-      const hasRhythm = row.some((bar) => bar.hasRhythm)
-      let width = available(row) / row.length
-      if (row.length === 1 && placeContents(row[0], width, hasRhythm).overflow > 0) {
-        // A single oversized bar keeps its text and lets the chart scroll sideways.
-        let fit = Math.max(width * 2, 1)
-        while (placeContents(row[0], fit, hasRhythm).overflow > 0) fit *= 2
-        while (fit - width > 1) {
-          const mid = (fit + width) / 2
-          if (placeContents(row[0], mid, hasRhythm).overflow > 0) width = mid
-          else fit = mid
-        }
-        width = fit
-      }
+    const rowGeometry = (row: CompactBarInfo[]) => {
+      const hasRhythm = row.some(({ hasRhythm }) => hasRhythm)
       const rowShapes = row.flatMap((bar) => [...bar.shapes.values()])
       const upper = Math.max(size * 0.72, ...rowShapes.map(({ chord, number }) => {
         const ascent = chord?.ascent ?? 0
@@ -207,15 +196,50 @@ export function computeCompactLayout(
       const lyricDescent = Math.max(0, ...row.map(({ lyricInk }) => lyricInk?.descent ?? 0))
       const lyricsY = contentEnd + 6 + lyricAscent
       const lineBottom = Math.ceil(lyricAscent ? lyricsY + lyricDescent + 4 : contentEnd + 4)
+      return { hasRhythm, chordY, rhythmY, signatureY, lyricsY, lineBottom }
+    }
+    const barInsets = (row: CompactBarInfo[], lineBottom: number) => row.map((bar) => {
+      const before = bar.signatureWidth + bar.timeWidth
+      if (!bar.keyChange) return { before, inline: 0, keyX: 0 }
+      const keyX = inlineSignatureX(bar.measure, (lineBottom - 4) / 1.35, options.barlineScale, options.barlineFont)
+      const { start } = getMeasureBarlineWidths(bar.measure)
+      return { before: 0, inline: keyX - start + before, keyX }
+    })
+    const available = (insets: ReturnType<typeof barInsets>) =>
+      config.containerWidth - EDGE * 2 - insets.reduce((total, { before, inline }) => total + before + inline, 0)
+    const barLines = packCompactBars(bars, (row) => {
+      const insets = barInsets(row, row.some(({ keyChange }) => keyChange) ? rowGeometry(row).lineBottom : 0)
+      const space = available(insets)
+      const width = space / row.length
+      const rhythm = row.some(({ hasRhythm }) => hasRhythm)
+      if (width <= 0) return false
+      return barsFit(row.map((bar, i) => width + Math.max(0, placeContents(bar, width, rhythm, insets[i].inline).overflow)), space + 1e-7)
+    })
+    for (const row of barLines) {
+      const { hasRhythm, chordY, rhythmY, signatureY, lyricsY, lineBottom } = rowGeometry(row)
+      const insets = barInsets(row, lineBottom)
+      let width = available(insets) / row.length
+      if (row.length === 1 && placeContents(row[0], width, hasRhythm, insets[0].inline).overflow > 0) {
+        // A single oversized bar keeps its text and lets the chart scroll sideways.
+        let fit = Math.max(width * 2, 1)
+        while (placeContents(row[0], fit, hasRhythm, insets[0].inline).overflow > 0) fit *= 2
+        while (fit - width > 1) {
+          const mid = (fit + width) / 2
+          if (placeContents(row[0], mid, hasRhythm, insets[0].inline).overflow > 0) width = mid
+          else fit = mid
+        }
+        width = fit
+      }
       const height = lineBottom + SYSTEM_GAP
       let x = EDGE
-      const elements = row.map((bar): LayoutBar => {
-        x += bar.signatureWidth + bar.timeWidth
+      const elements = row.map((bar, index): LayoutBar => {
+        const { before, inline: inlineWidth, keyX } = insets[index]
+        x += before
         const barX = x
-        x += width
-        const { chords, events, left, lyricX } = placeContents(bar, width, hasRhythm)
+        x += width + inlineWidth
+        const { chords, events, left, lyricX } = placeContents(bar, width, hasRhythm, inlineWidth)
         const eventMap = new Map(events.map((item) => [item.event.slot.id, item]))
-        const beatWidth = (width - 2 * left) / Math.max(1, bar.measure.beats.length)
+        const beatWidth = (width - 2 * (left - inlineWidth)) / Math.max(1, bar.measure.beats.length)
         const beats = bar.measure.beats.map((beat, bi): LayoutBeat => ({
           x: 0, width: beatWidth, beatId: beat.id, division: beat.division,
           slots: beat.slots.map((slot, si): LayoutSlot => {
@@ -240,9 +264,11 @@ export function computeCompactLayout(
           }),
         }))
         return {
-          type: "bar", x: barX, width, sectionId: section.id, measureId: bar.measure.id,
+          type: "bar", x: barX, width: width + inlineWidth, sectionId: section.id, measureId: bar.measure.id,
           beats, startBarline: bar.measure.barlineStart, endBarline: bar.measure.barlineEnd, wholeRest: bar.measure.wholeRest,
           timeSignature: bar.timeSignature, showClef: bar.showClef,
+          ...(bar.keyName !== undefined && { keyName: bar.keyName }),
+          ...(bar.keyChange && { keyChange: { ...bar.keyChange, x: keyX }, inlineTimeX: keyX + bar.signatureWidth + bar.timeWidth / 2 }),
           compact: { rhythmY, signatureY, signatureWidth: bar.signatureWidth, timeWidth: bar.timeWidth,
             bottom: lineBottom, events, tuplets: bar.tuplets, lyric: bar.lyrics ? { text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont } : undefined },
         }

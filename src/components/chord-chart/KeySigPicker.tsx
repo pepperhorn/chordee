@@ -1,6 +1,6 @@
 import { useChartStore } from "@/lib/store"
 
-const KEYS = [
+export const KEY_SIGNATURE_OPTIONS = [
   { label: "C / Am", value: "C" },
   { label: "G / Em", value: "G" },
   { label: "D / Bm", value: "D" },
@@ -41,7 +41,7 @@ export function KeySigPicker({ onClose, anchorX, anchorY }: KeySigPickerProps) {
       style={{ left: anchorX, top: anchorY }}
     >
       <div className="key-sig-picker-grid grid grid-cols-3 gap-1">
-        {KEYS.map((k) => (
+        {KEY_SIGNATURE_OPTIONS.map((k) => (
           <button
             key={k.value}
             className={`key-sig-picker-btn rounded px-2 py-1 text-xs transition-colors ${

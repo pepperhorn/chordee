@@ -2,8 +2,8 @@ import { useFontConfigField, useEffectiveScale } from "@/lib/fontConfigContext"
 import {
   CLEF_GLYPHS,
   ACCIDENTAL_GLYPHS,
-  getKeySignatureAccidentals,
 } from "@/lib/keySignature"
+import { signatureAccidentals } from "@/lib/keyRegions"
 import { useGlyphMetrics } from "@/lib/glyphs/useGlyphMetrics"
 import type { Clef } from "@/lib/schema"
 
@@ -15,6 +15,7 @@ interface ClefKeySignatureProps {
   staffHeight: number
   showClef: boolean
   showKeySig: boolean
+  previousKey?: string
 }
 
 const STAFF_LINES = 5
@@ -27,6 +28,7 @@ export function ClefKeySignature({
   staffHeight,
   showClef,
   showKeySig,
+  previousKey,
 }: ClefKeySignatureProps) {
   const clefFont = useFontConfigField("clef")
   const clefColor = useFontConfigField("clefColor")
@@ -41,7 +43,7 @@ export function ClefKeySignature({
 
   const glyph = CLEF_GLYPHS[clef]
   const accidentals = showKeySig
-    ? getKeySignatureAccidentals(keyName, clef)
+    ? signatureAccidentals(keyName, clef, previousKey)
     : []
 
   // Clef reference line position
@@ -60,6 +62,7 @@ export function ClefKeySignature({
       className="clef-key-signature"
       data-clef={clef}
       data-key={keyName}
+      data-previous-key={previousKey}
       transform={`translate(${x}, ${y})`}
     >
       {/* 5-line staff segment */}
