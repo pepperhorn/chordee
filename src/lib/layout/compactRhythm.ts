@@ -7,6 +7,9 @@ import { measurementCache } from "./cache"
 
 export const COMPACT_RHYTHM_SCALE = 0.7
 export const COMPACT_INK_GAP = 4.5
+export const COMPACT_MARK_GAP = COMPACT_INK_GAP / COMPACT_RHYTHM_SCALE
+export const TUPLET_FONT = "10px sans-serif"
+export const TUPLET_BRACKET_STROKE = 1
 
 function compactRestGlyph(duration: string): SmuflGlyphName {
   switch (duration) {
@@ -32,14 +35,26 @@ export interface CompactEvent {
   levels: number
   figure?: string
   restGlyph?: SmuflGlyphName
-  ink: { left: number; right: number; top: number; bottom: number }
+  ink: { left: number; right: number; top: number; bottom: number; marcatoY?: number }
+}
+
+export interface CompactTuplet {
+  beatId: string
+  label: string
+  y: number
+  numberLeft: number
+  numberRight: number
+  bracket?: { y: number; hookY: number }
+  top: number
+  bottom: number
 }
 
 export function measureCompactRhythm(measure: Measure, meter: TimeSignature, font: SmuflFontName, metrics: GlyphMetricsPx) {
   const rhythm = engravingRhythm(measure, meter)
   const events: CompactEvent[] = []
+  const tuplets: CompactTuplet[] = []
   let hasRhythm = measure.wholeRest || meter.beatUnit !== 4
-  if (measure.wholeRest) return { events, hasRhythm, rhythm }
+  if (measure.wholeRest) return { events, hasRhythm, rhythm, tuplets }
   for (const [beatIndex, beat] of measure.beats.entries()) {
     const mixed = beat.slots.some((slot) => rhythm?.has(slot.id))
     let previous: CompactEvent | undefined
@@ -71,16 +86,48 @@ export function measureCompactRhythm(measure: Measure, meter: TimeSignature, fon
       hasRhythm ||= beat.division !== "quarter" || slash.rest || slash.tied || slash.stem ||
         slash.articulation !== "none" || (duration !== undefined && duration !== "quarter")
     }
-    const figureSizes = new Map<string, number>()
-    for (const { figure } of notes) if (figure) figureSizes.set(figure, (figureSizes.get(figure) ?? 0) + 1)
+    const figures = new Map<string, { count: number; levels: number }>()
+    for (const { figure, levels } of notes) {
+      if (!figure) continue
+      const prev = figures.get(figure)
+      figures.set(figure, { count: (prev?.count ?? 0) + 1, levels: Math.max(prev?.levels ?? 0, levels) })
+    }
     for (const event of notes) {
-      event.ink = eventInk(event, event.figure !== undefined && (figureSizes.get(event.figure) ?? 0) > 1, font, metrics)
+      const figure = event.figure ? figures.get(event.figure) : undefined
+      event.ink = eventInk(event, figure && figure.count > 1 ? figure.levels : 0, font, metrics)
+    }
+    if (notes.length && beat.division.endsWith("Triplet")) {
+      const firstSound = notes.find(({ restGlyph }) => !restGlyph)
+      const direction = firstSound?.slot.slash.stemDirection ?? "up"
+      const continuousBeam = firstSound?.figure && figures.get(firstSound.figure)?.count === notes.length
+      tuplets.push(measureTuplet(beat, notes, direction, !continuousBeam))
     }
   }
-  return { events, hasRhythm, rhythm }
+  return { events, hasRhythm, rhythm, tuplets }
 }
 
-function eventInk(event: CompactEvent, beamed: boolean, font: SmuflFontName, metrics: GlyphMetricsPx) {
+function measureTuplet(beat: Beat, notes: CompactEvent[], direction: "up" | "down", bracket: boolean): CompactTuplet {
+  const sign = direction === "down" ? 1 : -1
+  const edge = direction === "down"
+    ? Math.max(...notes.map(({ ink }) => ink.bottom))
+    : Math.min(...notes.map(({ ink }) => ink.top))
+  const label = beat.division === "sixteenthTriplet" ? "6" : "3"
+  const ink = measurementCache.measureInk(label, TUPLET_FONT)
+  const hookDepth = 3
+  const near = edge + sign * (COMPACT_MARK_GAP + (bracket ? hookDepth + TUPLET_BRACKET_STROKE / 2 : 0))
+  const y = near + (direction === "down" ? ink.ascent : -ink.descent)
+  const bracketY = y + (ink.descent - ink.ascent) / 2
+  const hookY = bracketY - sign * hookDepth
+  const halfStroke = bracket ? TUPLET_BRACKET_STROKE / 2 : 0
+  return {
+    beatId: beat.id, label, y, numberLeft: ink.left - ink.advance / 2, numberRight: ink.right - ink.advance / 2,
+    bracket: bracket ? { y: bracketY, hookY } : undefined,
+    top: bracket ? Math.min(y - ink.ascent, hookY - halfStroke, bracketY - halfStroke) : y - ink.ascent,
+    bottom: bracket ? Math.max(y + ink.descent, hookY + halfStroke, bracketY + halfStroke) : y + ink.descent,
+  }
+}
+
+function eventInk(event: CompactEvent, beamStack: number, font: SmuflFontName, metrics: GlyphMetricsPx) {
   const { slot, restGlyph, levels, stem, fullStem, duration } = event
   const isUp = slot.slash.stemDirection === "up"
   const fam = `${font}, Petaluma, Bravura, serif`
@@ -114,29 +161,39 @@ function eventInk(event: CompactEvent, beamed: boolean, font: SmuflFontName, met
     right = Math.max(right, sx + stemHalf)
     top = Math.min(top, sy - stemHalf)
     bottom = Math.max(bottom, sy + stemHalf)
-    if (levels && !beamed) {
+    if (levels && !beamStack) {
       const flag = ink(beamFlag(levels, isUp), STAVE_HEIGHT)
       left = Math.min(left, sx + flag.left)
       right = Math.max(right, sx + flag.right)
       top = Math.min(top, sy - flag.ascent)
       bottom = Math.max(bottom, sy + flag.descent)
-    } else if (beamed) {
+    } else if (beamStack) {
       // Beam edges and partial beams may extend beyond the end stem.
       left = Math.min(left, sx - stemHalf - 7)
       right = Math.max(right, sx + stemHalf + 7)
-      const edge = sy + sign * (levels * metrics.beamThickness + (levels - 1) * metrics.beamSpacing)
-      top = Math.min(top, edge)
-      bottom = Math.max(bottom, edge)
+      const edge = sy + sign * (beamStack * metrics.beamThickness + (beamStack - 1) * metrics.beamSpacing)
+      top = Math.min(top, edge - stemHalf)
+      bottom = Math.max(bottom, edge + stemHalf)
     }
   }
-  if (slot.slash.articulation !== "none") {
+  let marcatoY: number | undefined
+  if (slot.slash.articulation === "marcato") {
+    const sign = isUp ? -1 : 1
+    const halfStroke = metrics.stemThickness / 2
+    const edge = isUp ? top : bottom
+    const near = edge + sign * (COMPACT_MARK_GAP + halfStroke)
+    const far = near + sign * (4 + halfStroke)
+    left = Math.min(left, -3 - halfStroke)
+    right = Math.max(right, 3 + halfStroke)
+    top = Math.min(top, far)
+    bottom = Math.max(bottom, far)
+    marcatoY = near
+  } else if (slot.slash.articulation !== "none") {
     left = Math.min(left, -5)
     right = Math.max(right, 5)
-    const mark = slot.slash.articulation === "marcato"
-      ? levels ? Math.max(-top, bottom) + 8 : 25
-      : height / 2 + metrics.articulationOffset + 2
-    if (slot.slash.articulation === "marcato" ? isUp : !isUp) top = Math.min(top, -mark)
-    else bottom = Math.max(bottom, mark)
+    const mark = height / 2 + metrics.articulationOffset + 2
+    if (isUp) bottom = Math.max(bottom, mark)
+    else top = Math.min(top, -mark)
   }
-  return { left, right, top, bottom }
+  return { left, right, top, bottom, marcatoY }
 }

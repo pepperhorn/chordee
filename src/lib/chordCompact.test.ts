@@ -34,3 +34,29 @@ describe("Compact chord symbols", () => {
     expect(formatChordCompact({ root: "C", quality: "maj7", bass: "Bb", bassOnly: true }, "compact", fonts).text).toBe("/Bb")
   })
 })
+
+describe("Compact accidentals", () => {
+  it.each([
+    [{ root: "Bb", quality: "dom7", extensions: ["#9", "b13"] }, ["\uE260", "\uE262", "\uE260"], "Bb7#9b13"],
+    [{ root: "F#", quality: "min7", bass: "C#" }, ["\uE262", "\uE262"], "F#m7/C#"],
+    [{ root: "Eb", quality: "maj7", bass: "Bb" }, ["\uE260", "\uE260"], "Ebmaj7/Bb"],
+    [{ root: "C", quality: "dom7", extensions: ["b5"] }, ["\uE260"], "C7b5"],
+    [{ root: "C", quality: "maj", bass: "Bb", bassOnly: true }, ["\uE260"], "/Bb"],
+  ] as const)("uses SMuFL for every accidental in %j", (source, glyphs, stock) => {
+    const chord = { ...source, extensions: "extensions" in source ? [...source.extensions] : undefined }
+    const compact = formatChordCompact(chord, "compact", fonts)
+    const rendered = compact.segments.filter(({ text }) => /[\uE260\uE262]/.test(text))
+    expect(rendered.map(({ text }) => text).sort()).toEqual([...glyphs].sort())
+    expect(rendered.every(({ font }) => font.includes("MusicText"))).toBe(true)
+    expect(compact.segments.map(({ text }) => text).join("")).not.toMatch(/[#b]/)
+    const inline = compact.segments.filter(({ role }) => role !== "accidental")
+    for (const [index, segment] of inline.entries()) {
+      const previous = inline[index - 1]
+      if (!previous || !/[\uE260\uE262]/.test(segment.text + previous.text)) continue
+      const gap = (segment.x + fonts.measure(segment.text, segment.font).left)
+        - (previous.x + fonts.measure(previous.text, previous.font).right)
+      expect(gap).toBeGreaterThanOrEqual(2)
+    }
+    expect(formatChordCompact(chord, "stock", fonts).segments.map(({ text }) => text)).toEqual([stock])
+  })
+})

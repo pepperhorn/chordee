@@ -1,6 +1,6 @@
 import type { CompactChordShape, CompactChordStyle } from "../chordCompact"
 import type { GlyphMetricsPx, SmuflFontName } from "../glyphs/registry"
-import type { CompactEvent } from "./compactRhythm"
+import type { CompactEvent, CompactTuplet } from "./compactRhythm"
 
 export interface CompactLayoutOptions {
   chordStyle: CompactChordStyle
@@ -125,6 +125,7 @@ export interface LayoutBar {
     timeWidth: number
     bottom: number
     events: { event: CompactEvent; x: number }[]
+    tuplets: CompactTuplet[]
     lyric?: { text: string; x: number; y: number; font: string }
   }
   printClefKeySigWidth?: number

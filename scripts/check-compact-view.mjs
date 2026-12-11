@@ -160,6 +160,60 @@ async function chordGaps(page) {
   })
 }
 
+async function checkReviewRhythm(browser, fixture) {
+  const context = await newContext(browser, 360, "present")
+  try {
+    const page = await context.newPage()
+    await load(page)
+    await loadFixture(page, fixture)
+    await toggle(page, "Compact")
+    await page.screenshot({ path: join(proof, "review-rhythm-360.png") })
+    return await page.locator(".bar-compact").evaluateAll((bars) => {
+      const canvas = document.createElement("canvas").getContext("2d")
+      const edges = (node) => {
+        const { a, d, e, f } = node.getScreenCTM()
+        const style = getComputedStyle(node)
+        if (node.tagName === "text") {
+          canvas.font = `${style.fontSize} ${style.fontFamily}`
+          canvas.textAlign = style.textAnchor === "middle" ? "center" : "left"
+          const ink = canvas.measureText(node.textContent)
+          const y = Number(node.getAttribute("y"))
+          const x = Number(node.getAttribute("x"))
+          return { top: (y - ink.actualBoundingBoxAscent) * d + f, bottom: (y + ink.actualBoundingBoxDescent) * d + f,
+            left: (x - ink.actualBoundingBoxLeft) * a + e, right: (x + ink.actualBoundingBoxRight) * a + e }
+        }
+        const { x, y, width, height } = node.getBBox()
+        const stroke = style.stroke === "none" ? 0 : parseFloat(style.strokeWidth) / 2
+        return { top: (y - stroke) * d + f, bottom: (y + height + stroke) * d + f,
+          left: (x - stroke) * a + e, right: (x + width + stroke) * a + e }
+      }
+      const union = (nodes) => {
+        const bounds = [...nodes].map(edges)
+        return { top: Math.min(...bounds.map(({ top }) => top)), bottom: Math.max(...bounds.map(({ bottom }) => bottom)) }
+      }
+      const gap = (mark, music, down) => down ? mark.top - music.bottom : music.top - mark.bottom
+      return bars.map((bar, index) => {
+        const down = [1, 3, 4, 5].includes(index)
+        const music = bar.querySelectorAll(".beamed-slash-stem, .beamed-slash-beam, .slash-stem")
+        const wedge = bar.querySelector(".beamed-slash-articulation--marcato")
+        const number = bar.querySelector(".triplet-compact")
+        const bracket = bar.querySelectorAll(".tuplet-bracket-compact")
+        const bounds = union(music)
+        const numberInk = number ? edges(number) : null
+        const [leftArm, rightArm] = [...bracket].map(edges)
+        const bracketNumber = numberInk && leftArm && rightArm
+          ? Math.min(numberInk.left - leftArm.right, rightArm.left - numberInk.right) : null
+        return { index, direction: down ? "down" : "up", beams: bar.querySelectorAll(".beamed-slash-beam").length,
+          marcato: wedge ? gap(edges(wedge), bounds, down) : null,
+          tuplet: numberInk ? gap(numberInk, bounds, down) : null,
+          bracket: bracket.length ? gap(union(bracket), bounds, down) : null, bracketNumber }
+      })
+    })
+  } finally {
+    await context.close()
+  }
+}
+
 async function rhythmGaps(page) {
   return page.locator(".bar-compact").evaluateAll((bars) => {
     const ctx = document.createElement("canvas").getContext("2d")
@@ -215,8 +269,16 @@ try {
   await load(sourcePage)
   await sourcePage.addScriptTag({ content: code })
   const fixtures = await sourcePage.evaluate(() => Object.fromEntries(
-    ["fineRomanceFixture", "longCompactChordsFixture", "compactRhythmFixture", "timeChangeFixture"]
+    ["fineRomanceFixture", "longCompactChordsFixture", "compactRhythmFixture", "timeChangeFixture", "reviewRhythmFixture"]
       .map((name) => [name, window.compactProof[name]()])))
+  results.reviewRhythm = await checkReviewRhythm(browser, fixtures.reviewRhythmFixture)
+  const checks = [
+    [results.reviewRhythm.slice(0, 4).every(({ marcato, beams }) => beams && marcato >= 4), "marcato-to-beam clearance"],
+    [results.reviewRhythm.slice(4).every(({ tuplet }) => tuplet >= 4), "tuplet-to-stem or beam clearance"],
+    [results.reviewRhythm[6].bracket >= 4 && results.reviewRhythm[6].bracketNumber >= 4, "unbeamed tuplet bracket clearance"],
+  ]
+  const failed = checks.flatMap(([pass, label]) => pass ? [] : [label])
+  assert.deepEqual(failed, [], JSON.stringify(results.reviewRhythm))
   const session = await source.newCDPSession(sourcePage)
   await session.send("Emulation.setCPUThrottlingRate", { rate: 4 })
   const durations = await sourcePage.evaluate(() => window.compactProof.timing(12))
@@ -268,6 +330,8 @@ try {
   const longGaps = await chordGaps(page)
   await page.screenshot({ path: join(proof, "long-chords-360.png") })
   assert.ok(longGaps.every(({ start, right, nextX, barEnd }) => start >= 0 && right < barEnd && (nextX === null || right < nextX)), JSON.stringify(longGaps))
+  const altered = page.locator('.chord-symbol-compact[data-chord="Bb7(#9b13)"]')
+  assert.equal(await altered.locator("text").allTextContents().then((parts) => parts.join("")), "B7(\uE2629\uE26013)\uE260")
   assert.equal(await page.locator(".chord-root-compact").first().evaluate((el) => getComputedStyle(el).fontSize), "29px")
   results.long = { longLines, longGaps }
 

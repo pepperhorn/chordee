@@ -97,3 +97,31 @@ export function timingFixture() {
   }
   return chart
 }
+
+export function reviewRhythmFixture() {
+  const chart = createEmptyChart()
+  chart.meta.title = "Compact review rhythm"
+  const beamSection = chart.sections[0]
+  const beamCases = [
+    ["eighth", "up"], ["eighth", "down"], ["sixteenth", "up"], ["sixteenth", "down"],
+  ] as const
+  for (const [index, [division, direction]] of beamCases.entries()) {
+    const beat = createBeat(division)
+    beat.slots.forEach(({ slash }) => { slash.stemDirection = direction })
+    beat.slots[1].slash.articulation = "marcato"
+    beat.slots[0].chord = { root: "C", quality: "maj7" }
+    beamSection.measures[index].beats[0] = beat
+  }
+  const tuplets = createSection("Tuplets")
+  const tupletCases = [
+    ["eighthTriplet", "down"], ["sixteenthTriplet", "down"], ["quarterTriplet", "up"], ["eighthTriplet", "up"],
+  ] as const
+  for (const [index, [division, direction]] of tupletCases.entries()) {
+    const beat = createBeat(division)
+    beat.slots.forEach(({ slash }) => { slash.stemDirection = direction })
+    beat.slots[0].chord = { root: "F", quality: "min7" }
+    tuplets.measures[index].beats[0] = beat
+  }
+  chart.sections.push(tuplets)
+  return chart
+}

@@ -5,7 +5,7 @@ import type { EngravedRhythm } from "../slashRhythm"
 import { getKeySignatureAccidentals } from "../keySignature"
 import { barsFit, packCompactBars } from "./barPacking"
 import { measurementCache } from "./cache"
-import { COMPACT_INK_GAP, COMPACT_RHYTHM_SCALE, measureCompactRhythm, type CompactEvent } from "./compactRhythm"
+import { COMPACT_INK_GAP, COMPACT_RHYTHM_SCALE, measureCompactRhythm, type CompactEvent, type CompactTuplet } from "./compactRhythm"
 import { getMeasureBarlineWidths } from "./constants"
 import { connectSlashTies } from "./slashTies"
 import type { LayoutBar, LayoutBeat, LayoutConfig, LayoutLine, LayoutResult, LayoutSlot } from "./types"
@@ -25,6 +25,7 @@ interface CompactBarInfo {
   rhythm?: Map<string, EngravedRhythm>
   chords: { id: string; time: number; width: number }[]
   events: CompactEvent[]
+  tuplets: CompactTuplet[]
   hasRhythm: boolean
   signatureWidth: number
   timeWidth: number
@@ -147,7 +148,7 @@ export function computeCompactLayout(
       }
       const lyrics = options.lyrics ? measure.beats.flatMap(({ lyrics }) => lyrics ? [lyrics] : []).join(" ") : ""
       const lyricInk = lyrics ? measurementCache.measureInk(lyrics, lyricFont) : undefined
-      return { section, measure, chords, shapes: chordShapes, lyrics, lyricInk, rhythm: rhythm.rhythm, events: rhythm.events,
+      return { section, measure, chords, shapes: chordShapes, lyrics, lyricInk, rhythm: rhythm.rhythm, events: rhythm.events, tuplets: rhythm.tuplets,
         hasRhythm, signatureWidth, timeWidth, showClef, timeSignature }
     })
 
@@ -194,8 +195,9 @@ export function computeCompactLayout(
       const chordY = Math.ceil(upper + 4)
       const rowEnd = chordY + descent
       const rowEvents = hasRhythm ? row.flatMap((bar) => bar.events) : []
-      const top = Math.min(-6, ...rowEvents.map(({ ink }) => ink.top))
-      const bottom = Math.max(rowEvents.some(({ beat }) => beat.division.endsWith("Triplet")) ? 26 : 15, ...rowEvents.map(({ ink }) => ink.bottom))
+      const rowTuplets = row.flatMap(({ tuplets }) => tuplets)
+      const top = Math.min(-6, ...rowEvents.map(({ ink }) => ink.top), ...rowTuplets.map(({ top }) => top))
+      const bottom = Math.max(15, ...rowEvents.map(({ ink }) => ink.bottom), ...rowTuplets.map(({ bottom }) => bottom))
       const rhythmY = hasRhythm ? rowEnd + COMPACT_INK_GAP - top * COMPACT_RHYTHM_SCALE : undefined
       const signatureY = Math.max(0, chordY - 23)
       const contentEnd = Math.max((rhythmY ?? rowEnd) + (hasRhythm ? bottom * COMPACT_RHYTHM_SCALE : 0),
@@ -241,7 +243,7 @@ export function computeCompactLayout(
           beats, startBarline: bar.measure.barlineStart, endBarline: bar.measure.barlineEnd, wholeRest: bar.measure.wholeRest,
           timeSignature: bar.timeSignature, showClef: bar.showClef,
           compact: { rhythmY, signatureY, signatureWidth: bar.signatureWidth, timeWidth: bar.timeWidth,
-            bottom: lineBottom, events, lyric: bar.lyrics ? { text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont } : undefined },
+            bottom: lineBottom, events, tuplets: bar.tuplets, lyric: bar.lyrics ? { text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont } : undefined },
         }
       })
       contentWidth = Math.max(contentWidth, x + EDGE)
