@@ -12,7 +12,7 @@ Next ID: 0034
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0025 | Bracketed optional chord changes | dispatched | child `node:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | codex/gpt-6.2-sol | `orch/0025-bracketed-optional-changes` | — | T3 | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Dispatch](../handoffs/2026-12-11-0025-bracketed-optional-changes--lead-to-codex.md) | 2026-12-11 |
-| 0032 | [quick] Dynamic input iOS focus zoom | in-review | review `node:delegated-task:command%3Amcp%3A5a06fb16-948b-41a5-b4d0-02aa3a66681d%3Adelegate-task%3A0032-review-r1` | codex/gpt-6.2-sol | `orch/0032-dynamic-input-ios-zoom` | [#33](https://github.com/pepperhorn/chordee/pull/33) | `t3-84bb8447-bf5b2ab3c577438c` | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0032-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/58194dfb6d3a4131ca4b33ffb156833367e6d850/docs/handoffs/2026-12-11-0032-dynamic-input-ios-zoom--codex-to-lead.md) | 2026-12-11 |
+| 0032 | [quick] Dynamic input iOS focus zoom | changes-requested | child `node:delegated-task:command%3Amcp%3Ab7da804f-1658-4255-a78b-22f2cd4498e4%3Athread-send%3A0032-impl-r1-fix1` | codex/gpt-6.2-sol | `orch/0032-dynamic-input-ios-zoom` | [#33](https://github.com/pepperhorn/chordee/pull/33) | `t3-84bb8447-bf5b2ab3c577438c` | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0032-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/58194dfb6d3a4131ca4b33ffb156833367e6d850/docs/handoffs/2026-12-11-0032-dynamic-input-ios-zoom--codex-to-lead.md) | 2026-12-11 |
 | 0033 | Oversized Auto bar overlaps chords (S40) | blocked | after 0025 merges (layout ownership), then spec as quick or normal | — | — | — | — | — | — | — | — | 2026-12-11 |
 
 ## Done / closed
@@ -102,6 +102,8 @@ Next ID: 0034
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0032 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/33#pullrequestreview-6295773199) at `58194df`: the fixed `h-6` clips the scaled font at 2X-Large sizes. Implementer resumed with a large-size regression required.
 
 - 2026-12-11 0032 returned done at `58194df`: dynamic input computes 16 px (12 px reproduced on base), aligned within 0.02 px at both scales, Enter/Escape unchanged, 349 tests. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 
