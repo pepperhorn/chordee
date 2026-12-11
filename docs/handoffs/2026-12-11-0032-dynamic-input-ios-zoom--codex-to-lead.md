@@ -3,10 +3,12 @@
 - **Date:** 2026-12-11
 - **Type:** return
 - **Ledger:** 0032 (quick) · [Dispatch and receiver ack](2026-12-11-0032-dynamic-input-ios-zoom--lead-to-codex.md)
+- **PR:** [#33](https://github.com/pepperhorn/chordee/pull/33)
 - **Branch:** `orch/0032-dynamic-input-ios-zoom`
 - **Worktree:** `/home/shaun/.t3/worktrees/chordee/t3-84bb8447-bf5b2ab3c577438c`
 - **Base:** `1f2f065cbf35dfd25f7d2d7562005edbaa93a9c8`
-- **Tested candidate:** `c5c7a369c31f0eacf8d570b879ae5f2cb6b692d8`
+- **Initial tested candidate:** `c5c7a369c31f0eacf8d570b879ae5f2cb6b692d8`
+- **R1 tested candidate:** `a0bcd6f37cd93d788adfef9b4c66ab56b69c6787`
 - **Port:** 5520 · **Outcome:** done
 
 ## Goal and scope
@@ -40,6 +42,20 @@ Run the candidate script against a separate build of the base to reproduce the 1
 ## Decisions made
 
 Use ChordInput’s computed size floor and transform. Measure the selected SVG marking in the chart’s zoom wrapper so the overlay follows the rendered position. Keep the old slot-relative anchor when no marking is visible. Keep the existing keyboard and blur handlers.
+
+## Review round 1
+
+[Review r1](https://github.com/pepperhorn/chordee/pull/33#pullrequestreview-6295773199) found that the fixed `h-6` left a 22 px content box at every font size. Removed the fixed height so the input follows its line height. Kept the width, focus font floor, and key handlers unchanged.
+
+Ran the updated browser script against builds of the reviewed SHA `58194dfb6d3a4131ca4b33ffb156833367e6d850` and the r1 candidate in the same 390 × 844 touch Chromium environment. In Auto layout, set Overall size and Dynamic size to 2X-Large and reopened the first marking. The script checks `scrollHeight <= clientHeight` and `lineHeight <= clientHeight`. Chromium reported equal scroll and client heights even on the clipped field, so the line-height bound is needed.
+
+| Check | Result |
+| --- | --- |
+| New clipping regression on the reviewed SHA | Fail, exit 1. The field reported scroll height 22, client height 22, and line height 48 px. |
+| New clipping and alignment checks on the r1 candidate | Pass. Both heights were 58 px around a 48 px line. The field’s top-left was (−0.012, 0.000) CSS px from the marking. A separate DPR 2 screenshot probe of the visible `p` found zero vertical ink shift and horizontal ink edges within 2 px. |
+| Original focus regression and keyboard checks | The updated script still fails at 12 px on the dispatch base. On the r1 candidate, the field computes to 16 px at both default scales, aligns within 0.02 px on both axes, and passes Enter commit and Escape cancel. |
+
+After orch-deslop, Astro check reported zero errors and zero warnings. The docs and PWA checks passed, along with all 349 tests. R1 logs are in `/tmp/chordee-0032-r1-proof.m5sNVQ/`. The reviewed-SHA failure is in `/tmp/chordee-0032-r1-base.lSjQ28/browser.log`.
 
 ## Known gotchas and follow-ups
 
