@@ -102,7 +102,7 @@ export function DynamicInput({ layout }: DynamicInputProps) {
       <div className="dynamic-input-wrapper flex flex-col">
         <input
           ref={inputRef}
-          className="dynamic-input-field h-6 w-20 rounded border border-input bg-background italic shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+          className="dynamic-input-field w-20 rounded border border-input bg-background italic shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
           style={{
             fontFamily: `${dynamicFont}, serif`,
             fontSize,
