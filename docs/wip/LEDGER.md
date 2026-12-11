@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0025 | Bracketed optional chord changes | changes-requested | child `node:delegated-task:command%3Amcp%3Aeb9dd617-a6bc-4d04-96fa-216b04ed1453%3Athread-send%3A0025-impl-r1-fix1` | codex/gpt-6.2-sol | `orch/0025-bracketed-optional-changes` | [#34](https://github.com/pepperhorn/chordee/pull/34) | T3 | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Return](https://github.com/pepperhorn/chordee/blob/92c0820e38963e21cb894c8c8df80af3776883b9/docs/handoffs/2026-12-11-0025-bracketed-optional-changes--codex-to-lead.md) | 2026-12-11 |
+| 0025 | Bracketed optional chord changes | in-review | review `node:delegated-task:command%3Amcp%3A922845ab-7df8-480e-b9b3-8f42dece9b81%3Adelegate-task%3A0025-review-r2` | codex/gpt-6.2-sol | `orch/0025-bracketed-optional-changes` | [#34](https://github.com/pepperhorn/chordee/pull/34) | T3 | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Return](https://github.com/pepperhorn/chordee/blob/8365501e2c6a13cc8343042826989aa4d2264549/docs/handoffs/2026-12-11-0025-bracketed-optional-changes--codex-to-lead.md) | 2026-12-11 |
 | 0033 | Oversized Auto bar overlaps chords (S40) | blocked | after 0025 merges (layout ownership), then spec as quick or normal | — | — | — | — | — | — | — | — | 2026-12-11 |
 
 ## Done / closed
@@ -103,6 +103,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-11 0025 fix returned at `8365501`: tiered optional row, symbols anchored to their own beat, 0.75× squeeze floor; dense regressions fail on `92c0820` and pass on the fix; 371 tests, 90 parity cases exact. Review r2 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-11 0025 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296024754) at `92c0820`: when space is tight, optional chords are drawn over the wrong bar and squeezed to as little as 0.21×. Lead decision, within the spec's "height, never width" rule: stack colliding symbols in extra tiers of the optional row, keep each one anchored to its own beat, and hold squeeze to at least 0.75×. Implementer resumed with dense-fixture tests required.
 - 2026-12-11 0025 returned done at `92c0820` (PR #34): optional groups in Full, Compact, print and PDF; 366 tests, browser checks, 90 parity cases; PDFs without groups byte-identical to main. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-11 0032 merged and closed: r2 approved at `6071b2c`, CI green, squashed as `8239005` per "merge anything green". Merged-main verify passed (349 tests). Reviewer note: the fixed `w-20` input width shows only a few characters at 48 px (non-blocking).
