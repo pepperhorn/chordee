@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import { useCompactLayout } from "./useCompactLayout"
 import { useChartLayout } from "@/lib/useChartLayout"
 import { useKeyboardNavigation } from "@/lib/useKeyboardNavigation"
 import { ChartSVG, chartHeaderMetrics } from "./ChartSVG"
@@ -75,11 +76,62 @@ function SectionBarActions({ name, top, zoom, count, onAdd, onRemove }: {
   )
 }
 
+function KeyboardNavigation({ layout }: { layout: LayoutResult | null }) {
+  useKeyboardNavigation(layout)
+  return null
+}
+
+function useViewScrollAnchor(
+  containerRef: React.RefObject<HTMLDivElement | null>,
+  spacerRef: React.RefObject<HTMLDivElement | null>,
+  layout: LayoutResult | null, zoom: number, headerH: number,
+) {
+  const pending = useRef<{ id: string; offset: number } | null>(null)
+  const restored = useRef<{ id: string; offset: number; scrollTop: number } | null>(null)
+  useLayoutEffect(() => useChartStore.subscribe((state, previous) => {
+    const container = containerRef.current
+    if (!container || !layout || state.ui.viewMode === previous.ui.viewMode) return
+    const prior = restored.current
+    if (prior && Math.abs(prior.scrollTop - container.scrollTop) < 1 &&
+      layout.lines.some(({ elements }) => elements.some((el) => el.type === "bar" && el.measureId === prior.id))) {
+      pending.current = prior
+      return
+    }
+    const top = container.scrollTop
+    const line = top > 0 && layout.lines.findLast(({ y, elements }) =>
+      (headerH + y) * zoom <= top + 0.5 && elements.some((item) => item.type === "bar"))
+    const bar = line && line.elements.find((item) => item.type === "bar")
+    pending.current = line && bar ? { id: bar.measureId, offset: top - (headerH + line.y) * zoom } : null
+  }), [containerRef, layout, zoom, headerH])
+
+  useLayoutEffect(() => {
+    const anchor = pending.current
+    const container = containerRef.current
+    const spacer = spacerRef.current
+    if (!layout || !container || !spacer) return
+    if (!anchor) {
+      if (container.scrollTop === 0) spacer.style.height = "0px"
+      return
+    }
+    const line = layout.lines.find(({ elements }) =>
+      elements.some((bar) => bar.type === "bar" && bar.measureId === anchor.id))
+    pending.current = null
+    if (!line) return
+    const top = (headerH + line.y) * zoom + Math.min(anchor.offset, line.height * zoom - 1)
+    spacer.style.height = "0px"
+    spacer.style.height = `${Math.ceil(Math.max(0, top + container.clientHeight - spacer.offsetTop))}px`
+    container.scrollTop = top
+    restored.current = { ...anchor, scrollTop: container.scrollTop }
+  }, [containerRef, spacerRef, layout, zoom, headerH])
+}
+
 export function ChartContainer() {
   const [containerWidth, setContainerWidth] = useState(0)
   const containerRef = useRef<HTMLDivElement>(null)
+  const spacerRef = useRef<HTMLDivElement>(null)
   const [brandTagline] = useState(() => pickBrandTagline())
   const [aboutOpen, setAboutOpen] = useState(false)
+  const compact = useChartStore((s) => s.ui.viewMode === "compact")
   const zoom = useChartStore((s) => s.ui.zoom)
   const theme = useChartStore((s) => s.ui.theme)
   const activeInput = useChartStore((s) => s.ui.activeInput)
@@ -111,13 +163,16 @@ export function ChartContainer() {
     () => scoreLayout && !readOnly ? reserveBarActionRows(scoreLayout, zoom / 100) : null,
     [scoreLayout, readOnly, zoom],
   )
-  const layout = editorLayout?.layout ?? scoreLayout
+  const fullLayout = editorLayout?.layout ?? scoreLayout
+  const compactLayout = useCompactLayout(containerWidth, compact)
+  const layout = compact ? compactLayout : fullLayout
   const { headerH } = chartHeaderMetrics(chart.meta, fontConfig)
+  useViewScrollAnchor(containerRef, spacerRef, layout, compact ? 1 : zoom / 100, headerH)
 
   // The dock can resize the score after selection (auto-open, disclosures, menu).
   useLayoutEffect(() => {
     const container = containerRef.current
-    if (!container || !selection?.slotId) return
+    if (compact || !container || !selection?.slotId) return
     const revealSelection = () => {
       if (!window.matchMedia("(width < 48rem)").matches) return
       const selected = container.querySelector(".slot-group--selected .slot-hit-area")
@@ -131,10 +186,7 @@ export function ChartContainer() {
     const observer = new ResizeObserver(revealSelection)
     observer.observe(container)
     return () => observer.disconnect()
-  }, [layout, selection?.slotId])
-
-  // Keyboard navigation operates on the position map
-  useKeyboardNavigation(layout)
+  }, [compact, layout, selection?.slotId])
 
   // Find anchor position for time sig picker
   const pickerAnchor = (() => {
@@ -152,17 +204,18 @@ export function ChartContainer() {
       <div
         ref={containerRef}
         className="chart-container relative flex-1 overflow-auto"
-        data-zoom={zoom}
-        style={{ minHeight: 0 }}
+        data-zoom={compact ? 100 : zoom}
+        style={{ minHeight: 0, overflowAnchor: compact ? "none" : undefined }}
       >
         <div
-          className="chart-zoom-wrapper relative origin-top-left"
+          className={`chart-zoom-wrapper relative origin-top-left ${compact ? "hidden print:block" : ""}`}
           style={{ width: svgWidth, transform: `scale(${zoom / 100})` }}
         >
-          {layout && svgWidth > 0 && (
+          {fullLayout && svgWidth > 0 && (
             <>
-              <ChartSVG layout={layout} containerWidth={svgWidth} keyboardTarget />
-              {editorLayout && chart.sections.map((section, index) => {
+              <ChartSVG layout={fullLayout} containerWidth={svgWidth} keyboardTarget={!compact} />
+              {!compact && <KeyboardNavigation layout={fullLayout} />}
+              {!compact && editorLayout && chart.sections.map((section, index) => {
                 const y = editorLayout.actionRows.get(section.id)
                 const lastBar = section.measures.at(-1)
                 if (y === undefined || !lastBar) return null
@@ -179,9 +232,9 @@ export function ChartContainer() {
                   />
                 )
               })}
-              <ChordInput layout={layout} />
-              <DynamicInput layout={layout} />
-              {activeInput === "timesig" && selection?.sectionId && pickerAnchor && (
+              {!compact && <ChordInput layout={fullLayout} />}
+              {!compact && <DynamicInput layout={fullLayout} />}
+              {!compact && activeInput === "timesig" && selection?.sectionId && pickerAnchor && (
                 <TimeSigPicker
                   sectionId={selection.sectionId}
                   onClose={() => setActiveInput("none")}
@@ -189,7 +242,7 @@ export function ChartContainer() {
                   anchorY={pickerAnchor.y}
                 />
               )}
-              {activeInput === "keysig" && pickerAnchor && (
+              {!compact && activeInput === "keysig" && pickerAnchor && (
                 <KeySigPicker
                   onClose={() => setActiveInput("none")}
                   anchorX={pickerAnchor.x}
@@ -199,6 +252,12 @@ export function ChartContainer() {
             </>
           )}
         </div>
+        {compactLayout && (
+          <div className="chart-screen-compact print:hidden">
+            <ChartSVG layout={compactLayout} containerWidth={containerWidth} />
+          </div>
+        )}
+        <div ref={spacerRef} className="chart-scroll-spacer print:hidden" aria-hidden="true" />
         {getPaperOverlayStyle(paperTexture) && (
           <div
             className="paper-overlay"
@@ -259,7 +318,7 @@ export function ChartContainer() {
       </div>
 
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-      <EndingPickerHost />
+      {!compact && <EndingPickerHost />}
     </div>
   )
 }

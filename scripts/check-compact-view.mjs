@@ -1,0 +1,420 @@
+// Build with npm run check:docs. Set CHORDEE_BROWSER_MODULES as in check-editor-browser.md.
+import assert from "node:assert/strict"
+import { spawn } from "node:child_process"
+import { createHash } from "node:crypto"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { join } from "node:path"
+import { browserScript, layoutSource, runner } from "./layout-parity/chromium.mjs"
+
+const port = Number(process.env.CHORDEE_BROWSER_PORT ?? 5470)
+const origin = `http://localhost:${port}`
+const proof = process.env.CHORDEE_BROWSER_PROOF ?? "/tmp/chordee-compact-proof"
+const { chromium } = runner("./playwright")
+const code = await browserScript(layoutSource("compact.ts").pathname, "compactProof")
+const button = (scope, name) => scope.getByRole("button", { name, exact: true })
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex")
+
+async function startServer() {
+  const server = spawn(process.execPath, ["scripts/check-editor-browser.mjs", "--serve"], {
+    env: { ...process.env, CHORDEE_BROWSER_PORT: String(port) },
+    stdio: ["ignore", "pipe", "inherit"],
+  })
+  try {
+    await new Promise((resolve, reject) => {
+      server.once("error", reject)
+      server.once("exit", (status) => reject(new Error(`Preview server exited: ${status}`)))
+      server.stdout.once("data", resolve)
+    })
+    return server
+  } catch (error) {
+    server.kill()
+    throw error
+  }
+}
+
+async function newContext(browser, width, wake, fixture) {
+  const mobile = width < 768
+  const context = await browser.newContext({
+    viewport: { width, height: mobile ? 844 : 800 },
+    bypassCSP: !!fixture, deviceScaleFactor: 2, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block",
+  })
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin === origin) return route.continue()
+    if (fixture && url.origin === "https://apps.pepperhorn.com" && url.pathname === "/items/shortcoder") {
+      const headers = { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, OPTIONS" }
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers })
+      if (route.request().method() === "GET") return route.fulfill({
+        headers, json: { data: [{ id: "fixture", code: "readonly", visibility_at_create: "public", anonymous_payload: fixture }] },
+      })
+    }
+    return route.abort()
+  })
+  await context.addInitScript((mode) => {
+    window.wakeEvents = []
+    let visibility = "visible"
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visibility })
+    window.setTestVisibility = (value) => {
+      visibility = value
+      document.dispatchEvent(new Event("visibilitychange"))
+    }
+    Object.defineProperty(navigator, "wakeLock", { configurable: true, value: mode === "missing" ? undefined : {
+      async request(type) {
+        window.wakeEvents.push(type)
+        if (mode === "rejecting") throw new Error("Wake lock denied by fixture")
+        return { released: false, async release() {
+          this.released = true
+          window.wakeEvents.push("release")
+        } }
+      },
+    } })
+  }, wake)
+  return context
+}
+
+async function load(page, path = "/", title = "Autumn Leaves") {
+  await page.goto(origin + path)
+  await page.getByRole("img", { name: `Chord chart: ${title}`, exact: true }).waitFor()
+  await page.evaluate(() => document.fonts.ready)
+}
+
+async function toggle(page, mode) {
+  await button(page, mode).click()
+  await page.waitForFunction((compact) =>
+    document.querySelector("#chart-area")?.classList.contains("chart--compact") === compact, mode === "Compact")
+}
+
+async function loadFixture(page, chart) {
+  const menu = button(page, "Editor menu")
+  const mobile = await menu.isVisible()
+  if (mobile) await menu.click()
+  const choose = page.waitForEvent("filechooser")
+  await button(page, "Import").click()
+  await (await choose).setFiles({
+    name: "fixture.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(chart)),
+  })
+  await page.getByRole("img", { name: `Chord chart: ${chart.meta.title}`, exact: true }).waitFor()
+  if (mobile) await menu.click()
+}
+
+async function exportedJson(page) {
+  await button(page, "Editor menu").click()
+  const event = page.waitForEvent("download")
+  await button(page, "Export JSON").click()
+  const path = await (await event).path()
+  const chart = JSON.parse(await readFile(path, "utf8"))
+  const canUndo = await button(page, "Undo").isEnabled()
+  await button(page, "Editor menu").click()
+  return { chart, canUndo }
+}
+
+async function exportedPdf(page, file, mobileFull) {
+  if (mobileFull) await button(page, "Editor menu").click()
+  await button(page, "Export PDF").click()
+  const dialog = page.getByRole("dialog", { name: "Export PDF" })
+  await dialog.locator(".preview-page-badge").first().waitFor()
+  const event = page.waitForEvent("download")
+  await button(dialog, "Download PDF").click()
+  await (await event).saveAs(file)
+  return readFile(file)
+}
+
+async function textInkHeight(locator) {
+  return locator.evaluate((el) => {
+    return el.getBBox().height * el.getScreenCTM().d
+  })
+}
+
+async function chordGaps(page) {
+  return page.locator(".bar-compact").evaluateAll((bars) => {
+    const ctx = document.createElement("canvas").getContext("2d")
+    const textInk = (node) => {
+      const style = getComputedStyle(node)
+      ctx.font = `${style.fontSize} ${style.fontFamily}`
+      const m = ctx.measureText(node.textContent)
+      return { x: +node.getAttribute("x") - m.actualBoundingBoxLeft,
+        right: +node.getAttribute("x") + m.actualBoundingBoxRight,
+        top: +node.getAttribute("y") - m.actualBoundingBoxAscent,
+        bottom: +node.getAttribute("y") + m.actualBoundingBoxDescent }
+    }
+    return bars.flatMap((bar) => [...bar.querySelectorAll(".chord-symbol-compact")].map((chord) => {
+      const parts = [...chord.querySelectorAll("text")]
+      const suffix = parts.filter((part) => part.classList.contains("chord-suffix-compact"))
+      const accidental = parts.find((part) => part.classList.contains("chord-accidental-compact"))
+      const digits = suffix.flatMap((part, i) => {
+        if (i === 0 || !/^\d/.test(part.textContent)) return []
+        return [textInk(part).x - textInk(suffix[i - 1]).right]
+      })
+      const box = chord.getBBox()
+      const x = chord.transform.baseVal.getItem(0).matrix.e
+      const next = chord.nextElementSibling?.classList.contains("chord-symbol-compact") ? chord.nextElementSibling : null
+      return {
+        chord: chord.getAttribute("data-chord"), digits,
+        accidental: accidental && suffix.length ? Math.min(...suffix.map((part) => textInk(part).top)) - textInk(accidental).bottom : null,
+        start: x + box.x,
+        right: x + box.x + box.width,
+        nextX: next && next.transform.baseVal.getItem(0).matrix.e + next.getBBox().x,
+        barEnd: +bar.querySelectorAll(":scope > .barline text")[1].getAttribute("x"),
+      }
+    }))
+  })
+}
+
+async function rhythmGaps(page) {
+  return page.locator(".bar-compact").evaluateAll((bars) => {
+    const ctx = document.createElement("canvas").getContext("2d")
+    const bounds = (nodes) => {
+      const xs = [], ys = []
+      for (const node of nodes) {
+        const matrix = node.getScreenCTM()
+        const style = getComputedStyle(node)
+        let { x, y, width, height } = node.getBBox()
+        if (node.tagName === "text") {
+          ctx.font = `${style.fontSize} ${style.fontFamily}`
+          ctx.textAlign = style.textAnchor === "middle" ? "center" : "left"
+          const ink = ctx.measureText(node.textContent)
+          x = +node.getAttribute("x") - ink.actualBoundingBoxLeft
+          y = +node.getAttribute("y") - ink.actualBoundingBoxAscent
+          width = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight
+          height = ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent
+        } else if (style.stroke !== "none") {
+          const half = parseFloat(style.strokeWidth) / 2
+          x -= half
+          y -= half
+          width += 2 * half
+          height += 2 * half
+        }
+        xs.push(x * matrix.a + matrix.e, (x + width) * matrix.a + matrix.e)
+        ys.push(y * matrix.d + matrix.f, (y + height) * matrix.d + matrix.f)
+      }
+      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
+    }
+    return bars.map((bar) => {
+      const events = [...bar.querySelectorAll(".rhythm-event-compact, .beamed-slash-note")]
+        .map((event) => ({ kind: event.querySelector(".slash-flag") ? "flag" : event.querySelector(".slot-rest-symbol") ? "rest" : "note",
+          ...bounds(event.querySelectorAll("line,path,text,circle")) }))
+        .sort((a, b) => a.left - b.left)
+      const stems = bar.querySelectorAll(".slash-stem, .beamed-slash-stem, .slash-flag, .beamed-slash-beam")
+      const chords = bar.querySelectorAll(".chord-symbol-compact text")
+      return { events: events.map(({ kind }) => kind), gaps: events.slice(1).map((item, i) => item.left - events[i].right),
+        vertical: stems.length && chords.length ? bounds(stems).top - bounds(chords).bottom : null,
+        lyricClear: bar.querySelector(".lyric-compact") && events.length
+          ? bounds(bar.querySelectorAll(".lyric-compact")).top - Math.max(...events.map(({ bottom }) => bottom))
+          : null }
+    })
+  })
+}
+
+await mkdir(proof, { recursive: true })
+const server = process.argv.includes("--serve") ? await startServer() : undefined
+const browser = await chromium.launch()
+const results = { chromium: browser.version(), viewports: [] }
+try {
+  const source = await newContext(browser, 390, "present")
+  const sourcePage = await source.newPage()
+  await load(sourcePage)
+  await sourcePage.addScriptTag({ content: code })
+  const fixtures = await sourcePage.evaluate(() => Object.fromEntries(
+    ["fineRomanceFixture", "longCompactChordsFixture", "compactRhythmFixture", "timeChangeFixture"]
+      .map((name) => [name, window.compactProof[name]()])))
+  const session = await source.newCDPSession(sourcePage)
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 })
+  const durations = await sourcePage.evaluate(() => window.compactProof.timing(12))
+  const sorted = [...durations].sort((a, b) => a - b)
+  const median = (sorted[5] + sorted[6]) / 2
+  results.timing = { rate: 4, bars: 64, durations, median }
+  assert.ok(median < 100, `64-bar median: ${median} ms`)
+  await source.close()
+
+  for (const width of [360, 390, 430]) {
+    const context = await newContext(browser, width, "present")
+    const page = await context.newPage()
+    await load(page)
+    assert.equal(await button(page, "Full").getAttribute("aria-pressed"), "true")
+    await loadFixture(page, fixtures.fineRomanceFixture)
+    const full = await textInkHeight(page.locator('#chart-area .chord-symbol[data-chord="Eb6"]').first())
+    await page.screenshot({ path: join(proof, `romance-full-${width}.png`) })
+    await toggle(page, "Compact")
+    await page.screenshot({ path: join(proof, `romance-compact-${width}.png`) })
+    const bars = await page.locator(".system-compact").evaluateAll((lines) =>
+      lines.map((line) => line.querySelectorAll(".bar-compact").length))
+    assert.deepEqual(bars, Array(8).fill(4))
+    assert.equal(await page.locator(".chart--compact .rhythm-lane-compact").count(), 0)
+    assert.equal(await page.locator(".chart--compact .key-stub-compact .key-sig-accidental").count(), 3)
+    assert.equal(await page.locator(".chart--compact .key-stub-compact .clef-glyph").count(), 1)
+    assert.equal(await page.locator(".chart--compact .clef-staff-line").count(), 5)
+    assert.equal(await button(page, "Lyrics").count(), 0)
+    const compact = await textInkHeight(page.locator('.chord-symbol-compact[data-chord="Eb6"] .chord-root-compact').first())
+    assert.ok(compact / full >= 1.5)
+    results.viewports.push({ width, bars, rootHeight: { full, compact, ratio: compact / full } })
+    await context.close()
+  }
+
+  const desktop = await newContext(browser, 1280, "missing")
+  const desktopPage = await desktop.newPage()
+  await load(desktopPage)
+  assert.equal(await button(desktopPage, "Full").getAttribute("aria-pressed"), "true")
+  await desktop.close()
+  results.freshDesktop = 1280
+
+  const context = await newContext(browser, 360, "present")
+  const page = await context.newPage()
+  await load(page)
+  await loadFixture(page, fixtures.longCompactChordsFixture)
+  await toggle(page, "Compact")
+  const longLines = await page.locator(".system-compact").evaluateAll((lines) =>
+    lines.map((line) => line.querySelectorAll(".bar-compact").length))
+  assert.deepEqual(longLines, [2, 2])
+  const longGaps = await chordGaps(page)
+  await page.screenshot({ path: join(proof, "long-chords-360.png") })
+  assert.ok(longGaps.every(({ start, right, nextX, barEnd }) => start >= 0 && right < barEnd && (nextX === null || right < nextX)), JSON.stringify(longGaps))
+  assert.equal(await page.locator(".chord-root-compact").first().evaluate((el) => getComputedStyle(el).fontSize), "29px")
+  results.long = { longLines, longGaps }
+
+  await toggle(page, "Full")
+  await loadFixture(page, fixtures.timeChangeFixture)
+  await toggle(page, "Compact")
+  const changed = fixtures.timeChangeFixture.sections[1].measures[2].id
+  assert.equal(await page.locator(`.bar-compact[data-measure-id="${changed}"] [data-time-sig="3/4"]`).count(), 1)
+  assert.equal(await page.locator(".key-stub-compact").count(), 1)
+  results.timeChange = { measureId: changed, signature: "3/4" }
+
+  await toggle(page, "Full")
+  await loadFixture(page, fixtures.compactRhythmFixture)
+  await toggle(page, "Compact")
+  await page.screenshot({ path: join(proof, "rhythm-360.png") })
+  const rhythm = await rhythmGaps(page)
+  assert.ok(rhythm[0].events.includes("flag") && rhythm[0].vertical >= 4, JSON.stringify(rhythm[0]))
+  assert.ok(rhythm[0].gaps.every((gap) => gap >= 4), JSON.stringify(rhythm[0]))
+  assert.ok(rhythm[1].gaps.every((gap) => gap >= 4) && rhythm[1].vertical >= 4, JSON.stringify(rhythm[1]))
+  assert.ok(rhythm[2].vertical >= 4, JSON.stringify(rhythm[2]))
+  const anticipation = page.locator(".bar-compact").nth(2)
+  assert.equal(await anticipation.locator(".slash-articulation--marcato").count(), 1)
+  assert.equal(await anticipation.locator(".beamed-slash-articulation--accent").count(), 1)
+  assert.equal(await anticipation.locator("text.slash-notehead").count(), 1)
+  assert.ok(await anticipation.locator(".beamed-slash-beam").count() > 0)
+  assert.ok(await page.locator(".chart--compact .slash-tie-arc").count() > 0)
+  assert.equal(await page.locator(".bar-compact").nth(3).locator(".slash-notehead").count(), 4)
+  assert.equal(await page.locator(".bar-compact").last().locator(".rhythm-lane-compact").count(), 0)
+  results.rhythm = rhythm
+
+  assert.equal(await page.locator(".lyric-compact").count(), 0)
+  await button(page, "Lyrics").click()
+  const lyric = page.locator(".lyric-compact", { hasText: "Cold and clear" })
+  await lyric.waitFor()
+  const lyricClear = (await rhythmGaps(page))[0].lyricClear
+  assert.ok(lyricClear >= 0, `lyric gap ${lyricClear}`)
+  await page.screenshot({ path: join(proof, "lyrics-360.png") })
+  await page.reload()
+  await page.locator(".chart--compact").waitFor()
+  await toggle(page, "Full")
+  await loadFixture(page, fixtures.compactRhythmFixture)
+  await toggle(page, "Compact")
+  assert.equal(await button(page, "Lyrics").getAttribute("aria-pressed"), "true")
+  await lyric.waitFor()
+  results.lyrics = { afterReload: true, gap: lyricClear }
+
+  await toggle(page, "Full")
+  const romance = fixtures.fineRomanceFixture
+  const beforeStyle = structuredClone(romance)
+  beforeStyle.sections[0].measures[2].beats[0].slots[0].chord.quality = "min7"
+  await loadFixture(page, beforeStyle)
+  await page.clock.setFixedTime(new Date("2026-12-11T00:00:00Z"))
+  const before = await exportedJson(page)
+  await toggle(page, "Compact")
+  const compactLabels = ["Fm7", "E°7", "AbΔ7", "Aø7"]
+  const stockLabels = ["Fm7", "Edim7", "Abmaj7", "Am7b5"]
+  const style = page.getByRole("combobox", { name: "Chord symbols" })
+  await style.selectOption("stock")
+  for (const name of stockLabels) assert.ok(await page.locator(`.chord-symbol-compact[data-chord="${name}"]`).count() > 0)
+  await style.selectOption("compact")
+  for (const name of compactLabels) assert.ok(await page.locator(`.chord-symbol-compact[data-chord="${name}"]`).count() > 0)
+  const gaps = (await chordGaps(page)).filter(({ chord }) => compactLabels.includes(chord))
+  assert.ok(gaps.every(({ digits, accidental }) => digits.length && digits.every((gap) => gap >= 1.9) &&
+    (accidental === null || accidental >= 2)), JSON.stringify(gaps))
+  assert.equal(await page.locator(".chart--compact .slot-hit-area, .section-bar-actions, .mobile-keyboard").count(), 0)
+  await page.locator(".chord-symbol-compact").first().tap()
+  assert.equal(await page.locator(".chart--compact .slot-group--selected, .mobile-keyboard, .chord-input").count(), 0)
+  await toggle(page, "Full")
+  const after = await exportedJson(page)
+  assert.deepEqual(after, before)
+  results.controls = { chartAndUndoUnchanged: true, labels: { compactLabels, stockLabels }, gaps }
+
+  const anchored = beforeStyle.sections[2].measures[0].id
+  const fullBar = page.locator(`#chart-area .bar-group[data-measure-id="${anchored}"]`)
+  await fullBar.evaluate((el) => {
+    const frame = el.closest(".chart-container")
+    frame.scrollTop = el.closest(".chart-line").getCTM().f + 2
+  })
+  await fullBar.locator(".slot-hit-area").first().tap()
+  const field = page.getByRole("textbox", { name: "Type chord", exact: true })
+  await field.fill("G7")
+  await field.press("Enter")
+  await fullBar.locator('[data-chord="G7"]').waitFor()
+  const beforeAnchor = await fullBar.evaluate((el) => {
+    const frame = el.closest(".chart-container")
+    const top = el.closest(".chart-line").getCTM().f
+    frame.scrollTop = top + 2
+    return { top, scrollTop: frame.scrollTop, height: frame.clientHeight, scrollHeight: frame.scrollHeight }
+  })
+  await toggle(page, "Compact")
+  const newBar = page.locator(`.chart--compact [data-measure-id="${anchored}"]`)
+  await newBar.locator('[data-chord="G7"]').waitFor()
+  const afterAnchor = await newBar.evaluate((el) => {
+    const frame = el.closest(".chart-container")
+    const top = el.closest(".chart-line").getCTM().f
+    return { top, scrollTop: frame.scrollTop, height: frame.clientHeight, scrollHeight: frame.scrollHeight,
+      spacer: frame.querySelector(".chart-scroll-spacer").style.height }
+  })
+  const anchorOffset = afterAnchor.scrollTop - afterAnchor.top
+  results.edit = { measureId: anchored, chord: "G7", beforeAnchor, afterAnchor, anchorOffset }
+  assert.ok(anchorOffset >= 0 && anchorOffset < 4, `Anchor offset: ${JSON.stringify(results.edit)}`)
+  await page.screenshot({ path: join(proof, "anchored-edit-360.png") })
+  await toggle(page, "Full")
+  const returnedOffset = await fullBar.evaluate((el) => el.closest(".chart-container").scrollTop - el.closest(".chart-line").getCTM().f)
+  assert.ok(returnedOffset >= 0 && returnedOffset < 4, `Full return anchor offset: ${returnedOffset}`)
+  results.edit.returnedOffset = returnedOffset
+  assert.ok(await fullBar.locator('[data-chord="G7"]').count() > 0)
+  await context.close()
+
+  const pdfContext = await newContext(browser, 390, "present")
+  const pdfPage = await pdfContext.newPage()
+  await load(pdfPage)
+  await pdfPage.clock.setFixedTime(new Date("2026-12-11T00:00:00Z"))
+  const fullPdf = await exportedPdf(pdfPage, join(proof, "full.pdf"), true)
+  await toggle(pdfPage, "Compact")
+  await pdfPage.emulateMedia({ media: "print" })
+  assert.equal(await pdfPage.locator(".chart--compact").isVisible(), false)
+  assert.equal(await pdfPage.locator(".chart-zoom-wrapper .chart-svg").isVisible(), true)
+  await pdfPage.emulateMedia({ media: "screen" })
+  const compactPdf = await exportedPdf(pdfPage, join(proof, "compact.pdf"), false)
+  assert.deepEqual(compactPdf, fullPdf)
+  results.pdf = { bytes: fullPdf.length, sha256: hash(fullPdf), identical: true, fixedClock: true }
+  await pdfContext.close()
+
+  for (const mode of ["present", "missing", "rejecting"]) {
+    const wakeContext = await newContext(browser, 390, mode, fixtures.fineRomanceFixture)
+    const wakePage = await wakeContext.newPage()
+    const errors = []
+    wakePage.on("pageerror", (error) => errors.push(error.message))
+    wakePage.on("console", (message) => { if (message.type() === "error" && message.text().includes("Wake lock")) errors.push(message.text()) })
+    await load(wakePage, "/c/readonly", "A Fine Romance")
+    assert.equal(await button(wakePage, "Full").getAttribute("aria-pressed"), "true")
+    await toggle(wakePage, "Compact")
+    assert.ok(await wakePage.getByRole("status").filter({ hasText: "Viewing a shared chart" }).isVisible())
+    assert.equal(await wakePage.locator(".bar-compact").count(), 32)
+    await wakePage.evaluate(() => { window.setTestVisibility("hidden"); window.setTestVisibility("visible") })
+    await toggle(wakePage, "Full")
+    const events = await wakePage.evaluate(() => window.wakeEvents)
+    assert.deepEqual(events, mode === "present" ? ["screen", "release", "screen", "release"] :
+      mode === "rejecting" ? ["screen", "screen"] : [])
+    assert.deepEqual(errors, [])
+    ;(results.wake ??= {})[mode] = events
+    await wakeContext.close()
+  }
+} finally {
+  await writeFile(join(proof, "evidence.json"), JSON.stringify(results, null, 2) + "\n")
+  await browser.close()
+  server?.kill()
+}
+console.log(JSON.stringify(results, null, 2))

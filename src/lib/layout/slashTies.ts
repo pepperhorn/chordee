@@ -39,7 +39,7 @@ function* beatAnchors(bar: LayoutBar, beat: LayoutBar["beats"][number]) {
     const division = slash?.rhythm?.duration ?? (legacy ? "quarter" : beat.division)
     const singleUnrenderedBeam = !mixed && beat.slots.length === 1 && isBeamedDivision(division)
     const anchor = slash && !slash.rest && !singleUnrenderedBeam
-      ? { x: bar.x + beat.x + slot.x + slot.width / 2, division }
+      ? { x: bar.x + beat.x + (slash.compactX ?? (slot.x + slot.width / 2)), division }
       : undefined
     yield { slash, anchor }
   }

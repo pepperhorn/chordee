@@ -1,3 +1,4 @@
+import type { CompactChordStyle } from "./chordCompact"
 import { create } from "zustand"
 import { subscribeWithSelector } from "zustand/middleware"
 import type {
@@ -61,7 +62,39 @@ export type MetaField =
   | "footerText"
   | "style"
 
-export interface EditorUIState {
+export type ChartViewMode = "full" | "compact"
+
+interface ViewPreferences {
+  viewMode: ChartViewMode
+  compactChordStyle: CompactChordStyle
+  compactLyrics: boolean
+}
+
+const VIEW_PREFERENCES_KEY = "chordee.view-preferences"
+
+export function loadViewPreferences(): ViewPreferences {
+  const defaults: ViewPreferences = { viewMode: "full", compactChordStyle: "compact", compactLyrics: false }
+  try {
+    const stored = JSON.parse(localStorage.getItem(VIEW_PREFERENCES_KEY) ?? "null")
+    return {
+      viewMode: stored?.viewMode === "compact" ? "compact" : "full",
+      compactChordStyle: stored?.compactChordStyle === "stock" ? "stock" : "compact",
+      compactLyrics: stored?.compactLyrics === true,
+    }
+  } catch {
+    return defaults
+  }
+}
+
+function saveViewPreferences({ viewMode, compactChordStyle, compactLyrics }: ViewPreferences) {
+  try {
+    localStorage.setItem(VIEW_PREFERENCES_KEY, JSON.stringify({ viewMode, compactChordStyle, compactLyrics }))
+  } catch {
+    // Storage may be unavailable. The view still works for this session.
+  }
+}
+
+export interface EditorUIState extends ViewPreferences {
   selection: Selection | null
   isPlaying: boolean
   zoom: number
@@ -205,6 +238,9 @@ export interface ChartState {
   setSelection: (selection: Selection | null) => void
 
   // UI
+  setViewMode: (viewMode: ChartViewMode) => void
+  setCompactChordStyle: (compactChordStyle: CompactChordStyle) => void
+  setCompactLyrics: (compactLyrics: boolean) => void
   setZoom: (zoom: number) => void
   toggleShowSlashes: () => void
   toggleShowDynamics: () => void
@@ -314,7 +350,8 @@ function regroupRange(
 export const useChartStore = create<ChartState>()(
   subscribeWithSelector((set, get) => {
     function canEditDocument() {
-      return !get().ui.readOnly
+      const { readOnly, viewMode } = get().ui
+      return !readOnly && viewMode !== "compact"
     }
 
     // Commit `newChart` as the new current state. Invariant:
@@ -401,6 +438,7 @@ export const useChartStore = create<ChartState>()(
     return {
       chart: SAMPLE_CHART,
       ui: {
+        ...loadViewPreferences(),
         selection: null,
         isPlaying: false,
         zoom: 100,
@@ -804,6 +842,26 @@ export const useChartStore = create<ChartState>()(
 
       // ── UI ───────────────────────────────────────────────────
 
+      setViewMode: (viewMode) => {
+        const state = get()
+        if (viewMode === state.ui.viewMode) return
+        const ui: EditorUIState = {
+          ...state.ui, viewMode, selection: null, activeInput: "none",
+          focusField: null, endingPicker: null, activePluginPanel: null,
+        }
+        set({ ui })
+        saveViewPreferences(ui)
+      },
+      setCompactChordStyle: (compactChordStyle) => {
+        const ui = { ...get().ui, compactChordStyle }
+        set({ ui })
+        saveViewPreferences(ui)
+      },
+      setCompactLyrics: (compactLyrics) => {
+        const ui = { ...get().ui, compactLyrics }
+        set({ ui })
+        saveViewPreferences(ui)
+      },
       setZoom: (zoom) => set((s) => ({ ui: { ...s.ui, zoom: Math.max(50, Math.min(200, zoom)) } })),
       toggleShowSlashes: () => set((s) => ({ ui: { ...s.ui, showSlashes: !s.ui.showSlashes } })),
       toggleShowDynamics: () => set((s) => ({ ui: { ...s.ui, showDynamics: !s.ui.showDynamics } })),

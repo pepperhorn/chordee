@@ -1,4 +1,4 @@
-import { SMUFL_FONTS, smuflChar, type SmuflFontName, type SmuflGlyphName } from "@/lib/glyphs/registry"
+import { SMUFL_FONTS, smuflChar, type SmuflFontName, type SmuflGlyphName } from "../glyphs/registry"
 
 export function longSlashGlyph(division: string) {
   if (division === "whole") return "noteheadSlashWhiteWhole"
@@ -21,3 +21,18 @@ export function rhythmGlyph(font: SmuflFontName, name: SmuflGlyphName, size: num
 
 export const LONG_SLASH_SIZE = 24
 export const PLAIN_SLASH_WIDTH = 8
+
+export function beamLevels(division: string): number {
+  switch (division) {
+    case "eighth":
+    case "eighthTriplet": return 1
+    case "sixteenth":
+    case "sixteenthTriplet": return 2
+    case "thirtySecond": return 3
+    default: return 0
+  }
+}
+
+export function beamFlag(levels: number, isUp: boolean) {
+  return String.fromCodePoint(0xE240 + 2 * (levels - 1) + (isUp ? 0 : 1))
+}

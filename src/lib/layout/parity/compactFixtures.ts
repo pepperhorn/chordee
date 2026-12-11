@@ -1,4 +1,4 @@
-import { createEmptyChart, createMeasure, createSection } from "../../utils"
+import { createBeat, createEmptyChart, createMeasure, createSection } from "../../utils"
 import type { Chord } from "../../schema"
 
 const romanceA: Chord[][] = [
@@ -28,5 +28,72 @@ export function fineRomanceFixture() {
     })
     return section
   })
+  return chart
+}
+
+export function compactRhythmFixture() {
+  const chart = createEmptyChart()
+  chart.meta.title = "Compact rhythm"
+  const section = chart.sections[0]
+  const [flag, stop, anticipation, receiver] = section.measures
+  flag.beats[0].slots[0].chord = { root: "C", quality: "maj7" }
+  flag.beats[1] = createBeat("eighth")
+  flag.beats[1].slots[0].slash.rest = true
+  flag.beats[2].slots[0].slash.rest = true
+  flag.beats[3].slots[0].slash.rest = true
+  flag.beats[0].lyrics = "Cold and clear"
+
+  stop.beats[0].slots[0].chord = { root: "F", quality: "min7" }
+  stop.beats[0].slots[0].slash = { ...stop.beats[0].slots[0].slash, stem: true, articulation: "marcato" }
+  stop.beats[1].slots[0].slash.rest = true
+  stop.beats[2] = createBeat("half")
+  stop.beats[2].slots[0].slash.rest = true
+
+  anticipation.timeSignature = { beats: 5, beatUnit: 4 }
+  anticipation.beats[0].slots[0].chord = { root: "Bb", quality: "dom7" }
+  anticipation.beats[0].slots[0].slash = { ...anticipation.beats[0].slots[0].slash, stem: true, articulation: "marcato" }
+  anticipation.beats[1].slots[0].slash.rest = true
+  anticipation.beats[2] = createBeat("half")
+  anticipation.beats.push(createBeat("eighth"))
+  anticipation.beats[4].slots[1].slash = {
+    ...anticipation.beats[4].slots[1].slash, articulation: "accent", tied: true,
+  }
+  receiver.timeSignature = { beats: 4, beatUnit: 4 }
+  section.measures.push(createMeasure(), createMeasure())
+  chart.sections.push(createSection("Plain"))
+  return chart
+}
+
+export function longCompactChordsFixture() {
+  const chart = createEmptyChart()
+  chart.meta.title = "Compact long chords"
+  const [one, two, three, four] = chart.sections[0].measures
+  one.beats[0].slots[0].chord = { root: "F#", quality: "hdim7", bass: "C" }
+  two.beats[0].slots[0].chord = { root: "Bb", quality: "dom7", extensions: ["#9", "b13"] }
+  three.beats.forEach((beat, i) => {
+    beat.slots[0].chord = { root: ["F#", "D", "Bb", "Ab"][i], quality: ["dim7", "min7", "dom7", "maj7"][i] }
+  })
+  four.beats[0].slots[0].chord = { root: "Eb", quality: "6" }
+  return chart
+}
+
+export function timeChangeFixture() {
+  const chart = fineRomanceFixture()
+  chart.meta.title = "Compact time change"
+  const bar = chart.sections[1].measures[2]
+  bar.timeSignature = { beats: 3, beatUnit: 4 }
+  bar.beats.pop()
+  return chart
+}
+
+export function timingFixture() {
+  const chart = fineRomanceFixture()
+  for (const section of chart.sections) {
+    section.measures.push(...section.measures.map((source) => {
+      const bar = createMeasure()
+      bar.beats.forEach((beat, index) => { beat.slots[0].chord = source.beats[index].slots[0].chord })
+      return bar
+    }))
+  }
   return chart
 }

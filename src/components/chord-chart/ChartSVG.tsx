@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import type { LayoutResult, LayoutElement } from "@/lib/layout/types"
-import { BarGroup } from "./BarGroup"
+import { BarGroup, CompactBarGroup } from "./BarGroup"
 import { SectionHeader } from "./SectionHeader"
 import { SlashTies } from "./SlashTie"
 import { useChartStore } from "@/lib/store"
@@ -22,12 +22,12 @@ interface ChartSVGProps {
   fontConfigOverride?: Partial<FontConfig>
 }
 
-function renderElement(el: LayoutElement, lineY: number, print: boolean) {
+function renderElement(el: LayoutElement, lineY: number, print: boolean, compact: boolean) {
   switch (el.type) {
     case "bar":
-      return <BarGroup key={el.measureId} bar={el} lineY={lineY} print={print} />
+      return compact ? <CompactBarGroup key={el.measureId} bar={el} /> : <BarGroup key={el.measureId} bar={el} lineY={lineY} print={print} />
     case "section-header":
-      return <SectionHeader key={`header-${el.sectionId}`} header={el} print={print} />
+      return <SectionHeader key={`header-${el.sectionId}`} header={el} print={print} compact={compact} />
     case "barline":
       return null
   }
@@ -46,6 +46,7 @@ export function chartHeaderMetrics(meta: { title?: string; subtitle?: string }, 
 }
 
 export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOverride, print = false }: ChartSVGProps) {
+  const compact = !print && !!layout.compact
   const chart = useChartStore((s) => s.chart)
   const meta = chart.meta
   const storeFc = useChartStore((s) => s.ui.fontConfig)
@@ -98,18 +99,18 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
     <RegionMapContext.Provider value={regionMap}>
     <VoltaSlicesContext.Provider value={voltaSlices}>
     <svg
-      id={keyboardTarget ? "chart-area" : undefined}
-      className="chart-svg"
+      id={keyboardTarget || compact ? "chart-area" : undefined}
+      className={compact ? "chart-svg chart--compact" : "chart-svg"}
       role="img"
       tabIndex={keyboardTarget ? 0 : undefined}
       onPointerDownCapture={keyboardTarget ? (event) => event.currentTarget.focus({ preventScroll: true }) : undefined}
       aria-label={`Chord chart: ${meta.title || "Untitled"}`}
       data-header-height={headerH}
       data-total-height={totalH}
-      width={containerWidth}
+      width={layout.contentWidth ?? containerWidth}
       height={totalH}
       style={{ display: "block" }}
-      onClick={(e) => {
+      onClick={compact ? undefined : (e) => {
         if ((e.target as SVGElement).tagName === "svg") {
           setSelection(null)
         }
@@ -128,8 +129,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
             fontWeight={700}
             fontFamily={`${fc.heading}, serif`}
             fill={fc.headingColor ?? "currentColor"}
-            style={{ cursor: "pointer" }}
-            onClick={(e) => {
+            style={compact ? undefined : { cursor: "pointer" }}
+            onClick={compact ? undefined : (e) => {
               e.stopPropagation()
               setFocusField("title")
             }}
@@ -148,8 +149,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
               fontFamily={`${fc.subtitle}, serif`}
               fill={fc.subtitleColor ?? "currentColor"}
               opacity={0.6}
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
+              style={compact ? undefined : { cursor: "pointer" }}
+              onClick={compact ? undefined : (e) => {
                 e.stopPropagation()
                 setFocusField("subtitle")
               }}
@@ -169,8 +170,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
               fontFamily={`${fc.body}, sans-serif`}
               fill={fc.bodyColor ?? "currentColor"}
               opacity={0.6}
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
+              style={compact ? undefined : { cursor: "pointer" }}
+              onClick={compact ? undefined : (e) => {
                 e.stopPropagation()
                 setFocusField("composer")
               }}
@@ -190,8 +191,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
               fontFamily={`${fc.body}, sans-serif`}
               fill={fc.bodyColor ?? "currentColor"}
               opacity={0.6}
-              style={{ cursor: "pointer" }}
-              onClick={(e) => {
+              style={compact ? undefined : { cursor: "pointer" }}
+              onClick={compact ? undefined : (e) => {
                 e.stopPropagation()
                 setFocusField("style")
               }}
@@ -207,12 +208,12 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
         {layout.lines.map((line, i) => (
           <g
             key={i}
-            className={`chart-line ${line.sectionId ? `chart-line--section-${line.sectionId.slice(0, 6)}` : ""}`}
+            className={`chart-line ${compact && line.elements[0]?.type === "bar" ? "system-compact " : ""}${line.sectionId ? `chart-line--section-${line.sectionId.slice(0, 6)}` : ""}`}
             data-line-index={i}
             transform={`translate(0, ${line.y})`}
           >
-            {line.elements.map((el) => renderElement(el, line.y, print))}
-            {showSlashes && line.ties && <SlashTies ties={line.ties} />}
+            {line.elements.map((el) => renderElement(el, line.y, print, compact))}
+            {(compact || showSlashes) && line.ties && <SlashTies ties={line.ties} compactY={line.compactRhythmY} />}
           </g>
         ))}
       </g>
@@ -228,8 +229,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
           fontFamily={`${fc.body}, sans-serif`}
           fill={fc.bodyColor ?? "currentColor"}
           opacity={0.55}
-          style={{ cursor: "pointer" }}
-          onClick={(e) => {
+          style={compact ? undefined : { cursor: "pointer" }}
+          onClick={compact ? undefined : (e) => {
             e.stopPropagation()
             setFocusField("copyright")
           }}
@@ -253,8 +254,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
           fill={fc.bodyColor ?? "currentColor"}
           opacity={0.55}
           fontStyle="italic"
-          style={{ cursor: "pointer" }}
-          onClick={(e) => {
+          style={compact ? undefined : { cursor: "pointer" }}
+          onClick={compact ? undefined : (e) => {
             e.stopPropagation()
             setFocusField("footerText")
           }}

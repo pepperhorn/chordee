@@ -1,6 +1,6 @@
 import { useSmuflFont } from "@/lib/glyphs/useGlyphMetrics"
 import { STAFF_SPACE_PX, STAVE_HEIGHT, type SmuflGlyphName } from "@/lib/glyphs/registry"
-import { rhythmGlyph } from "./rhythmGlyphs"
+import { rhythmGlyph } from "@/lib/layout/rhythmGlyphs"
 
 export function SlashRest({ x, y, glyph }: { x: number; y: number; glyph: SmuflGlyphName }) {
   const font = useSmuflFont()

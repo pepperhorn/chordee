@@ -10,6 +10,9 @@
 import { useGlyphMetrics } from "@/lib/glyphs/useGlyphMetrics"
 import { useFontConfigField } from "@/lib/fontConfigContext"
 import { smuflChar, type SmuflGlyphName } from "@/lib/glyphs/registry"
+import { beamFlag, beamLevels } from "@/lib/layout/rhythmGlyphs"
+
+export { beamLevels }
 
 interface BeamedSlashGroupProps {
   slotCount: number
@@ -41,21 +44,6 @@ function restGlyphFor(division: string): SmuflGlyphName {
       return "rest32nd"
     default:
       return "rest8th"
-  }
-}
-
-export function beamLevels(division: string): number {
-  switch (division) {
-    case "eighth":
-    case "eighthTriplet":
-      return 1
-    case "sixteenth":
-    case "sixteenthTriplet":
-      return 2
-    case "thirtySecond":
-      return 3
-    default:
-      return 0
   }
 }
 
@@ -194,7 +182,7 @@ export function BeamedSlashGroup({
               <text className="slash-flag" x={sx} y={beamY} fontSize={32}
                 fontFamily={`${musicFont}, Petaluma, Bravura, serif`} fill="currentColor">
                 {/* SMuFL flag8thUp through flag32ndDown are adjacent up/down pairs. */}
-                {String.fromCodePoint(0xE240 + 2 * (note.levels - 1) + (isUp ? 0 : 1))}
+                {beamFlag(note.levels, isUp)}
               </text>
             )}
 

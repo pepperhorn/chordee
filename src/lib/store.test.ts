@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { BeatSlot, ChordChart } from "./schema"
-import { useChartStore } from "./store"
+import { loadViewPreferences, useChartStore } from "./store"
 import { createEmptyChart } from "./utils"
 
 function slot(id: string, updates: Partial<BeatSlot> = {}): BeatSlot {
@@ -330,5 +330,45 @@ describe("read-only document capability", () => {
     state = useChartStore.getState()
     expect(state.chart).toEqual(local)
     expect(state.canUndo()).toBe(false)
+  })
+})
+
+describe("chart view preferences", () => {
+  it("persists only preferences, without touching chart or history", () => {
+    const entries = new Map<string, string>()
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => entries.get(key),
+      setItem: (key: string, value: string) => entries.set(key, value),
+    })
+    try {
+      expect(loadViewPreferences()).toEqual({ viewMode: "full", compactChordStyle: "compact", compactLyrics: false })
+      const before = useChartStore.getState()
+      before.setViewMode("compact")
+      before.setCompactChordStyle("stock")
+      before.setCompactLyrics(true)
+      const after = useChartStore.getState()
+      expect(after.chart).toBe(before.chart)
+      expect(after.history).toBe(before.history)
+      expect(after.historyIndex).toBe(before.historyIndex)
+      expect(after.canEditDocument()).toBe(false)
+      expect(loadViewPreferences()).toEqual({ viewMode: "compact", compactChordStyle: "stock", compactLyrics: true })
+      after.setViewMode("full")
+      expect(useChartStore.getState().canEditDocument()).toBe(true)
+    } finally {
+      useChartStore.setState((s) => ({ ui: { ...s.ui, viewMode: "full", compactChordStyle: "compact", compactLyrics: false } }))
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("tolerates unavailable localStorage", () => {
+    vi.stubGlobal("localStorage", { getItem: () => { throw new Error("Unavailable") }, setItem: () => { throw new Error("Unavailable") } })
+    try {
+      expect(loadViewPreferences().viewMode).toBe("full")
+      expect(() => useChartStore.getState().setViewMode("compact")).not.toThrow()
+      expect(useChartStore.getState().ui.viewMode).toBe("compact")
+    } finally {
+      useChartStore.getState().setViewMode("full")
+      vi.unstubAllGlobals()
+    }
   })
 })

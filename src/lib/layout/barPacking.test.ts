@@ -1,6 +1,6 @@
 import { prepareRichInline, walkRichInlineLineRanges } from "@chenglou/pretext/rich-inline"
 import { describe, expect, it } from "vitest"
-import { barsFit, uniformBarsPerLine } from "./barPacking"
+import { barsFit, packCompactBars, uniformBarsPerLine } from "./barPacking"
 
 describe("Pretext bar packing", () => {
   it("breaks between boxes and puts an oversized bar on its own row", () => {
@@ -36,5 +36,18 @@ describe("Pretext bar packing", () => {
   it("does not let Pretext's fit epsilon admit a bar past the print edge", () => {
     expect(barsFit([30, 30], 60)).toBe(true)
     expect(barsFit([30, 30], 59.999)).toBe(false)
+  })
+})
+
+describe("Compact packing", () => {
+  it("tries four first and balances a tail that can only fit three", () => {
+    expect(packCompactBars([1, 2, 3, 4, 5, 6, 7, 8], (row) => row.length <= 4)).toEqual([[1, 2, 3, 4], [5, 6, 7, 8]])
+    expect(packCompactBars([1, 2, 3, 4], (row) => row.length <= 3)).toEqual([[1, 2], [3, 4]])
+    expect(packCompactBars([1, 2, 3, 4, 5, 6, 7], (row) => row.length <= 3)).toEqual([[1, 2, 3], [4, 5], [6, 7]])
+  })
+
+  it("uses the local width instead of imposing an earlier fallback on every row", () => {
+    expect(packCompactBars([1, 2, 3, 4, 5, 6, 7, 8], (row) => !row.includes(5) || row.length <= 2))
+      .toEqual([[1, 2, 3, 4], [5, 6], [7, 8]])
   })
 })

@@ -1,5 +1,5 @@
 import { useGlyphMetrics, useSmuflFont } from "@/lib/glyphs/useGlyphMetrics"
-import { LONG_SLASH_SIZE, longSlashGlyph, rhythmGlyph } from "./rhythmGlyphs"
+import { LONG_SLASH_SIZE, longSlashGlyph, rhythmGlyph } from "@/lib/layout/rhythmGlyphs"
 import type { EngravedDuration } from "@/lib/slashRhythm"
 
 interface SlashProps {

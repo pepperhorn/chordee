@@ -1,3 +1,19 @@
+import type { CompactChordShape, CompactChordStyle } from "../chordCompact"
+import type { GlyphMetricsPx, SmuflFontName } from "../glyphs/registry"
+import type { CompactEvent } from "./compactRhythm"
+
+export interface CompactLayoutOptions {
+  chordStyle: CompactChordStyle
+  lyrics: boolean
+  chordFont?: string
+  chordSize?: number
+  musicFont?: SmuflFontName
+  glyphMetrics?: GlyphMetricsPx
+  signatureScale?: number
+  clefScale?: number
+  timeFont?: string
+  lyricFont?: string
+}
 import type { EngravedRhythm } from "../slashRhythm"
 
 export interface PrintLayoutOptions {
@@ -12,6 +28,7 @@ export interface PrintLayoutOptions {
 export interface LayoutConfig {
   containerWidth: number
   print?: PrintLayoutOptions
+  compact?: CompactLayoutOptions
   fonts: {
     chord: string
     lyric: string
@@ -46,6 +63,8 @@ export interface LayoutResult {
   lines: LayoutLine[]
   totalHeight: number
   positionMap: PositionMap
+  compact?: boolean
+  contentWidth?: number
 }
 
 export interface LayoutLine {
@@ -54,6 +73,7 @@ export interface LayoutLine {
   sectionId?: string
   elements: LayoutElement[]
   ties?: LayoutTie[]
+  compactRhythmY?: number
 }
 
 export interface TieAnchor {
@@ -99,6 +119,16 @@ export interface LayoutBar {
   wholeRest?: boolean
   timeSignature?: { beats: number; beatUnit: number }
   showClef?: boolean
+  compact?: {
+    chordY: number
+    rhythmY?: number
+    signatureY: number
+    signatureWidth: number
+    timeWidth: number
+    bottom: number
+    events: { event: CompactEvent; x: number }[]
+    lyrics?: { text: string; x: number; y: number; font: string }[]
+  }
   printClefKeySigWidth?: number
   printTimeSignatureWidth?: number
 }
@@ -117,10 +147,10 @@ export interface LayoutSlot {
   x: number
   width: number
   slotId: string
-  chord?: { text: string; displayText: string; x: number; y: number }
+  chord?: { text: string; displayText: string; x: number; y: number; compact?: CompactChordShape }
   /** Nashville number rendered above the chord symbol when display="both",
    *  or in place of the chord when display="nashville". */
-  nashville?: { text: string; x: number; y: number; primary: boolean }
+  nashville?: { text: string; x: number; y: number; primary: boolean; compact?: CompactChordShape }
   slash?: {
     x: number
     y: number
@@ -131,6 +161,7 @@ export interface LayoutSlot {
     stemDirection: "up" | "down"
     rhythm?: EngravedRhythm
     tiedFromPrevious?: boolean
+    compactX?: number
   }
 }
 

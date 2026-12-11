@@ -36,3 +36,22 @@ export function uniformBarsPerLine(widths: number[], ceiling: number, available:
 export function barsFit(widths: number[], available: number): boolean {
   return fittingCount(prepareBars(widths), available) === widths.length
 }
+
+/** Compact checks real equal-share rows, including their local signature insets. */
+export function packCompactBars<T>(
+  bars: T[],
+  fits: (row: T[]) => boolean,
+): T[][] {
+  const lines: T[][] = []
+  for (let start = 0; start < bars.length;) {
+    const remaining = bars.length - start
+    let count = Math.min(4, remaining)
+    while (count > 1 && !fits(bars.slice(start, start + count))) count--
+    if (count < 4 && remaining > count && remaining % count === 1) {
+      count = Math.ceil(remaining / Math.ceil(remaining / count))
+    }
+    lines.push(bars.slice(start, start + count))
+    start += count
+  }
+  return lines
+}
