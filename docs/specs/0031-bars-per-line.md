@@ -55,6 +55,7 @@ Unchanged. `breakPrintLines` and its `allowScaling` behaviour are out of scope.
   - no 1-bar opening line
   - balanced fallback rows
   - every pair of chords inside a bar at least the 0027 ink gap apart, measured from the SVG
+  - *A Fine Romance*'s first A section in Stock, which packs 3 + 4 + 1 on `main` after 0030, comes out balanced
 - [ ] AC4 — Print and PDF: the parity runner's print cases show zero drift, and fixed-clock PDFs are byte-identical to `main`.
 - [ ] AC5 — Full-screen parity cases: drift is expected for affected charts. The runner baseline is regenerated in its own commit, with a before/after table of line assignments for every changed fixture. Desktop widths (1280 px) on 4-bar fixtures are unchanged.
 
