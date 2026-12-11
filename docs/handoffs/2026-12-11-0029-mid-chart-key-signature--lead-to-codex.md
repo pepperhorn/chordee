@@ -78,7 +78,7 @@ None. If the spec conflicts with how 0026 or 0027 draw line openings, stop and r
 ---
 ## Receiver ack
 
-_(implementer fills this in first)_
+I will add an undoable bar-level key signature that carries across sections and renders in Full, Compact, print and PDF. Chord spelling, Nashville display and playback will continue to use the chart key. I will check the E♭ → A♭ → C fixture, the edit and persistence journey, and unchanged layout and PDFs against the baseline, including the deliberate parity failure. No open questions.
 
 ---
 ## Return
