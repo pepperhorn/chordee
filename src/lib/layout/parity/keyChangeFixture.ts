@@ -14,7 +14,7 @@ export function keyChangeFixture(withChanges = true) {
   for (const [s, section] of chart.sections.entries()) {
     section.measures = Array.from({ length: [12, 8, 4][s] }, (_, i) => {
       bar++
-      const meter = { beats: bar === 9 ? 3 : 4, beatUnit: 4 as const }
+      const meter = { beats: bar === 9 || bar === 13 ? 3 : 4, beatUnit: 4 as const }
       const measure = createMeasure(meter)
       measure.id = `key-study-${bar}`
       measure.beats[0].slots[0].chord = { root: roots[i % roots.length], quality: "dom7" }
@@ -28,6 +28,7 @@ export function keyChangeFixture(withChanges = true) {
         measure.barlineEnd = "repeatEnd"
         measure.timeSignature = meter
       }
+      if (bar === 13 || bar === 14) measure.timeSignature = meter
       if (bar === 17 && withChanges) measure.keySignature = "C"
       return measure
     })

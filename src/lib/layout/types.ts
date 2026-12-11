@@ -128,8 +128,8 @@ export interface LayoutBar {
   timeSignature?: { beats: number; beatUnit: number }
   showClef?: boolean
   keyName?: string
-  openingKeyWidth?: number
-  keyChange?: { x: number; previousKey: string; showClef: boolean }
+  openingSignature?: { x?: number; previousKey?: string; timeX?: number }
+  keyChange?: { x: number; previousKey: string }
   inlineTimeX?: number
   compact?: {
     rhythmY?: number

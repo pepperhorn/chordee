@@ -5,6 +5,15 @@ import { ChordChartSchema } from "./schema"
 import { useChartStore } from "./store"
 
 describe("bar key signatures", () => {
+  it("preserves a relative-key edit without repeating the same accidental set", () => {
+    const chart = keyChangeFixture(false)
+    chart.meta.key = "Gm"
+    chart.sections[0].measures[8].keySignature = "Bb"
+    const saved = ChordChartSchema.parse(JSON.parse(JSON.stringify(chart)))
+    expect(saved.sections[0].measures[8].keySignature).toBe("Bb")
+    expect(keyRegions(saved).size).toBe(0)
+  })
+
   it("persists in JSON and carries forward independently of section meter", () => {
     const chart = ChordChartSchema.parse(JSON.parse(JSON.stringify(keyChangeFixture())))
     const [a, b, c] = chart.sections

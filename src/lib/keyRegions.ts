@@ -1,4 +1,4 @@
-import { getKeySignatureAccidentals, type KeySigAccidental } from "./keySignature"
+import { getKeyAccidentals, getKeySignatureAccidentals, type KeySigAccidental } from "./keySignature"
 import type { ChordChart, Clef, Measure } from "./schema"
 
 export interface KeyRegion {
@@ -6,17 +6,19 @@ export interface KeyRegion {
   previousKey?: string
 }
 
-const normalizeKey = (key: string) => key.replace("♯", "#").replace("♭", "b")
-
 export function keyRegions(chart: ChordChart): Map<Measure, KeyRegion> {
   const regions = new Map<Measure, KeyRegion>()
   let key = chart.meta.key
+  const chartSignature = getKeyAccidentals(key)
+  let signature = chartSignature
   for (const section of chart.sections) {
     for (const measure of section.measures) {
       const next = measure.keySignature ?? key
-      const previousKey = next !== key && normalizeKey(next) !== normalizeKey(key) ? key : undefined
-      if (previousKey !== undefined) key = next
-      if (previousKey !== undefined || key !== chart.meta.key) {
+      const nextSignature = next === key ? signature : getKeyAccidentals(next)
+      const previousKey = nextSignature !== signature ? key : undefined
+      key = next
+      signature = nextSignature
+      if (previousKey !== undefined || signature !== chartSignature) {
         regions.set(measure, { key, previousKey })
       }
     }
@@ -27,7 +29,7 @@ export function keyRegions(chart: ChordChart): Map<Measure, KeyRegion> {
 type SignatureAccidental = KeySigAccidental | { type: "natural"; position: number }
 
 export function signatureAccidentals(key: string, clef: Clef, previousKey?: string): SignatureAccidental[] {
-  if (previousKey !== undefined && (key === "C" || key === "Am")) {
+  if (previousKey !== undefined && getKeyAccidentals(key) === 0) {
     return getKeySignatureAccidentals(previousKey, clef).map(({ position }) => ({
       type: "natural", position,
     }))

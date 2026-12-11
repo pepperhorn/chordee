@@ -8,8 +8,8 @@ import { printTextMeasurer } from "./printWidths"
 import { engravingRhythm } from "../slashRhythm"
 import { computeCompactLayout } from "./compact"
 import { connectSlashTies } from "./slashTies"
-import { keyRegions, signatureAccidentals, type KeyRegion } from "../keyRegions"
-import { inlineSignatureX } from "./signatureSpacing"
+import { keyRegions, signatureAccidentals } from "../keyRegions"
+import { inlineSignatureX, openingSignatureGap } from "./signatureSpacing"
 import {
   DIVISION_MULTIPLIERS,
   MIN_BEAT_WIDTH,
@@ -147,14 +147,14 @@ interface BarInfo {
   /** Tightest width before chord text / lyrics collide — used for line breaking. */
   minWidth: number
   timeSignature?: LayoutBar["timeSignature"]
-  key?: KeyRegion
-  openingKeyWidth?: number
-  keyChange?: {
-    previousKey: string
-    x: number
+  key?: {
+    name: string
+    count: number
     width: number
     clefWidth: number
+    gap: number
     timeWidth: number
+    change?: { previousKey: string; x: number; width: number }
   }
   print?: {
     timeSignature?: LayoutBar["timeSignature"]
@@ -261,42 +261,55 @@ function prepareSignatures(chart: ChordChart, bars: BarInfo[], config: LayoutCon
 
     const region = regions?.get(bar.measure)
     if (!region) continue
-    bar.key = region
-    const count = signatureAccidentals(region.key, clef).length
-    bar.openingKeyWidth = clefWidth || count ? clefWidth + signatureWidth(count) : 0
-    if (region.previousKey === undefined) continue
-    const changeCount = signatureAccidentals(region.key, clef, region.previousKey).length
-    if (!changeCount) continue
-
-    const { start } = getMeasureBarlineWidths(bar.measure)
-    const x = inlineSignatureX(bar.measure, config.spacing.staveHeight, metrics?.barlineScale, metrics?.barlineFont)
+    const count = signatureAccidentals(region.key, clef, region.previousKey).length
+    const barline = [bar.measure, config.spacing.staveHeight, metrics?.barlineScale, metrics?.barlineFont] as const
     const timeWidth = bar.print?.timeWidth ?? (bar.timeSignature
       ? Math.ceil(Math.max(
           measurementCache.measureText(String(meter.beats), metrics?.timeFont ?? "700 28px PetalumaScript, serif"),
           measurementCache.measureText(String(meter.beatUnit), metrics?.timeFont ?? "700 28px PetalumaScript, serif"),
         )) + 8 : 0)
-    bar.keyChange = { previousKey: region.previousKey, x,
-      width: x - start + signatureWidth(changeCount), clefWidth, timeWidth }
+    const width = signatureWidth(count)
+    const gap = openingSignatureGap(...barline)
+    bar.key = { name: region.key, count, width, clefWidth, gap, timeWidth }
+    if (count && region.previousKey !== undefined) {
+      const { start } = getMeasureBarlineWidths(bar.measure)
+      const x = inlineSignatureX(...barline)
+      bar.key.change = { previousKey: region.previousKey, x, width: x - start + width }
+    }
   }
 }
 
+function openingStub(bar: BarInfo, showClef: boolean) {
+  const { key } = bar
+  if (!key || (!showClef && !key.change)) return undefined
+  const clefWidth = showClef ? key.clefWidth : 0
+  const keyWidth = key.count || clefWidth ? key.width + clefWidth : 0
+  return { keyWidth, gap: keyWidth || key.timeWidth ? key.gap : 0, timeWidth: key.timeWidth,
+    previousKey: key.change?.previousKey }
+}
+
 function openingWidth(bar: BarInfo, show: boolean, config: LayoutConfig) {
-  return show && !bar.keyChange ? bar.openingKeyWidth ?? config.spacing.clefKeySigWidth : 0
+  const stub = openingStub(bar, show)
+  return stub ? stub.keyWidth + stub.gap : show ? config.spacing.clefKeySigWidth : 0
 }
 
-function inlineWidth(bar: BarInfo, showOpeningClef: boolean) {
-  const change = bar.keyChange
-  return change ? change.width + change.timeWidth + (showOpeningClef ? change.clefWidth : 0) : 0
+function inlineWidth(bar: BarInfo) {
+  return bar.key?.change ? bar.key.change.width + bar.key.timeWidth : 0
 }
 
-function beforeBarTimeWidth(bar: BarInfo) {
-  return bar.keyChange ? 0 : bar.print?.timeWidth ?? 0
+function beforeBarTimeWidth(bar: BarInfo, first: boolean, showOpeningClef: boolean) {
+  if (first) return openingStub(bar, showOpeningClef)?.timeWidth ?? bar.print?.timeWidth ?? 0
+  return bar.key?.change ? 0 : bar.print?.timeWidth ?? 0
+}
+
+function reservedSignatureWidth(bar: BarInfo, first: boolean, showOpeningClef: boolean) {
+  return beforeBarTimeWidth(bar, first, showOpeningClef) + (first ? 0 : inlineWidth(bar))
 }
 
 function printBarsWidth(bars: BarInfo[], equal: boolean, showOpeningClef: boolean) {
   const widths = bars.map((bar) => bar.minWidth)
   const barWidth = equal ? Math.max(...widths) * bars.length : widths.reduce((sum, width) => sum + width, 0)
-  return bars.reduce((sum, bar, i) => sum + beforeBarTimeWidth(bar) + inlineWidth(bar, i === 0 && showOpeningClef), barWidth)
+  return bars.reduce((sum, bar, i) => sum + reservedSignatureWidth(bar, i === 0, showOpeningClef), barWidth)
 }
 
 function printEdgeInset(measure: Measure, edge: "start" | "end", config: LayoutConfig) {
@@ -319,7 +332,7 @@ function breakPrintLines(bars: BarInfo[], config: LayoutConfig): BarInfo[][] {
         const row = bars.slice(start, end + 1)
         const equalWidth = config.justification === "equal" ? Math.max(...row.map((bar) => bar.minWidth)) : undefined
         const widths = row.map((bar, i) => (equalWidth ?? bar.minWidth) +
-          beforeBarTimeWidth(bar) + inlineWidth(bar, i === 0 && showOpeningClef))
+          reservedSignatureWidth(bar, i === 0, showOpeningClef))
         const right = printEdgeInset(bars[end].measure, "end", config)
         if (!barsFit(widths, available - right)) break
       }
@@ -348,9 +361,6 @@ function breakIntoLines(
   config: LayoutConfig
 ): BarInfo[][] {
   const { chartPaddingX, barGap, clefKeySigWidth } = config.spacing
-  // Clef-narrow available width: the conservative ceiling so every line in a
-  // section is uniform regardless of which one shows the clef/key signature.
-
   // The requested bars/line acts as a CEILING, not an absolute. "auto" aims
   // for 4; an explicit choice is honored up to MAX_BPL. We only pack as many
   // bars as fit at their *minimum* (chord-text-tight) widths — so as long as
@@ -375,11 +385,11 @@ function breakIntoLines(
     const sectionBars = bars.slice(sectionStart, sectionEnd)
     const n = sectionBars.length
 
-    // Every window in the section must fit, including those crossing a row boundary.
+    // Reserve the widest opening in the section so each row can use the same bar count.
     const openingBudget = Math.max(clefKeySigWidth, ...sectionBars.map((bar) =>
-      Math.max(bar.openingKeyWidth ?? 0, bar.keyChange?.clefWidth ?? 0)))
+      openingWidth(bar, true, config) + (bar.key?.timeWidth ?? 0)))
     const available = config.containerWidth - chartPaddingX * 2 - openingBudget
-    const chosen = uniformBarsPerLine(sectionBars.map((bar) => bar.minWidth + inlineWidth(bar, false)), ceiling, available, barGap)
+    const chosen = uniformBarsPerLine(sectionBars.map((bar) => bar.minWidth + inlineWidth(bar)), ceiling, available, barGap)
 
     // Split section into uniform lines of `chosen` bars each
     for (let i = 0; i < n; i += chosen) {
@@ -429,6 +439,7 @@ function buildLayoutResult(
 
     // Determine if clef should show on this line based on clefDisplay setting
     const shouldShowClef = lineShowsClef(isFirstLine ? 0 : 1, isNewSection, config.clefDisplay)
+    const stub = openingStub(barLine[0], shouldShowClef)
     const clefKeySigWidth = openingWidth(barLine[0], shouldShowClef, config)
 
     // Per-line margin: only reserve clef space when clef is shown
@@ -469,7 +480,7 @@ function buildLayoutResult(
     const justified = justifyLine(
       barLine.map((bar, i) => ({ index: i, naturalWidth: bar.naturalWidth })),
       availableWidth - barLine.reduce((sum, bar, i) =>
-        sum + beforeBarTimeWidth(bar) + inlineWidth(bar, i === 0 && shouldShowClef), 0),
+        sum + reservedSignatureWidth(bar, i === 0, shouldShowClef), 0),
       config.justification
     )
 
@@ -504,9 +515,9 @@ function buildLayoutResult(
     let signatureOffset = 0
     for (const jBar of justified) {
       const bar = barLine[jBar.index]
-      const atOpening = isFirstBarInLine && shouldShowClef
-      const extraWidth = inlineWidth(bar, atOpening)
-      signatureOffset += beforeBarTimeWidth(bar)
+      const change = isFirstBarInLine ? undefined : bar.key?.change
+      const extraWidth = isFirstBarInLine ? 0 : inlineWidth(bar)
+      signatureOffset += beforeBarTimeWidth(bar, isFirstBarInLine, shouldShowClef)
       const barX = leftMargin + jBar.x + signatureOffset
       signatureOffset += extraWidth
 
@@ -638,11 +649,18 @@ function buildLayoutResult(
           printTimeSignatureWidth: bar.print.timeWidth,
         }),
         timeSignature: bar.timeSignature,
-        showClef: atOpening && !bar.keyChange,
-        ...(bar.key && { keyName: bar.key.key, openingKeyWidth: bar.openingKeyWidth }),
-        ...(bar.keyChange && {
-          keyChange: { x: bar.keyChange.x, previousKey: bar.keyChange.previousKey, showClef: atOpening },
-          inlineTimeX: startBarlineW + extraWidth - bar.keyChange.timeWidth / 2,
+        showClef: isFirstBarInLine && shouldShowClef,
+        ...(bar.key && { keyName: bar.key.name }),
+        ...(isFirstBarInLine && stub && {
+          openingSignature: {
+            x: stub.keyWidth ? -(stub.keyWidth + stub.timeWidth + stub.gap) : undefined,
+            previousKey: stub.previousKey,
+            timeX: stub.timeWidth ? -stub.gap - stub.timeWidth / 2 : undefined,
+          },
+        }),
+        ...(change && bar.key && {
+          keyChange: { x: change.x, previousKey: change.previousKey },
+          inlineTimeX: startBarlineW + extraWidth - bar.key.timeWidth / 2,
         }),
       })
       isFirstBarInLine = false

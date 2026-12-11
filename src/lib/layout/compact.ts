@@ -8,7 +8,7 @@ import { measurementCache } from "./cache"
 import { COMPACT_INK_GAP, COMPACT_RHYTHM_SCALE, measureCompactRhythm, type CompactEvent, type CompactTuplet } from "./compactRhythm"
 import { getMeasureBarlineWidths } from "./constants"
 import { connectSlashTies } from "./slashTies"
-import { inlineSignatureX } from "./signatureSpacing"
+import { inlineSignatureX, openingSignatureGap } from "./signatureSpacing"
 import type { LayoutBar, LayoutBeat, LayoutConfig, LayoutLine, LayoutResult, LayoutSlot } from "./types"
 
 const EDGE = 6
@@ -32,7 +32,7 @@ interface CompactBarInfo {
   timeWidth: number
   showClef: boolean
   keyName?: string
-  keyChange?: Omit<NonNullable<LayoutBar["keyChange"]>, "x">
+  previousKey?: string
   timeSignature?: LayoutBar["timeSignature"]
 }
 
@@ -131,9 +131,8 @@ export function computeCompactLayout(
         measurementCache.measureText(String(meter.beats), timeFont),
         measurementCache.measureText(String(meter.beatUnit), timeFont),
       )) + 8 : 0
-      const keyChange = region?.previousKey !== undefined && count
-        ? { previousKey: region.previousKey, showClef: opening } : undefined
-      const showClef = opening && signatureWidth > 0 && !keyChange
+      const previousKey = count ? region?.previousKey : undefined
+      const showClef = opening && signatureWidth > 0
       opening = false
       previousMeter = meterKey
 
@@ -159,7 +158,7 @@ export function computeCompactLayout(
       const lyrics = options.lyrics ? measure.beats.flatMap(({ lyrics }) => lyrics ? [lyrics] : []).join(" ") : ""
       const lyricInk = lyrics ? measurementCache.measureInk(lyrics, lyricFont) : undefined
       return { section, measure, chords, shapes: chordShapes, lyrics, lyricInk, rhythm: rhythm.rhythm, events: rhythm.events, tuplets: rhythm.tuplets,
-        hasRhythm, signatureWidth, timeWidth, showClef, timeSignature, keyName: region?.key, keyChange }
+        hasRhythm, signatureWidth, timeWidth, showClef, timeSignature, keyName: region?.key, previousKey }
     })
 
     if (!bars.length) continue
@@ -198,17 +197,22 @@ export function computeCompactLayout(
       const lineBottom = Math.ceil(lyricAscent ? lyricsY + lyricDescent + 4 : contentEnd + 4)
       return { hasRhythm, chordY, rhythmY, signatureY, lyricsY, lineBottom }
     }
-    const barInsets = (row: CompactBarInfo[], lineBottom: number) => row.map((bar) => {
+    const barInsets = (row: CompactBarInfo[], lineBottom: number) => row.map((bar, index) => {
       const before = bar.signatureWidth + bar.timeWidth
-      if (!bar.keyChange) return { before, inline: 0, keyX: 0 }
-      const keyX = inlineSignatureX(bar.measure, (lineBottom - 4) / 1.35, options.barlineScale, options.barlineFont)
+      if (bar.previousKey === undefined) return { before, inline: 0, keyX: 0 }
+      const barline = [bar.measure, (lineBottom - 4) / 1.35, options.barlineScale, options.barlineFont] as const
+      if (index === 0) {
+        const gap = openingSignatureGap(...barline)
+        return { before: before + gap, inline: 0, keyX: -(before + gap) }
+      }
+      const keyX = inlineSignatureX(...barline)
       const { start } = getMeasureBarlineWidths(bar.measure)
       return { before: 0, inline: keyX - start + before, keyX }
     })
     const available = (insets: ReturnType<typeof barInsets>) =>
       config.containerWidth - EDGE * 2 - insets.reduce((total, { before, inline }) => total + before + inline, 0)
     const barLines = packCompactBars(bars, (row) => {
-      const insets = barInsets(row, row.some(({ keyChange }) => keyChange) ? rowGeometry(row).lineBottom : 0)
+      const insets = barInsets(row, row.some(({ previousKey }) => previousKey !== undefined) ? rowGeometry(row).lineBottom : 0)
       const space = available(insets)
       const width = space / row.length
       const rhythm = row.some(({ hasRhythm }) => hasRhythm)
@@ -268,7 +272,9 @@ export function computeCompactLayout(
           beats, startBarline: bar.measure.barlineStart, endBarline: bar.measure.barlineEnd, wholeRest: bar.measure.wholeRest,
           timeSignature: bar.timeSignature, showClef: bar.showClef,
           ...(bar.keyName !== undefined && { keyName: bar.keyName }),
-          ...(bar.keyChange && { keyChange: { ...bar.keyChange, x: keyX }, inlineTimeX: keyX + bar.signatureWidth + bar.timeWidth / 2 }),
+          ...(bar.previousKey !== undefined && (index === 0
+            ? { openingSignature: { x: keyX, previousKey: bar.previousKey, timeX: keyX + bar.signatureWidth + bar.timeWidth / 2 } }
+            : { keyChange: { x: keyX, previousKey: bar.previousKey }, inlineTimeX: keyX + bar.signatureWidth + bar.timeWidth / 2 })),
           compact: { rhythmY, signatureY, signatureWidth: bar.signatureWidth, timeWidth: bar.timeWidth,
             bottom: lineBottom, events, tuplets: bar.tuplets, lyric: bar.lyrics ? { text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont } : undefined },
         }

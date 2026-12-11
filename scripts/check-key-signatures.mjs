@@ -129,25 +129,26 @@ function checkSignatures(rows, opens) {
   }
 }
 
-async function checkOrder(scope) {
-  const gaps = await bar(scope, 9).evaluate((group) => {
+async function checkOrder(scope, number = 9) {
+  const order = await bar(scope, number).evaluate((group) => {
     const text = (selector) => [...group.querySelectorAll(selector)].map((el) => {
       const box = el.getBoundingClientRect()
       return [box.left, box.right]
     })
     const right = (boxes) => Math.max(...boxes.map((box) => box[1]))
     const left = (boxes) => Math.min(...boxes.map((box) => box[0]))
-    const repeat = text(".barline--repeatStart .barline-glyph")
+    const barline = text(":scope > .barline .barline-glyph").slice(0, 1)
     const key = text(".clef-key-signature .key-sig-accidental")
     const time = text(".time-signature-display text")
-    assertAll(repeat, key, time)
-    return [left(key) - right(repeat), left(time) - right(key)]
-    function assertAll(...groups) {
-      if (!groups.every((boxes) => boxes.length)) throw new Error("Repeat, flats or time signature missing")
-    }
+    if (![barline, key, time].every((boxes) => boxes.length)) throw new Error("Barline, flats or time signature missing")
+    const first = group.closest(".chart-line").querySelector(".bar-group") === group
+    const gaps = first ? [left(time) - right(key), left(barline) - right(time)]
+      : [left(key) - right(barline), left(time) - right(key)]
+    return { first, gaps, stubs: group.querySelectorAll(".clef-key-signature").length }
   })
-  assert.ok(gaps.every((gap) => gap > 0), `Repeat → key → time SVG gaps: ${gaps}`)
-  return gaps
+  assert.equal(order.stubs, 1)
+  assert.ok(order.gaps.every((gap) => gap > 0), `Bar ${number} ${order.first ? "key → time → barline" : "barline → key → time"} SVG gaps: ${order.gaps}`)
+  return order
 }
 
 async function saveChanges(page, scope, label) {
@@ -175,7 +176,7 @@ async function pdf(page, name, verify) {
     const pages = dialog.locator(".preview-pages-stack")
     const preview = await signatures(pages)
     checkSignatures(preview, () => true)
-    evidence.pdfPreview = { rows: preview, gaps: await checkOrder(pages) }
+    evidence.pdfPreview = { rows: preview, order: await checkOrder(pages) }
   }
   const path = join(out, `${name}.pdf`)
   await download(page, dialog, "Download PDF", (file) => file.saveAs(path))
@@ -232,7 +233,12 @@ try {
       checkSignatures(rows, (first) => first === 1 || clefDisplay === "eachLine" ||
         (clefDisplay === "section" && [13, 21].includes(first)))
       const label = `full-${width}-${clefDisplay}`
-      evidence.views[label] = { rows, gaps: await checkOrder(scope) }
+      evidence.views[label] = { rows, order: await checkOrder(scope) }
+      if (clefDisplay === "eachLine" || clefDisplay === "section") {
+        const regionalOpening = await checkOrder(scope, 13)
+        assert.equal(regionalOpening.first, true)
+        evidence.views[label].regionalOpening = regionalOpening
+      }
       await saveChanges(view, scope, label)
     }
     await view.context().close()
@@ -245,7 +251,7 @@ try {
   await compactScope.waitFor()
   const rows = await signatures(compactScope)
   checkSignatures(rows, (first) => first === 1)
-  evidence.views["compact-360"] = { rows, gaps: await checkOrder(compactScope) }
+  evidence.views["compact-360"] = { rows, order: await checkOrder(compactScope) }
   await saveChanges(compact, compactScope, "compact-360")
   await compact.emulateMedia({ media: "print" })
   await compactScope.waitFor({ state: "hidden" })
