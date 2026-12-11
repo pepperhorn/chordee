@@ -5,19 +5,21 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0032
+Next ID: 0034
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0031 | Bars per line: honour explicit counts, opinionated auto | ready | human: approve merge of #32 at eb1673b (+759/−229 layout change) | codex/gpt-6.2-sol | `orch/0031-bars-per-line` | [#32](https://github.com/pepperhorn/chordee/pull/32) | `t3-2673c572-2b0deee82fa34f02` | `thread:delegated-task:command%3Amcp%3A0f9e1eb1-4abf-41ab-a4d7-f0e8143a4cde%3Adelegate-task%3A0031-impl-r1` | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | [Return](https://github.com/pepperhorn/chordee/blob/eb1673bbe65eedf6059f9b92756af4f279cc19b9/docs/handoffs/2026-12-11-0031-bars-per-line--codex-to-lead.md) | 2026-12-11 |
-| 0025 | Bracketed optional chord changes | blocked | after 0031 merges (shares layout and renderer), then dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | — | 2026-12-11 |
+| 0025 | Bracketed optional chord changes | dispatched | lead: delegate | — | `orch/0025-bracketed-optional-changes` | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Dispatch](../handoffs/2026-12-11-0025-bracketed-optional-changes--lead-to-codex.md) | 2026-12-11 |
+| 0032 | [quick] Dynamic input iOS focus zoom | dispatched | lead: delegate | — | `orch/0032-dynamic-input-ios-zoom` | — | — | — | — | — | [Dispatch](../handoffs/2026-12-11-0032-dynamic-input-ios-zoom--lead-to-codex.md) | 2026-12-11 |
+| 0033 | Oversized Auto bar overlaps chords (S40) | blocked | after 0025 merges (layout ownership), then spec as quick or normal | — | — | — | — | — | — | — | — | 2026-12-11 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0031 | Bars per line: honour explicit counts, opinionated auto | [#32](https://github.com/pepperhorn/chordee/pull/32) | `8e45717` | Operator approved. [r2 approved](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) and green at `eb1673b`. Pretext drives all packing. Explicit counts scale uniformly; zoom multiplies on top. Print parity zero drift, PDFs byte-identical. Merged-main verify passed (349 tests). No Safari or iPhone check. |
 | 0029 | Mid-chart key signature changes | [#30](https://github.com/pepperhorn/chordee/pull/30) | `78fbe2c` | Operator approved. [r2 approved](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294448496) and green at `4ef8254`. Key signature only; spelling, Nashville and playback stay on `meta.key`. Merged-main verify passed (345 tests). No live-share, Safari or device check. |
 | 0030 | [quick] Compact digit gap after root | [#31](https://github.com/pepperhorn/chordee/pull/31) | `f7ad30c` | Operator approved. [Approved](https://github.com/pepperhorn/chordee/pull/31#pullrequestreview-6294170578) and green at `b466f66`. Also gives Stock symbols a 60% suffix. Merged-main verify passed (345 tests). |
 | 0027 | Mobile compact view | [#29](https://github.com/pepperhorn/chordee/pull/29) | `f42a229` | Operator approved. [r3 approved](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291262436) and green at `8590b19`, after 3 review rounds. Merged-main Node 22 type, docs, PWA and 311 tests passed. Full/print parity 69/69 zero drift; PDFs byte-identical. Mid-chart key changes deferred to 0029. No real-phone, Safari or physical Wake Lock check. |
@@ -94,12 +96,14 @@ Next ID: 0032
 | S37 | Compact | When Compact falls back from 4 bars per line, fix the packing: no 1-bar opening line, balanced rows (B section came out 3/2/3), and no ink collision between two chords in a bar (`Am7b5D7` touching). | Operator phone screenshots of Autumn Leaves, Compact + Stock, 2026-12-11; `packCompactBars` in `src/lib/layout/barPacking.ts`, fit in `src/lib/layout/compact.ts` | S/M | Fallback rows obey spec AC4 and the balancing rule | Operator testing | accepted → 0031 |
 | S38 | Layout | Full on screen: a section header can sit left of its first barline when the line opens with a time signature in a changed key. | [0029 r2](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294448496) | S | Header aligned with its first bar | [0029 r2](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294448496) | accepted → 0031 |
 | S39 | Layout | Mid-line time-signature changes on screen overlap the previous bar's last slash (pre-existing). | [0029 r2](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294448496) | S | Clean meter changes | [0029 r2](https://github.com/pepperhorn/chordee/pull/30#pullrequestreview-6294448496) | accepted → 0031 |
-| S40 | Layout | An oversized bar in Full Auto (one that can't fit alone) still overlaps chords, as on `main`, and about 7 px worse in the dense fixture. Give it a measured row, or wrap its lyric. | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | S/M | No chord overlap on extreme bars | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | new |
-| S41 | Mobile | The dynamic-marking input is 12 px, so iOS Safari zooms the page on focus. Keep the computed size at 16 px or more, as 0031 did for ChordInput. | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | S | No iOS focus zoom | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | new |
+| S40 | Layout | An oversized bar in Full Auto (one that can't fit alone) still overlaps chords, as on `main`, and about 7 px worse in the dense fixture. Give it a measured row, or wrap its lyric. | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | S/M | No chord overlap on extreme bars | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | accepted → 0033 |
+| S41 | Mobile | The dynamic-marking input is 12 px, so iOS Safari zooms the page on focus. Keep the computed size at 16 px or more, as 0031 did for ChordInput. | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | S | No iOS focus zoom | [0031 r2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) | accepted → 0032 |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0031 merged and closed — operator approved ("Merge 31", read as item 0031 / PR #32); squashed `eb1673b` as `8e45717`. Merged-main verify passed (349 tests). Operator said "go for the rest": 0025 dispatched; S41 dispatched as quick item 0032 (DynamicInput.tsx carved out of 0025's ownership); S40 queued as 0033 behind 0025.
 
 - 2026-12-11 0031 review r2 [approved](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) at `eb1673bbe65eedf6059f9b92756af4f279cc19b9`; CI green. Non-blocking items logged as S40 and S41. The PR body is stale (old head and figures). Waiting on operator merge approval.
 
