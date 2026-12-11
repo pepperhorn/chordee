@@ -91,7 +91,7 @@ None. If an optional chord can't be placed without widening its bar, stop and re
 ---
 ## Receiver ack
 
-_(implementer fills this in first)_
+Accepted at dispatch base `1f2f065`. I will keep optional chords on their own section-scoped timeline and row without changing primary playback, rhythm or bar packing. I will leave `DynamicInput.tsx`, playback, the Compact formatter and the primary parser untouched. I will verify the edited, read-only and exported chart, and prove parity for charts without optional groups against both the base and a deliberately broken fixture. No open questions.
 
 ---
 ## Return
