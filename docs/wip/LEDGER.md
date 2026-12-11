@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child `node:delegated-task:command%3Amcp%3A783b646c-770d-43ba-8906-0734b43ef9e9%3Athread-send%3A0033-impl-fix1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Answers](docs/handoffs/2026-12-12-0033-oversized-auto-bar-answers--lead-to-codex.md) | 2026-12-12 |
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | in-review | review `node:delegated-task:command%3Amcp%3Aec6be2cf-8388-4708-ab65-35d893bb911b%3Adelegate-task%3A0033-review-r1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/ec6df319a51c06913b296902605f3a829ee122e5/docs/handoffs/2026-12-11-0033-oversized-auto-bar--codex-to-lead.md) | 2026-12-12 |
 
 ## Done / closed
 
@@ -107,6 +107,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 0033 returned done at `ec6df31`: at 320 px the oversized systems scale uniformly to 0.887–0.897×; at 390 px chords condense with no scaling; taps land on the right slot, aligned within 2 px, at 16 px or more; 380 tests; PDFs byte-identical. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-12 Operator chose "Scale that line" for 0033: when 0.75× can't fit, the oversized bar's system scales uniformly. Operator rule: "Never scroll", so the chart never scrolls sideways. Answers handoff committed and implementer resumed. S45 logged, because 0031's zoom above the fit scale still scrolls.
 - 2026-12-11 0033 returned blocked (docs-only draft PR #35 at `e7e6669`). At 320 px the dense bar needs 247.28 px of beat space at 0.75× but has 220.80 px, so it would need 0.619×. At 390 px it fits (290.80 px available). Asked the human to choose the width policy.
 - 2026-12-11 0033 dispatched as a quick item to codex/gpt-6.2-sol (high). Lead decisions in the handoff, for the oversized Auto bar's row on screen only: wrap the lyric via Pretext, then use min-width distribution, then condense chords to no less than 0.75×; otherwise report blocked. Print, explicit counts and Compact are unchanged.
