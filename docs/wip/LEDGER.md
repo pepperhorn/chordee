@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | in-review | review `node:delegated-task:command%3Amcp%3A5419eccf-1e7e-4540-82bf-37ce31d4865c%3Adelegate-task%3A0027-review-r2` | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | [#29](https://github.com/pepperhorn/chordee/pull/29) | `t3-defd619b-b79283f481bb51ec` | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Return](https://github.com/pepperhorn/chordee/blob/0e610f186d59281a5091bfd85302c5e4fd88bfa2/docs/handoffs/2026-12-11-0027-mobile-compact-view--codex-to-lead.md) | 2026-12-11 |
+| 0027 | Mobile compact view | changes-requested | child `node:delegated-task:command%3Amcp%3A79d59adc-3812-4cf1-8ffe-87315d4117e9%3Athread-send%3A0027-impl-r1-fix2` | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | [#29](https://github.com/pepperhorn/chordee/pull/29) | `t3-defd619b-b79283f481bb51ec` | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Return](https://github.com/pepperhorn/chordee/blob/0e610f186d59281a5091bfd85302c5e4fd88bfa2/docs/handoffs/2026-12-11-0027-mobile-compact-view--codex-to-lead.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
@@ -89,6 +89,8 @@ Next ID: 0029
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0027 review r2 [changes requested](https://github.com/pepperhorn/chordee/pull/29#pullrequestreview-6291134089) at `0e610f1`: r1 fixes confirmed; new defect — extension and bass accidentals (U+E260/E262, baseline-centred) render as subscripts, and bass accidentals are undersized (`src/lib/chordCompact.ts:63-66`). Implementer resumed: use chord-symbol accidentals U+ED60/ED62 or lift by measured descent, plus an SVG baseline regression. Next review is r3, the last under the limit.
 
 - 2026-12-11 0027 r1 fixes pushed at `0e610f1`: wedges and down-stem tuplet numbers clear beams by 4.50 px at 360 px, SMuFL accidentals in Compact extensions and bass notes (Stock unchanged). New regressions fail on `d4e7b55` and pass on the head. 310 tests, 69/69 parity zero drift, PDF byte-identical. Review r2 delegated to claudeAgent/claude-sonnet-5-5 (high).
 
