@@ -38,7 +38,7 @@ function reserveBarActionRows(layout: LayoutResult, zoom: number) {
     rect: { ...entry.rect, y: entry.rect.y + (offsets.get(entry.target.sectionId) ?? 0) },
   }))
   return {
-    layout: { lines, totalHeight: layout.totalHeight + offset, positionMap: { entries } },
+    layout: { ...layout, lines, totalHeight: layout.totalHeight + offset, positionMap: { entries } },
     actionRows,
   }
 }
@@ -133,6 +133,7 @@ export function ChartContainer() {
   const [aboutOpen, setAboutOpen] = useState(false)
   const compact = useChartStore((s) => s.ui.viewMode === "compact")
   const zoom = useChartStore((s) => s.ui.zoom)
+  const fixedCount = useChartStore((s) => s.ui.measuresPerLineMode === "fixed")
   const theme = useChartStore((s) => s.ui.theme)
   const activeInput = useChartStore((s) => s.ui.activeInput)
   const paperTexture = useChartStore((s) => s.ui.paperTexture)
@@ -156,18 +157,20 @@ export function ChartContainer() {
     return () => observer.disconnect()
   }, [])
 
-  // Adjust for zoom — layout uses the un-zoomed width
-  const svgWidth = containerWidth / (zoom / 100)
+  // Fixed rows fit at 100% first. User zoom then magnifies or reduces that fit.
+  const svgWidth = fixedCount ? containerWidth : containerWidth / (zoom / 100)
   const scoreLayout = useChartLayout(svgWidth)
+  const scale = scoreLayout?.scale ?? 1
+  const screenZoom = scale * zoom / 100
   const editorLayout = useMemo(
-    () => scoreLayout && !readOnly ? reserveBarActionRows(scoreLayout, zoom / 100) : null,
-    [scoreLayout, readOnly, zoom],
+    () => scoreLayout && !readOnly ? reserveBarActionRows(scoreLayout, screenZoom) : null,
+    [scoreLayout, readOnly, screenZoom],
   )
   const fullLayout = editorLayout?.layout ?? scoreLayout
   const compactLayout = useCompactLayout(containerWidth, compact)
   const layout = compact ? compactLayout : fullLayout
   const { headerH } = chartHeaderMetrics(chart.meta, fontConfig)
-  useViewScrollAnchor(containerRef, spacerRef, layout, compact ? 1 : zoom / 100, headerH)
+  useViewScrollAnchor(containerRef, spacerRef, layout, compact ? 1 : screenZoom, headerH)
 
   // The dock can resize the score after selection (auto-open, disclosures, menu).
   useLayoutEffect(() => {
@@ -193,7 +196,7 @@ export function ChartContainer() {
     if (activeInput !== "timesig" || !selection?.slotId || !layout) return null
     const entry = layout.positionMap.entries.find((e) => e.target.slotId === selection.slotId)
     if (!entry) return null
-    return { x: entry.rect.x, y: entry.rect.y - 40 }
+    return { x: entry.rect.x * scale, y: entry.rect.y * scale - 40 }
   })()
 
   return (
@@ -224,7 +227,7 @@ export function ChartContainer() {
                   <SectionBarActions
                     key={section.id}
                     name={`section ${name}`}
-                    top={headerH + y}
+                    top={(headerH + y) * scale}
                     zoom={zoom / 100}
                     count={section.measures.length}
                     onAdd={() => addMeasure(section.id)}

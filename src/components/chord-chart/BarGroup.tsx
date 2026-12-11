@@ -146,7 +146,7 @@ export function BarGroup({ bar, lineY, print = false }: BarGroupProps) {
   // Clef + key sig width for offset calculation
   const clefFontSize = Math.round(32 * clefScale)
   const clefKeySigWidth = shouldShowAnything
-    ? bar.printClefKeySigWidth ?? (estimateClefKeySigWidth(chartKey, clef, clefFontSize) - (shouldShowClef ? 0 : clefFontSize))
+    ? bar.printClefKeySigWidth ?? (estimateClefKeySigWidth(print || showKeySig ? chartKey : "C", clef, clefFontSize) - (shouldShowClef ? 0 : clefFontSize))
     : 0
 
   const clefX = opening?.x ?? -(clefKeySigWidth + 4 + (bar.printTimeSignatureWidth ?? 0))

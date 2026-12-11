@@ -2,8 +2,8 @@ import type { ChordChart, Section, Measure, Beat, BeatSlot } from "../schema"
 import { formatChord } from "../utils"
 import { chordToNashville, formatNashville } from "../nashville"
 import { measureRich, measurementCache } from "./cache"
-import { barsFit, uniformBarsPerLine } from "./barPacking"
-import { justifyLine } from "./justify"
+import { barsFit, exactBarRows, packBalancedBars, rowWidth, scaleToFit } from "./barPacking"
+import { distributeWithMinimums, justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
 import { engravingRhythm } from "../slashRhythm"
 import { computeCompactLayout } from "./compact"
@@ -42,6 +42,7 @@ function collectUniqueStrings(chart: ChordChart, key: string): {
       for (const beat of measure.beats) {
         if (beat.lyrics) lyrics.add(beat.lyrics)
         for (const slot of beat.slots) {
+          if (slot.noChord) chords.add("N.C.")
           if (slot.chord) {
             chords.add(formatChord(slot.chord))
             // Pre-measure derived Nashville text, in case display switches.
@@ -79,7 +80,7 @@ function measureStrings(
 // collide. Below this, line-breaking must not pack another bar onto the line.
 // Empty beats (slash-only) can be far tighter than the comfortable display
 // width, which is what lets more bars share a line when the chords are short.
-const MIN_CONTENT_BEAT_WIDTH = 16
+const MIN_CONTENT_BEAT_WIDTH = 12
 
 function computeBeatWidth(
   beat: Beat,
@@ -95,7 +96,7 @@ function computeBeatWidth(
   // text is rendered in the chord row. In "nashville" mode the chord row is
   // replaced by the Nashville number; in other modes it's the chord symbol.
   let naturalChordWidth = 0
-  let minChordWidth = 0
+  let minSlotWidth = MIN_CONTENT_BEAT_WIDTH
   for (const slot of beat.slots) {
     let text = ""
     if (config.notationDisplay === "nashville") {
@@ -108,11 +109,11 @@ function computeBeatWidth(
       if (slot.chord) text = formatChord(slot.chord)
       else if (slot.nashvilleChord) text = formatNashville(slot.nashvilleChord)
     }
-    const w = chordWidths.get(text) ?? 0
+    const w = chordWidths.get(slot.noChord ? "N.C." : text) ?? 0
     // Comfortable: at least the slash-friendly minimum. Min: just enough that
     // the chord text doesn't touch (or a tight floor for empty/slash beats).
     naturalChordWidth += Math.max(w + beatPaddingX, comfortable / beat.slots.length)
-    minChordWidth += w > 0 ? w + beatPaddingX : MIN_CONTENT_BEAT_WIDTH
+    minSlotWidth = Math.max(minSlotWidth, w + beatPaddingX)
   }
 
   let lyricWidth = 0
@@ -127,7 +128,7 @@ function computeBeatWidth(
       comfortable
     ),
     min: Math.max(
-      minChordWidth,
+      minSlotWidth * beat.slots.length,
       lyricWidth + beatPaddingX,
       MIN_CONTENT_BEAT_WIDTH
     ),
@@ -143,6 +144,8 @@ interface BarInfo {
   measure: Measure
   meter: Section["timeSignature"]
   beatWidths: number[]
+  minBeatWidths?: number[]
+  screenTimeWidth?: number
   naturalWidth: number
   /** Tightest width before chord text / lyrics collide — used for line breaking. */
   minWidth: number
@@ -183,7 +186,7 @@ function computeBarWidths(
       const totalMinBeat = beats.reduce((sum, b) => sum + b.min, 0)
       const { start: startBarlineW, end: endBarlineW } = getMeasureBarlineWidths(measure)
       const naturalWidth = totalBeatWidth + startBarlineW + endBarlineW + barPaddingX * 2
-      const minWidth = totalMinBeat + startBarlineW + endBarlineW + barPaddingX
+      const minWidth = totalMinBeat + startBarlineW + endBarlineW + barPaddingX * 2
 
       bars.push({
         sectionId: section.id,
@@ -192,6 +195,7 @@ function computeBarWidths(
         measure,
         meter,
         beatWidths,
+        minBeatWidths: beats.map((beat) => beat.min),
         naturalWidth,
         minWidth,
       })
@@ -259,15 +263,16 @@ function prepareSignatures(chart: ChordChart, bars: BarInfo[], config: LayoutCon
     previousMeter = meterKey
     previousSection = bar.sectionId
 
-    const region = regions?.get(bar.measure)
-    if (!region) continue
-    const count = signatureAccidentals(region.key, clef, region.previousKey).length
-    const barline = [bar.measure, config.spacing.staveHeight, metrics?.barlineScale, metrics?.barlineFont] as const
     const timeWidth = bar.print?.timeWidth ?? (bar.timeSignature
       ? Math.ceil(Math.max(
           measurementCache.measureText(String(meter.beats), metrics?.timeFont ?? "700 28px PetalumaScript, serif"),
           measurementCache.measureText(String(meter.beatUnit), metrics?.timeFont ?? "700 28px PetalumaScript, serif"),
         )) + 8 : 0)
+    if (!bar.print) bar.screenTimeWidth = timeWidth
+    const region = regions?.get(bar.measure)
+    if (!region) continue
+    const count = signatureAccidentals(region.key, clef, region.previousKey).length
+    const barline = [bar.measure, config.spacing.staveHeight, metrics?.barlineScale, metrics?.barlineFont] as const
     const width = signatureWidth(count)
     const gap = openingSignatureGap(...barline)
     bar.key = { name: region.key, count, width, clefWidth, gap, timeWidth }
@@ -356,50 +361,71 @@ function lineShowsClef(
   /* "start" */ return lineIndex === 0
 }
 
-function breakIntoLines(
-  bars: BarInfo[],
-  config: LayoutConfig
-): BarInfo[][] {
-  const { chartPaddingX, barGap, clefKeySigWidth } = config.spacing
-  // The requested bars/line acts as a CEILING, not an absolute. "auto" aims
-  // for 4; an explicit choice is honored up to MAX_BPL. We only pack as many
-  // bars as fit at their *minimum* (chord-text-tight) widths — so as long as
-  // the chord labels themselves don't collide, more bars share a line, and
-  // justification then stretches them out to fill the row. We only drop the
-  // count when the text would actually overlap.
-  const TARGET_BPL = 4
-  const MAX_BPL = 6
-  const ceiling =
-    config.measuresPerLine === "auto"
-      ? TARGET_BPL
-      : Math.min(config.measuresPerLine, MAX_BPL)
+function screenSignature(bar: BarInfo, first: boolean, showClef: boolean, config: LayoutConfig) {
+  const timeWidth = bar.screenTimeWidth ?? 0
+  if (first) {
+    const stub = openingStub(bar, showClef)
+    if (stub) return { stub, before: stub.timeWidth, inline: 0, timeX: undefined }
+    const gap = timeWidth ? openingSignatureGap(
+      bar.measure, config.spacing.staveHeight, config.signatureMetrics?.barlineScale, config.signatureMetrics?.barlineFont,
+    ) : 0
+    const keyWidth = openingWidth(bar, showClef, config)
+    const before = Math.max(0, timeWidth + gap - config.spacing.chartPaddingX)
+    // Use the existing margin before moving the first bar. If a standalone
+    // meter already fits at its usual anchor, keep its original position.
+    const opening = timeWidth && (keyWidth || before || 24 + timeWidth / 2 > config.spacing.chartPaddingX)
+      ? { keyWidth, timeWidth, gap, previousKey: undefined }
+      : undefined
+    return { stub: opening, before, inline: 0, timeX: undefined }
+  }
+  if (bar.key?.change) {
+    return { stub: undefined, before: 0, inline: inlineWidth(bar), timeX: bar.key.change.x + bar.key.width + timeWidth / 2 }
+  }
+  if (!timeWidth) return { stub: undefined, before: 0, inline: 0, timeX: undefined }
+  const x = inlineSignatureX(
+    bar.measure, config.spacing.staveHeight, config.signatureMetrics?.barlineScale, config.signatureMetrics?.barlineFont,
+  )
+  return { stub: undefined, before: 0, inline: x - getMeasureBarlineWidths(bar.measure).start + timeWidth, timeX: x + timeWidth / 2 }
+}
 
-  const lines: BarInfo[][] = []
-  let sectionStart = 0
-  while (sectionStart < bars.length) {
-    const sid = bars[sectionStart]!.sectionId
-    let sectionEnd = sectionStart
-    while (sectionEnd < bars.length && bars[sectionEnd]!.sectionId === sid) {
-      sectionEnd++
-    }
-    const sectionBars = bars.slice(sectionStart, sectionEnd)
-    const n = sectionBars.length
+function screenRowBoxes(row: BarInfo[], showClef: boolean, config: LayoutConfig) {
+  const equalWidth = config.justification === "equal" ? Math.max(...row.map((bar) => bar.minWidth)) : undefined
+  const { chartPaddingX } = config.spacing
+  return [
+    chartPaddingX + openingWidth(row[0], showClef, config),
+    ...row.map((bar, i) => {
+      const { before, inline } = screenSignature(bar, i === 0, showClef, config)
+      return (equalWidth ?? bar.minWidth) + before + inline
+    }),
+    chartPaddingX,
+  ]
+}
 
-    // Reserve the widest opening in the section so each row can use the same bar count.
-    const openingBudget = Math.max(clefKeySigWidth, ...sectionBars.map((bar) =>
-      openingWidth(bar, true, config) + (bar.key?.timeWidth ?? 0)))
-    const available = config.containerWidth - chartPaddingX * 2 - openingBudget
-    const chosen = uniformBarsPerLine(sectionBars.map((bar) => bar.minWidth + inlineWidth(bar)), ceiling, available, barGap)
-
-    // Split section into uniform lines of `chosen` bars each
-    for (let i = 0; i < n; i += chosen) {
-      lines.push(sectionBars.slice(i, i + chosen))
-    }
-
-    sectionStart = sectionEnd
+function breakIntoLines(bars: BarInfo[], config: LayoutConfig) {
+  const sections: BarInfo[][] = []
+  for (const bar of bars) {
+    const section = sections.at(-1)
+    if (section?.[0].sectionId === bar.sectionId) section.push(bar)
+    else sections.push([bar])
   }
 
-  return lines
+  const lines: BarInfo[][] = []
+  let requiredWidth = config.containerWidth
+  for (const section of sections) {
+    const showsClef = (first: boolean) =>
+      lineShowsClef(lines.length === 0 && first ? 0 : 1, first, config.clefDisplay)
+    const rows = config.measuresPerLine === "auto"
+      ? packBalancedBars(section, (row, first) =>
+          barsFit(screenRowBoxes(row, showsClef(first), config), config.containerWidth))
+      : exactBarRows(section, config.measuresPerLine)
+    if (config.measuresPerLine !== "auto") {
+      for (const [i, row] of rows.entries()) {
+        requiredWidth = Math.max(requiredWidth, rowWidth(screenRowBoxes(row, showsClef(i === 0), config)))
+      }
+    }
+    lines.push(...rows)
+  }
+  return { lines, requiredWidth }
 }
 
 // ── Step 6-7: Generate positioned layout ───────────────────────────────
@@ -439,7 +465,8 @@ function buildLayoutResult(
 
     // Determine if clef should show on this line based on clefDisplay setting
     const shouldShowClef = lineShowsClef(isFirstLine ? 0 : 1, isNewSection, config.clefDisplay)
-    const stub = openingStub(barLine[0], shouldShowClef)
+    const screen = config.print ? undefined : barLine.map((bar, i) => screenSignature(bar, i === 0, shouldShowClef, config))
+    const stub = config.print ? openingStub(barLine[0], shouldShowClef) : screen?.[0].stub
     const clefKeySigWidth = openingWidth(barLine[0], shouldShowClef, config)
 
     // Per-line margin: only reserve clef space when clef is shown
@@ -451,6 +478,8 @@ function buildLayoutResult(
       ? Math.max(regularWidth, printBarsWidth(barLine, config.justification === "equal", shouldShowClef))
       : regularWidth
 
+    const firstBarInset = screen?.[0].before ?? 0
+
     // Section header when section changes
     if (sectionId !== lastSectionId) {
       const section = barLine[0].section
@@ -461,8 +490,8 @@ function buildLayoutResult(
         elements: [
           {
             type: "section-header" as const,
-            x: config.print ? chartPaddingX : leftMargin,
-            width: config.print ? config.containerWidth - chartPaddingX * 2 : availableWidth,
+            x: config.print ? chartPaddingX : leftMargin + firstBarInset,
+            width: config.print ? config.containerWidth - chartPaddingX * 2 : availableWidth - firstBarInset,
             text: section.name,
             rehearsalMark: section.rehearsalMark,
             sectionId,
@@ -477,12 +506,28 @@ function buildLayoutResult(
     }
 
     // Justify bars in this line
-    const justified = justifyLine(
+    const signatures = screen
+      ? rowWidth(screen.map(({ before, inline }) => before + inline))
+      : barLine.reduce((sum, bar, i) => sum + reservedSignatureWidth(bar, i === 0, shouldShowClef), 0)
+    const barArea = availableWidth - signatures
+    let justified = justifyLine(
       barLine.map((bar, i) => ({ index: i, naturalWidth: bar.naturalWidth })),
-      availableWidth - barLine.reduce((sum, bar, i) =>
-        sum + reservedSignatureWidth(bar, i === 0, shouldShowClef), 0),
+      barArea,
       config.justification
     )
+
+    // Keep the legacy compression for an oversized Auto bar.
+    const useMinimums = screen && (config.measuresPerLine !== "auto" ||
+      barLine.length > 1 || barLine[0].minWidth <= barArea)
+    if (useMinimums) {
+      const widths = distributeWithMinimums(justified.map(({ width }) => width), barLine.map(({ minWidth }) => minWidth), barArea)
+      let x = 0
+      justified = widths.map((width, index) => {
+        const bar = { index, x, width }
+        x += width
+        return bar
+      })
+    }
 
     // Determine whether this line has any chord-bearing slot (for Nashville above row)
     let lineHasChords = false
@@ -516,8 +561,9 @@ function buildLayoutResult(
     for (const jBar of justified) {
       const bar = barLine[jBar.index]
       const change = isFirstBarInLine ? undefined : bar.key?.change
-      const extraWidth = isFirstBarInLine ? 0 : inlineWidth(bar)
-      signatureOffset += beforeBarTimeWidth(bar, isFirstBarInLine, shouldShowClef)
+      const sig = screen?.[jBar.index]
+      const extraWidth = sig?.inline ?? (isFirstBarInLine ? 0 : inlineWidth(bar))
+      signatureOffset += sig?.before ?? beforeBarTimeWidth(bar, isFirstBarInLine, shouldShowClef)
       const barX = leftMargin + jBar.x + signatureOffset
       signatureOffset += extraWidth
 
@@ -527,16 +573,18 @@ function buildLayoutResult(
       const { start: startBarlineW, end: endBarlineW } = getMeasureBarlineWidths(bar.measure)
       const beatAreaWidth = innerWidth - startBarlineW - endBarlineW
 
+      const preferred = bar.beatWidths.map((width) => totalNaturalBeat > 0
+        ? (width / totalNaturalBeat) * beatAreaWidth : beatAreaWidth / bar.measure.beats.length)
+      const beatWidths = useMinimums && bar.minBeatWidths
+        ? distributeWithMinimums(preferred, bar.minBeatWidths, beatAreaWidth) : preferred
+
       let beatX = barPaddingX + startBarlineW + extraWidth
       const layoutBeats: LayoutBeat[] = []
       const rhythm = engravingRhythm(bar.measure, bar.meter)
 
       for (let bi = 0; bi < bar.measure.beats.length; bi++) {
         const beat = bar.measure.beats[bi]
-        const naturalBeatW = bar.beatWidths[bi]
-        const beatWidth = totalNaturalBeat > 0
-          ? (naturalBeatW / totalNaturalBeat) * beatAreaWidth
-          : beatAreaWidth / bar.measure.beats.length
+        const beatWidth = beatWidths[bi]
 
         // Distribute slot widths evenly within beat
         const slotWidth = beatWidth / beat.slots.length
@@ -658,9 +706,10 @@ function buildLayoutResult(
             timeX: stub.timeWidth ? -stub.gap - stub.timeWidth / 2 : undefined,
           },
         }),
+        ...(!change && sig?.timeX !== undefined && { inlineTimeX: sig.timeX }),
         ...(change && bar.key && {
           keyChange: { x: change.x, previousKey: change.previousKey },
-          inlineTimeX: startBarlineW + extraWidth - bar.key.timeWidth / 2,
+          inlineTimeX: sig?.timeX ?? startBarlineW + extraWidth - bar.key.timeWidth / 2,
         }),
       })
       isFirstBarInLine = false
@@ -723,8 +772,13 @@ export function computeLayout(
   prepareSignatures(chart, bars, config)
 
   // Step 5: Line breaking
-  const barLines = breakIntoLines(bars, config)
+  const { lines, requiredWidth } = breakIntoLines(bars, config)
+  if (requiredWidth <= config.containerWidth) return buildLayoutResult(lines, config)
 
-  // Step 6-7: Generate positioned layout + position map
-  return buildLayoutResult(barLines, config)
+  const scale = scaleToFit(config.containerWidth, requiredWidth)
+  return {
+    ...buildLayoutResult(lines, { ...config, containerWidth: requiredWidth }),
+    contentWidth: requiredWidth,
+    scale,
+  }
 }

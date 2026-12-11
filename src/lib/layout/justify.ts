@@ -41,3 +41,13 @@ export function justifyLine(
     return result
   })
 }
+
+/** Keep normal justification where it fits. At narrow widths use available
+ * slack to preserve the measured minimum of every bar or beat. */
+export function distributeWithMinimums(preferred: number[], minimum: number[], width: number): number[] {
+  if (preferred.every((size, i) => size >= minimum[i])) return preferred
+  const slack = Math.max(0, width - minimum.reduce((sum, size) => sum + size, 0))
+  const weights = preferred.map((size, i) => Math.max(0, size - minimum[i]))
+  const total = weights.reduce((sum, weight) => sum + weight, 0)
+  return minimum.map((size, i) => size + (total ? slack * weights[i] / total : slack / minimum.length))
+}

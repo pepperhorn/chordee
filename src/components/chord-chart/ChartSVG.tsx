@@ -93,6 +93,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
         8
       : 0
   const totalH = layout.totalHeight + headerH + copyrightBlockH
+  const scale = print ? 1 : layout.scale ?? 1
+  const drawingWidth = compact ? containerWidth : layout.contentWidth ?? containerWidth
 
   return (
     <FontConfigOverrideProvider value={fontConfigOverride ?? null}>
@@ -107,8 +109,10 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
       aria-label={`Chord chart: ${meta.title || "Untitled"}`}
       data-header-height={headerH}
       data-total-height={totalH}
-      width={layout.contentWidth ?? containerWidth}
-      height={totalH}
+      data-layout-scale={print ? undefined : scale}
+      width={(layout.contentWidth ?? containerWidth) * scale}
+      height={totalH * scale}
+      viewBox={scale < 1 ? `0 0 ${drawingWidth} ${totalH}` : undefined}
       style={{ display: "block" }}
       onClick={compact ? undefined : (e) => {
         if ((e.target as SVGElement).tagName === "svg") {
@@ -122,7 +126,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
           {/* Title — centered */}
           <text
             className="chart-title"
-            x={containerWidth / 2}
+            x={drawingWidth / 2}
             y={titleFontSize + 10}
             textAnchor="middle"
             fontSize={titleFontSize}
@@ -142,7 +146,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
           {meta.subtitle && (
             <text
               className="chart-subtitle"
-              x={containerWidth / 2}
+              x={drawingWidth / 2}
               y={titleFontSize + subtitleFontSize + 14}
               textAnchor="middle"
               fontSize={subtitleFontSize}
@@ -163,7 +167,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
           {(meta.composer || meta.arranger) && (
             <text
               className="chart-composer"
-              x={containerWidth - 40}
+              x={drawingWidth - 40}
               y={titleFontSize + (meta.subtitle ? subtitleFontSize + 4 : 0) + infoFontSize + 14}
               textAnchor="end"
               fontSize={infoFontSize}
@@ -222,7 +226,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
       {hasCopyright && (
         <text
           className="chart-copyright"
-          x={containerWidth / 2}
+          x={drawingWidth / 2}
           y={headerH + layout.totalHeight + COPYRIGHT_OFFSET + copyrightFontSize}
           textAnchor="middle"
           fontSize={copyrightFontSize}
@@ -241,7 +245,7 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
       {hasFooterText && (
         <text
           className="chart-footer-text"
-          x={containerWidth / 2}
+          x={drawingWidth / 2}
           y={
             headerH +
             layout.totalHeight +

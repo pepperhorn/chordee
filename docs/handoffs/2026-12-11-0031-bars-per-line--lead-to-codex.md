@@ -84,7 +84,7 @@ None. If balancing and the "exact N" rule conflict for a section's remainder, th
 ---
 ## Receiver ack
 
-_(implementer fills this in first)_
+I will honour exact Full counts through uniform screen scaling, use Pretext to fit balanced Full Auto and Compact rows, and fix the screen header and meter spacing. Print and PDF stay unchanged. I will record browser measurements and the deliberate print failure, and commit the screen baseline separately. No open questions.
 
 ---
 ## Return

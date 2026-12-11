@@ -73,6 +73,7 @@ export interface LayoutResult {
   positionMap: PositionMap
   compact?: boolean
   contentWidth?: number
+  scale?: number
 }
 
 export interface LayoutLine {

@@ -3,7 +3,7 @@ import { formatChordCompact, type ChordInk, type CompactChordShape } from "../ch
 import { resolveMetricsPx, DEFAULT_SMUFL_FONT } from "../glyphs/registry"
 import type { EngravedRhythm } from "../slashRhythm"
 import { keyRegions, signatureAccidentals } from "../keyRegions"
-import { barsFit, packCompactBars } from "./barPacking"
+import { barsFit, packBalancedBars, rowWidth } from "./barPacking"
 import { measurementCache } from "./cache"
 import { COMPACT_INK_GAP, COMPACT_RHYTHM_SCALE, measureCompactRhythm, type CompactEvent, type CompactTuplet } from "./compactRhythm"
 import { getMeasureBarlineWidths } from "./constants"
@@ -56,10 +56,18 @@ function placeContents(bar: CompactBarInfo, width: number, rhythm: boolean, inli
   const right = width - end - BAR_PADDING + inlineWidth
   const span = right - left
   const beatCount = bar.measure.beats.length || bar.section.timeSignature.beats
+  // Keep the preferred beat grid where possible, but leave room for the
+  // measured ink of the following chords before pushing this bar to a wider row.
+  let limit = right + CHORD_GAP
+  const latest = bar.chords.map(() => 0)
+  for (let i = bar.chords.length - 1; i >= 0; i--) {
+    limit -= bar.chords[i].width + CHORD_GAP
+    latest[i] = limit
+  }
   let chordEdge = left - CHORD_GAP
   const chords = new Map(bar.chords.map(({ id, time, width: chordWidth }, index) => {
     const at = bar.chords.length === 2 ? index / 2 : time / beatCount
-    const x = Math.max(left + at * span, chordEdge + CHORD_GAP)
+    const x = Math.max(Math.min(left + at * span, latest[index]), chordEdge + CHORD_GAP)
     chordEdge = x + chordWidth
     return [id, x] as const
   }))
@@ -162,16 +170,6 @@ export function computeCompactLayout(
     })
 
     if (!bars.length) continue
-    if (section.name || section.rehearsalMark || section.navigation) {
-      const height = Math.max(24, config.spacing.headerHeight * 0.84) + 6
-      lines.push({
-        y, height, sectionId: section.id,
-        elements: [{ type: "section-header", x: EDGE, width: config.containerWidth - 2 * EDGE,
-          sectionId: section.id, text: section.name, rehearsalMark: section.rehearsalMark, navigation: section.navigation?.type }],
-      })
-      y += height
-    }
-
     const rowGeometry = (row: CompactBarInfo[]) => {
       const hasRhythm = row.some(({ hasRhythm }) => hasRhythm)
       const rowShapes = row.flatMap((bar) => [...bar.shapes.values()])
@@ -210,15 +208,27 @@ export function computeCompactLayout(
       return { before: 0, inline: keyX - start + before, keyX }
     })
     const available = (insets: ReturnType<typeof barInsets>) =>
-      config.containerWidth - EDGE * 2 - insets.reduce((total, { before, inline }) => total + before + inline, 0)
-    const barLines = packCompactBars(bars, (row) => {
+      config.containerWidth - EDGE * 2 - rowWidth(insets.map(({ before, inline }) => before + inline))
+    const barLines = packBalancedBars(bars, (row) => {
       const insets = barInsets(row, row.some(({ previousKey }) => previousKey !== undefined) ? rowGeometry(row).lineBottom : 0)
       const space = available(insets)
       const width = space / row.length
       const rhythm = row.some(({ hasRhythm }) => hasRhythm)
       if (width <= 0) return false
       return barsFit(row.map((bar, i) => width + Math.max(0, placeContents(bar, width, rhythm, insets[i].inline).overflow)), space + 1e-7)
-    })
+    }, { avoidGrowingRows: true })
+    if (section.name || section.rehearsalMark || section.navigation) {
+      const firstRow = barLines[0]
+      const x = EDGE + (firstRow[0].timeSignature ? barInsets(firstRow, rowGeometry(firstRow).lineBottom)[0].before : 0)
+      const height = Math.max(24, config.spacing.headerHeight * 0.84) + 6
+      lines.push({
+        y, height, sectionId: section.id,
+        elements: [{ type: "section-header", x, width: config.containerWidth - x - EDGE,
+          sectionId: section.id, text: section.name, rehearsalMark: section.rehearsalMark, navigation: section.navigation?.type }],
+      })
+      y += height
+    }
+
     for (const row of barLines) {
       const { hasRhythm, chordY, rhythmY, signatureY, lyricsY, lineBottom } = rowGeometry(row)
       const insets = barInsets(row, lineBottom)
