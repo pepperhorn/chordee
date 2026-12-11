@@ -11,8 +11,8 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0025 | Bracketed optional chord changes | dispatched | lead: delegate | — | `orch/0025-bracketed-optional-changes` | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Dispatch](../handoffs/2026-12-11-0025-bracketed-optional-changes--lead-to-codex.md) | 2026-12-11 |
-| 0032 | [quick] Dynamic input iOS focus zoom | dispatched | lead: delegate | — | `orch/0032-dynamic-input-ios-zoom` | — | — | — | — | — | [Dispatch](../handoffs/2026-12-11-0032-dynamic-input-ios-zoom--lead-to-codex.md) | 2026-12-11 |
+| 0025 | Bracketed optional chord changes | dispatched | child `node:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | codex/gpt-6.2-sol | `orch/0025-bracketed-optional-changes` | — | T3 | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0025-impl-r1` | [Spec](../specs/0025-bracketed-optional-changes.md) | [Plan](../plans/0025-bracketed-optional-changes.md) | [Dispatch](../handoffs/2026-12-11-0025-bracketed-optional-changes--lead-to-codex.md) | 2026-12-11 |
+| 0032 | [quick] Dynamic input iOS focus zoom | dispatched | child `node:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0032-impl-r1` | codex/gpt-6.2-sol | `orch/0032-dynamic-input-ios-zoom` | — | T3 | `thread:delegated-task:command%3Amcp%3Ad1c26f8b-f06a-412f-be09-f899773d6af3%3Adelegate-task%3A0032-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-11-0032-dynamic-input-ios-zoom--lead-to-codex.md) | 2026-12-11 |
 | 0033 | Oversized Auto bar overlaps chords (S40) | blocked | after 0025 merges (layout ownership), then spec as quick or normal | — | — | — | — | — | — | — | — | 2026-12-11 |
 
 ## Done / closed
