@@ -172,9 +172,10 @@ async function pdf(page, name, verify) {
   const dialog = page.getByRole("dialog", { name: "Export PDF" })
   await dialog.locator(".preview-page-badge").first().waitFor()
   if (verify) {
-    const preview = await signatures(dialog)
+    const pages = dialog.locator(".preview-pages-stack")
+    const preview = await signatures(pages)
     checkSignatures(preview, () => true)
-    evidence.pdfPreview = { rows: preview, gaps: await checkOrder(dialog) }
+    evidence.pdfPreview = { rows: preview, gaps: await checkOrder(pages) }
   }
   const path = join(out, `${name}.pdf`)
   await download(page, dialog, "Download PDF", (file) => file.saveAs(path))
@@ -208,7 +209,14 @@ async function harmonicOutput(page, scope) {
 }
 
 const changes = (scope) => scope.locator(".clef-key-signature[data-previous-key]")
-const keyAt = (scope, number) => changes(bar(scope, number)).getAttribute("data-key", { timeout: 1000 }).catch(() => null)
+async function checkKeyAt(scope, number, expected) {
+  const stub = changes(bar(scope, number))
+  if (expected === null) await stub.waitFor({ state: "detached" })
+  else {
+    await stub.and(scope.locator(`[data-key="${expected}"]`)).waitFor({ state: "attached" })
+    assert.equal(await stub.getAttribute("data-key"), expected)
+  }
+}
 
 try {
   const page = await open(1280, undefined, true)
@@ -260,16 +268,17 @@ try {
     await button(panel.getByRole("group", { name: "Key signature from this bar" }), name).click()
   }
   await pick("Ab / Fm")
-  assert.equal(await keyAt(scope, 9), "Ab")
+  await checkKeyAt(scope, 9, "Ab")
   await pick("Db / Bbm")
-  assert.equal(await keyAt(scope, 9), "Db")
+  await checkKeyAt(scope, 9, "Db")
   await button(panel, "Remove key change").click()
-  assert.equal(await changes(bar(scope, 9)).count(), 0)
+  await checkKeyAt(scope, 9, null)
   const history = []
+  const toolbar = page.getByRole("toolbar", { name: "Chart editor toolbar" })
   for (const [action, expected] of [["Undo", "Db"], ["Undo", "Ab"], ["Undo", null],
     ["Redo", "Ab"], ["Redo", "Db"], ["Redo", null]]) {
-    await button(page, action).click()
-    assert.equal(await keyAt(scope, 9), expected)
+    await button(toolbar, action).click()
+    await checkKeyAt(scope, 9, expected)
     history.push([action, expected])
   }
   await pick("Ab / Fm")
