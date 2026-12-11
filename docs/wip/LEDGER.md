@@ -12,7 +12,7 @@ Next ID: 0032
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0029 | Mid-chart key signature changes | dispatched | child `node:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Athread-send%3A0029-impl-r1-answers` | codex/gpt-6.2-sol | `orch/0029-mid-chart-key-signature` | [#30](https://github.com/pepperhorn/chordee/pull/30) | `t3-d960257c-d5be651f1d1e31b3` | `thread:delegated-task:command%3Amcp%3Ace4f7f18-49c5-4eb6-b3a1-0d296668c07e%3Adelegate-task%3A0029-impl-r1` | [Spec](../specs/0029-mid-chart-key-signature.md) | [Plan](../plans/0029-mid-chart-key-signature.md) | [Answers](../handoffs/2026-12-11-0029-mid-chart-key-signature--lead-to-codex-answers.md) | 2026-12-11 |
-| 0030 | [quick] Compact digit gap after root | dispatched | child `node:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Adelegate-task%3A0030-impl-r1` | codex/gpt-6.2-sol | `orch/0030-compact-digit-gap` | — | T3 | `thread:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Adelegate-task%3A0030-impl-r1` | — | — | [Dispatch](../handoffs/2026-12-11-0030-compact-digit-gap--lead-to-codex.md) | 2026-12-11 |
+| 0030 | [quick] Compact digit gap after root | in-review | review `node:delegated-task:command%3Amcp%3Acd1e31ad-ae52-497a-9c22-a6ba23c56e60%3Adelegate-task%3A0030-review-r1` | codex/gpt-6.2-sol | `orch/0030-compact-digit-gap` | [#31](https://github.com/pepperhorn/chordee/pull/31) | `t3-4a14cc0c-2dd3f09abdf31b29` | `thread:delegated-task:command%3Amcp%3Ad151e4e4-2543-45a6-95d0-53d6e9282c66%3Adelegate-task%3A0030-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/b466f66fa5e1c006e2f315bfa1fd8b411186b7c2/docs/handoffs/2026-12-11-0030-compact-digit-gap--codex-to-lead.md) | 2026-12-11 |
 | 0031 | Bars per line: honour explicit counts, opinionated auto | blocked | 0029 and 0030 must merge first (layout and chordCompact ownership), then dispatch | — | — | — | — | — | [Spec](../specs/0031-bars-per-line.md) | [Plan](../plans/0031-bars-per-line.md) | — | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | blocked | after 0029 merges (shares schema, engine and renderer); then plan and dispatch | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-11 |
 
@@ -96,6 +96,8 @@ Next ID: 0032
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0030 returned done at `b466f66` (+139/−21, 4 files): digit gap 0.12 em; Stock suffix at 60% of root size. 330 tests, 69/69 parity zero drift, PDFs byte-identical. At 360 px Autumn Leaves packs 3+3+2 (Compact) and 2+3+2+1 / 3+2+3 (Stock): `Bbmaj7 Ebmaj7` needs 127.5 px of ink, wider than a 3-bar share. That is input for 0031. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high). Over the 50-line auto-merge limit, so the merge needs operator approval.
 
 - 2026-12-11 0031 specced and planned. Operator: an explicit bars-per-line choice in Full must be honoured; auto can be opinionated. Explicit N gives exact rows and a uniform screen scale-down when needed; auto targets 4 with per-line clef reserve and balanced rows; S37's Compact fallback fixes are folded in. Print unchanged. Blocked behind 0029 and 0030.
 
