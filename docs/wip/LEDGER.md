@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | dispatched | child `node:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | [#29](https://github.com/pepperhorn/chordee/pull/29) | `t3-defd619b-b79283f481bb51ec` | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Answers](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md) | 2026-12-11 |
+| 0027 | Mobile compact view | dispatched | child `node:delegated-task:command%3Amcp%3A0dd1d137-ea14-4356-a47a-5ab9b84e2142%3Athread-send%3A0027-impl-r1-answers` | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | [#29](https://github.com/pepperhorn/chordee/pull/29) | `t3-defd619b-b79283f481bb51ec` | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Answers](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
