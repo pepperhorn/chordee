@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child (0033 fix1, resuming implementer) | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Answers](docs/handoffs/2026-12-12-0033-oversized-auto-bar-answers--lead-to-codex.md) | 2026-12-12 |
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child `node:delegated-task:command%3Amcp%3A783b646c-770d-43ba-8906-0734b43ef9e9%3Athread-send%3A0033-impl-fix1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Answers](docs/handoffs/2026-12-12-0033-oversized-auto-bar-answers--lead-to-codex.md) | 2026-12-12 |
 
 ## Done / closed
 
