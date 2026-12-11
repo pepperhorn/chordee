@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child `node:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | — | T3 | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Dispatch](docs/handoffs/2026-12-11-0033-oversized-auto-bar--lead-to-codex.md) | 2026-12-11 |
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | blocked | human: choose the width policy for the 320 px case (0.75× floor needs 247 px, only 221 px is available) | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/e7e666960ce217c228b641eadf1135d504263124/docs/handoffs/2026-12-11-0033-oversized-auto-bar--codex-to-lead.md) | 2026-12-11 |
 
 ## Done / closed
 
@@ -106,6 +106,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-11 0033 returned blocked (docs-only draft PR #35 at `e7e6669`). At 320 px the dense bar needs 247.28 px of beat space at 0.75× but has 220.80 px, so it would need 0.619×. At 390 px it fits (290.80 px available). Asked the human to choose the width policy.
 - 2026-12-11 0033 dispatched as a quick item to codex/gpt-6.2-sol (high). Lead decisions in the handoff, for the oversized Auto bar's row on screen only: wrap the lyric via Pretext, then use min-width distribution, then condense chords to no less than 0.75×; otherwise report blocked. Print, explicit counts and Compact are unchanged.
 - 2026-12-11 0025 merged and closed: r3 approved at `aae8b07`, CI green, squashed as `437e485`. Merged-main verify passed (374 tests). r3's non-blocking polish items are logged as S42–S44. 0033 is unblocked and set to proposed, for the lead to spec.
 - 2026-12-11 0025 fix 2 returned at `aae8b07`: edge-aligned symbols with onset guides, top-down tiers, group-coherent tiers; the edge and export regressions fail on `8365501` and pass on the fix; the long chord exports at Auto/4/5/6; 374 tests, 90 parity cases exact. Review r3 (final round) delegated to claudeAgent/claude-sonnet-5-5 (high).
