@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | dispatched | lead: delegate | — | `orch/0027-mobile-compact-view` | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Dispatch](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex.md) | 2026-12-11 |
+| 0027 | Mobile compact view | dispatched | child `node:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | — | T3 | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Dispatch](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
@@ -88,6 +88,8 @@ Next ID: 0029
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0027 dispatched to codex/gpt-6.2-sol (reasoning high) from `91d6e50`, on the Pretext engine (0028) and long-note rhythm (0026). AC2 wording fixed to match the operator's first-system-only clef and key rule.
 
 - 2026-12-11 0028 merged and closed — operator approved merge; squashed reviewed green `d54d69d` as `0b3e462`. Merged-main verify passed (291 tests). CLAUDE.md Pretext notes corrected. 0027 plan re-based on 0026 + 0028 (both merged; 0026 had merged 2026-12-10) and ready to dispatch.
 
