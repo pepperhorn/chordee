@@ -3,12 +3,12 @@
 - Date: 2026-12-11
 - Type: return
 - Ledger: 0031
-- Outcome: done
+- Outcome: done after [review r1](#review-r1)
 - [Spec](../specs/0031-bars-per-line.md) · [Plan](../plans/0031-bars-per-line.md) · [Dispatch](2026-12-11-0031-bars-per-line--lead-to-codex.md)
 - Branch: `orch/0031-bars-per-line`
 - Worktree: `/home/shaun/.t3/worktrees/chordee/t3-2673c572-2b0deee82fa34f02`
 - Dispatch base: `9721cb5eb3545b435a286b6cfa7660bc97c240d9`
-- Tested candidate: `4a282c6cfc2fbe97ce3246e00b583dde67da2c25`. The return commit adds this document only.
+- Initial tested candidate: `4a282c6cfc2fbe97ce3246e00b583dde67da2c25`. The return commit adds this document only.
 - Tested main: `28eddbd915ce824f15946c902fc562e1161fbd10`. The newer local main `aa677f314eff4b761f9fb479714839b2432b1056` differs only in docs.
 
 ## Goal and scope
@@ -65,3 +65,20 @@ After `orch-deslop`, the fresh install, type check, docs and PWA checks, all 347
 ## Follow-ups
 
 No open implementation questions. Native phone and Safari were not run. Hosted CI and the cross-model review remain with the lead.
+
+## Review r1
+
+[Review r1](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6294855143) tested `2deeaa3e662e61f428d342529816f7e905a51094`. Code and tests are in `107b38f`. The tested candidate, `be3ca420d31637a57aac114fffce6e1cacfb3209`, adds the [screen baseline and before/after table](../../scripts/layout-parity/0031-r1-screen-assignments.md) in a separate commit. Only this handoff changes after that. The environment and main comparison match the initial verification above. Round-one evidence is in `/tmp/chordee-0031-r1-proof/`.
+
+| Finding | Fails on `2deeaa3` | Passes on the r1 candidate |
+|---|---|---|
+| Full Auto oversized lyric | Import Autumn Leaves with the review lyric on bar 3 beat 1 at 390 px. The SVG is 444.66 px wide and the chart scroll width is 445 px. Section B widens as well. The engine test independently finds a 620 px layout with its mocked lyric width. | Auto never rebuilds at the oversized row's minimum width. Bar 3 sits alone and uses the same compression as main. The SVG, chart scroll width and page are all 390 px. Every row ends at x ≈ 378 px. B's bar positions match the chart without the lyric. The SVG scale is 1 and lyric font is 13 px, as on main. |
+| Zoom on a fitted count | At 390 px choose Fixed 4, then use Editor menu → Zoom In. The effective SVG scale remains about 0.64186 and the chart stays 390 px wide because the fit is recalculated against the zoomed width. | Fixed counts fit at 100% first. At 110%, effective scale rises from 0.66826 to 0.73509 with the same 4+4 rows. Width grows from 390 to 429 px, so there is 39 px of intentional chart overflow. |
+| Unused horizontal gap | The engine fixture has three 120 px bars in a 366 px content area. Charging two undrawn 8 px gaps gives 2+1. | Screen fit uses drawn widths and puts all three bars on one row. The vertical system gap and print breaker are unchanged. |
+| Input font on iOS | Tap Cm7, Bbmaj7 and F7 at each fixed count. The input computes to 14 px at Fixed 3 and 12 px at Fixed 4. | All six inputs compute to 16 px. A transform draws the fonts at 14.22 and 12.03 px to match the score. The input remains over the selected chord, and Arrow Right still selects the next slot. This checks CSS sizing and placement in Chromium. Native iOS Safari focus behaviour was not run. |
+
+At 390 px, Full Auto is unchanged from the previous table: A remains 2+2+2+2 and B remains 3+2+3. The 1280 px cases are unchanged. At 100% zoom, Fixed 3 and Fixed 4 now fit at scales 0.79011 and 0.66827 with no sideways overflow and positive chord and barline gaps.
+
+The original Compact and meter checks still pass. The section header aligns to 0 px and the inline meter clears the previous slash by 29.67 px. Both complete parity suites pass. All 30 print cases still have 0.00000 px drift, and both fixed-clock PDFs still match main byte for byte. In a disposable archive, routing `breakPrintLines` through Auto fails `sample/print line assignment`. The expected A row counts are 3+4+1, and the deliberately broken result is 4+4. The override was never part of the branch.
+
+After `orch-deslop`, the fresh install, type, docs, PWA, all 349 unit tests, browser replay and parity passed. Cleanup reduced the oversized-row predicate and centralized mock teardown. The original verification commands still apply, with the r1 proof path above. To replay the three browser failures on a running `2deeaa3` archive, set `CHORDEE_BROWSER_ORIGIN=http://localhost:5512` and run `node scripts/check-bars-per-line.mjs --review-only`. Both focused engine tests also fail on that archive. See `reviewed-unit.log`, `reviewed-browser.log`, `browser.log`, `parity.log`, `verify.log` and `broken-print.log`.
