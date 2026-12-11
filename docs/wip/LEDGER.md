@@ -11,7 +11,7 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | Oversized Auto bar overlaps chords (S40) | proposed | lead: spec S40 and dispatch | — | — | — | — | — | — | — | — | 2026-12-11 |
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | dispatched | child `node:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | — | T3 | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Dispatch](docs/handoffs/2026-12-11-0033-oversized-auto-bar--lead-to-codex.md) | 2026-12-11 |
 
 ## Done / closed
 
@@ -106,6 +106,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-11 0033 dispatched as a quick item to codex/gpt-6.2-sol (high). Lead decisions in the handoff, for the oversized Auto bar's row on screen only: wrap the lyric via Pretext, then use min-width distribution, then condense chords to no less than 0.75×; otherwise report blocked. Print, explicit counts and Compact are unchanged.
 - 2026-12-11 0025 merged and closed: r3 approved at `aae8b07`, CI green, squashed as `437e485`. Merged-main verify passed (374 tests). r3's non-blocking polish items are logged as S42–S44. 0033 is unblocked and set to proposed, for the lead to spec.
 - 2026-12-11 0025 fix 2 returned at `aae8b07`: edge-aligned symbols with onset guides, top-down tiers, group-coherent tiers; the edge and export regressions fail on `8365501` and pass on the fix; the long chord exports at Auto/4/5/6; 374 tests, 90 parity cases exact. Review r3 (final round) delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-11 0025 review r2 [changes requested](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296274009) at `8365501`: the r1 fixes hold, but symbols are clipped at the chart edges (up to 26.6 px, and this can block PDF export), and stacked tiers read bottom-up. Lead decisions: chart edges take priority over the beat window (align the symbol to the edge, keep the onset guide); tier 0 is the top line; assign tiers per group so bracket partners share a line. Implementer resumed. The next review (r3) is the last round before the cap.
