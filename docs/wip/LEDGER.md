@@ -11,7 +11,7 @@ Next ID: 0029
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0027 | Mobile compact view | dispatched | lead: delegate | — | `orch/0027-mobile-compact-view` | — | — | — | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Dispatch](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex.md) | 2026-12-11 |
+| 0027 | Mobile compact view | dispatched | child `node:delegated-task:command%3Amcp%3A0dd1d137-ea14-4356-a47a-5ab9b84e2142%3Athread-send%3A0027-impl-r1-answers` | codex/gpt-6.2-sol | `orch/0027-mobile-compact-view` | [#29](https://github.com/pepperhorn/chordee/pull/29) | `t3-defd619b-b79283f481bb51ec` | `thread:delegated-task:command%3Amcp%3Af09e6af1-ad7b-4218-a890-7d03dc06590a%3Adelegate-task%3A0027-impl-r1` | [Spec](../specs/0027-mobile-compact-view.md) | [Plan](../plans/0027-mobile-compact-view.md) | [Answers](../handoffs/2026-12-11-0027-mobile-compact-view--lead-to-codex-answers.md) | 2026-12-11 |
 | 0025 | Bracketed optional chord changes | specced | human: review draft | — | — | — | — | — | [Spec](../specs/0025-bracketed-optional-changes.md) | — | — | 2026-12-10 |
 
 ## Done / closed
@@ -84,10 +84,15 @@ Next ID: 0029
 | S30 | Test coverage | Query offbeat tie assertions across the score. | `scripts/check-offbeat-durations.mjs:108` counts ties inside beat groups, but ties now render at line level. | S | Keeps the no-tie assertion meaningful | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 | S31 | Rhythm | Curve ties above stem-down notes. | `src/components/chord-chart/SlashTie.tsx` uses a fixed below-note tie height. | S/M | More conventional engraving | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
 | S32 | Rhythm | Handle a whole-rest division whose continuation beats also carry rest flags, if emitted by the importer. | `src/lib/slashRhythm.ts:115` accepts flagged continuations for half rests only. | S/M | Avoids four quarter-rest glyphs for one whole rest | [0026 review](https://github.com/pepperhorn/chordee/pull/27#pullrequestreview-6273807823) | new |
+| S33 | Schema | Support mid-chart key changes: a per-section or per-bar key override in the chart schema, key picker, import/share parsing, and the key signature drawn at the change in Full, Compact and print. | Charts store one key (`meta.key`); `SectionSchema`/`MeasureSchema` have no key field and the parser drops ad hoc ones (`src/lib/schema.ts`; 0027 return handoff parser probe at `a8d1788`). | M | Real charts modulate; Compact's "key sig again at key change" rule needs it | 0027 blocker | new |
 
 Last health scan: 2026-12-08
 
 ## Log
+
+- 2026-12-11 0027 blocked at `a8d1788` (draft [#29](https://github.com/pepperhorn/chordee/pull/29), handoffs only): charts store one key, so AC2's mid-chart key change has no data. Lead narrowed AC2 to the opening key plus time-signature overrides (which bars already carry) and logged mid-chart keys as S33 for the operator. Implementer resumed in its thread.
+
+- 2026-12-11 0027 dispatched to codex/gpt-6.2-sol (reasoning high) from `91d6e50`, on the Pretext engine (0028) and long-note rhythm (0026). AC2 wording fixed to match the operator's first-system-only clef and key rule.
 
 - 2026-12-11 0028 merged and closed — operator approved merge; squashed reviewed green `d54d69d` as `0b3e462`. Merged-main verify passed (291 tests). CLAUDE.md Pretext notes corrected. 0027 plan re-based on 0026 + 0028 (both merged; 0026 had merged 2026-12-10) and ready to dispatch.
 
