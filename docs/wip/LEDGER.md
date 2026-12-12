@@ -12,7 +12,7 @@ Next ID: 0039
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0038 | [quick] Guitar frames: no tile border + size slider + Standard/Hand-drawn switch (per device) | dispatched | child node:delegated-task:…ef96678f (codex gpt-6.2-sol high) | — | orch/0038-frame-size | — | — | — | — | — | [dispatch](../handoffs/2026-12-13-0038-frame-border-and-size--lead-to-codex.md) | 2026-12-13 |
-| 0037 | PVG-style guitar frames above each chord change (per-occurrence shapes, Full + print; Frames mode Off/Strip/Above/Both) | specced | lead: dispatch when 0038 merges (shares settings/store/strip files) | — | orch/0037-inline-guitar-frames | — | — | — | [spec](../specs/0037-inline-guitar-frames.md) | in handoff | [dispatch](../handoffs/2026-12-13-0037-inline-guitar-frames--lead-to-codex.md) | 2026-12-13 |
+| 0037 | PVG-style guitar frames above each chord change (per-occurrence shapes, Full + print; Frames mode Off/Strip/Above/Both) | specced | child node:delegated-task:…ef96678f (blocked behind 0038: shares settings/store/strip files; dispatch after it merges) | — | orch/0037-inline-guitar-frames | — | — | — | [spec](../specs/0037-inline-guitar-frames.md) | in handoff | [dispatch](../handoffs/2026-12-13-0037-inline-guitar-frames--lead-to-codex.md) | 2026-12-13 |
 
 ## Done / closed
 
