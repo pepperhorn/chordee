@@ -12,12 +12,12 @@ Next ID: 0036
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0035 | [quick] Stacked slash chords | in-review | review `node:delegated-task:command%3Amcp%3Afe36d6cc-888e-4bd6-9206-06564e2e3871%3Adelegate-task%3A0035-review-r1` | codex/gpt-6.2-sol | `orch/0035-stacked-slash-chords` | [#37](https://github.com/pepperhorn/chordee/pull/37) | `t3-5029fe6a-177fcddcc9654cc3` | — | — | — | [Return](https://github.com/pepperhorn/chordee/blob/38a71d4e3b9a7c342c2d84b3d19e8de4b1ab77e1/docs/handoffs/2026-12-12-0035-stacked-slash-chords--codex-to-lead.md) | 2026-12-12 |
-| 0034 | Compact size slider (Auto-fit 4 bars per line) | in-review | review `node:delegated-task:command%3Amcp%3Ae52cc491-102a-4388-82d1-36a814c72a11%3Adelegate-task%3A0034-review-r2` | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | [#36](https://github.com/pepperhorn/chordee/pull/36) | `t3-233cf470-24e144ff07d550e7` | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Return](https://github.com/pepperhorn/chordee/blob/61cabfa2f129c0bfaa626f3c294ba0cd6119d68d/docs/handoffs/2026-12-12-0034-compact-size-slider--codex-to-lead.md) | 2026-12-12 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0034 | Compact size slider (Auto-fit 4 bars per line) | [#36](https://github.com/pepperhorn/chordee/pull/36) | `7dff06e` | Operator requested it and chose Auto-fit 4 (per device). Merged under "merge anything green". [r2 approved](https://github.com/pepperhorn/chordee/pull/36#pullrequestreview-6309647557) and green at `61cabfa`. Merged-main verify passed (385 tests). |
 | 0033 | [quick] Oversized Auto bar overlaps chords (S40) | [#35](https://github.com/pepperhorn/chordee/pull/35) | `c59dd7f` | Operator chose "Scale that line" and set the "never scroll" rule. Merged under "merge anything green". [r1 approved](https://github.com/pepperhorn/chordee/pull/35#pullrequestreview-6308731785) and green at `ec6df31`. Merged-main verify passed (380 tests). |
 | 0025 | Bracketed optional chord changes | [#34](https://github.com/pepperhorn/chordee/pull/34) | `437e485` | Merged under the operator's "merge anything green". [r3 approved](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) and green at `aae8b07` after two change rounds (off-bar placement and squeeze; edge clipping and tier order). Merged-main verify passed (374 tests). |
 | 0032 | [quick] Dynamic input iOS focus zoom | [#33](https://github.com/pepperhorn/chordee/pull/33) | `8239005` | Merged under the operator's "merge anything green". [r2 approved](https://github.com/pepperhorn/chordee/pull/33#pullrequestreview-6295889162) and green at `6071b2c`. Merged-main verify passed (349 tests). Not checked on a physical iPhone. |
@@ -111,6 +111,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 0034 merged and closed: r2 approved at `61cabfa`, CI green, squashed as `7dff06e`. Merged-main verify passed (385 tests). PR #37 (0035) is still mergeable after it.
 - 2026-12-12 0034 fix returned at `61cabfa`: fits when rows = ceil(n/4); the 16/6/10-bar tests fail on `ac46ce2` and pass on the fix; origin/main merged; 385 tests. Review r2 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-12 0034 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/36#pullrequestreview-6309587870) at `ac46ce2`: Auto falls to the 0.6× floor when a section isn't a multiple of 4 bars (the fit check required exact 4-bar rows). Lead decision: a section fits when its row count equals ceil(n/4). Implementer resumed with tests for 6- and 10-bar sections.
 - 2026-12-12 0035 returned at `38a71d4` (PR #37): text-only stacked slash chords in Full, Compact (both styles), the optional row and PDF; target chords 20.03–33.68% narrower in Petaluma; 383 tests; PDFs without slash chords byte-identical. The operator's collision didn't reproduce at 390 px on base, so the reviewer will try 412 px. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
