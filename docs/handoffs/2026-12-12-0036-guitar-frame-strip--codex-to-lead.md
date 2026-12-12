@@ -6,7 +6,7 @@
 - **Branch** `orch/0036-guitar-frame-strip` · **Port** 5560 · **Worktree** `/home/shaun/.t3/worktrees/chordee/t3-0ddc93e3-0610eaba3b884d1e`
 - **Dispatch base** `b663a00d3a9b98974dcfe039570df8238941ec5b` · **Main comparison** `79da197` (ledger-only delta)
 - **Verified implementation** `059b1b8613c8ad77bf16141fd09af3f53fc142f2`
-- **PR** Draft against `main`
+- **PR** [Draft #38](https://github.com/pepperhorn/chordee/pull/38) against `main`
 - **Outcome** Done. Ready for review.
 
 ## Goal
@@ -27,7 +27,7 @@ Offer an optional row of chordl mini guitar frames above the chart. Frame taps, 
 | AC2 | The stock April Showers fixture displayed `G6, F7, F#dim, Bm7b5/F, Bbmaj7, Bm7, Cmaj7, D7, Em7, Am7` once each in chart order. The strip and containing chart measured equal client and scroll widths of 320, 390 and 992px at the 320, 390 and 1280px viewports. The strip occupied four, three and one row respectively. Both Compact chord styles kept the same sequence. See [browser measurements](/tmp/chordee-0036-proof/browser-evidence.json). |
 | AC3 | At 390px, G6 advanced through `2/4`, `3/4`, `4/4`, `1/4`, then back to `2/4`. G6 in bars 1 and 8 both sent `[43,52,59,62]` on guitar plus acoustic bass MIDI 43 for `2/4`. With sample loading held, an F7 tap superseded a G6 tap and only F7 reached the sampler. See [sampler calls](/tmp/chordee-0036-proof/browser-evidence.json). |
 | AC4 | The model and sampler unit tests cover ordinary chords, a library slash chord and a slash fallback. Browser calls matched chordl `positionToMidi` for G6, F7, D/F# and Bm7b5/F, with the existing Bass on and off routing. Browser samples were intercepted at `Soundfont.start`. |
-| AC5 | With G6 at `2/4` and its second chart occurrence selected, Replay chord advanced to `3/4`; the sampler sent guitar `[50,55,62,64,71]` plus acoustic bass 43. The existing listen and speaker replay scripts also passed. |
+| AC5 | With G6 at `2/4` and its second chart occurrence selected, Replay chord advanced to `3/4`. The sampler sent guitar `[50,55,62,64,71]` plus acoustic bass 43. The existing listen and speaker replay scripts also passed. |
 | AC6 | Export JSON, reload and re-import restored G6 at `3/4`. Unit round-trips cover absence, present selection, stale identity, Undo, Redo and read-only session overrides. The current main schema accepted the candidate JSON and stripped the new optional field. See [saved fixture](/tmp/chordee-0036-proof/april-frames.json). |
 | AC7 | The browser rendered `G7#11/Db` as a non-button tile with “No shape”. `Bm7b5/F` showed the Bm7b5 frame and `/F` marker, while `D/F#` used the library slash shape. |
 | AC8 | Browser print displayed the light strip above the chart. The downloaded one-page A4 PDF used the `3/4` G6 fingering. The proof compared the SVG finger coordinates in the PDF preview and the chart before downloading, then rasterized the downloaded page with Poppler. See [PDF](/tmp/chordee-0036-proof/april-guitar-frames.pdf) and [exported page screenshot](/tmp/chordee-0036-proof/april-guitar-frames-page-1.png). |
@@ -57,7 +57,7 @@ npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
 npm run dev -- --host 0.0.0.0 --port 5560
 ```
 
-In a second terminal with the pinned Playwright runner from [browser verification](../../scripts/check-editor-browser.md):
+Run the browser checks in a second terminal with the pinned Playwright runner. [Browser verification setup](../../scripts/check-editor-browser.md)
 
 ```bash
 node scripts/check-guitar-frames.mjs
