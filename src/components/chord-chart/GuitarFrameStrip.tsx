@@ -28,8 +28,21 @@ export default function GuitarFrameStrip({ className = "grid", print = false, on
   const selections = useChartStore((s) => s.chart.meta.guitarFrames?.selections)
   const overrides = useChartStore((s) => s.ui.guitarFrameOverrides)
   const theme = useChartStore((s) => s.ui.theme)
+  const size = useChartStore((s) => s.ui.guitarFrameSize)
+  const lineStyle = useChartStore((s) => s.ui.guitarFrameStyle)
   const frames = useMemo(() => collectGuitarFrames({ sections, meta: { key, notationDisplay } }), [sections, key, notationDisplay])
-  const uiTheme = resolveUITheme(print || theme === "light" ? "light" : "dark")
+  const darkFrames = !print && theme !== "light"
+  const uiTheme = resolveUITheme(darkFrames ? "dark" : "light")
+  const tileClass = "guitar-frame-tile grid min-w-0 justify-items-center rounded text-center"
+  const tileStyle = {
+    minHeight: 108 * size,
+    padding: 4 * size,
+    fontSize: `${0.75 * size}rem`,
+    lineHeight: `${size}rem`,
+    color: uiTheme.tokens.textMuted,
+    // Dark diagrams use light strokes, and the chart paper stays light by default.
+    backgroundColor: darkFrames ? uiTheme.tokens.inputBg : undefined,
+  }
   const stripRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -53,17 +66,16 @@ export default function GuitarFrameStrip({ className = "grid", print = false, on
     const observer = new MutationObserver(readArtwork)
     observer.observe(strip, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-chordl-state"] })
     return () => observer.disconnect()
-  }, [frames, selections, overrides, onArtwork])
+  }, [frames, selections, overrides, lineStyle, onArtwork])
 
   return (
     <UIThemeProvider value={uiTheme}>
       <div ref={stripRef} aria-label="Guitar frames" role="group"
-        className={`guitar-frame-strip w-full min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,90px),1fr))] gap-1.5 p-1.5 ${className}`}>
+        className={`guitar-frame-strip w-full min-w-0 gap-1.5 p-1.5 ${className}`}
+        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${90 * size}px), 1fr))` }}>
         {frames.map((item) => {
           const selection = overrides[item.key] ?? selections?.[item.key]
           const frame = selectedGuitarFrame(item, selection)
-          const tileClass = "guitar-frame-tile grid min-h-[108px] min-w-0 justify-items-center rounded border p-1 text-center text-xs"
-          const tileStyle = { borderColor: uiTheme.tokens.border, backgroundColor: uiTheme.tokens.inputBg, color: uiTheme.tokens.textMuted }
           if (!frame) return (
             <div key={item.key} data-frame-label={item.label}
               className={`${tileClass} guitar-frame-noshape content-center gap-1 [overflow-wrap:anywhere]`} style={tileStyle}>
@@ -74,8 +86,9 @@ export default function GuitarFrameStrip({ className = "grid", print = false, on
           const { position, diagram, indicator, fretWindow } = frame
           const content = (
             <>
-              <GuitarChord key={`${position.baseFret}:${position.frets.join(",")}`} chord={diagram} frets={fretWindow} size="mini" />
-              <span className="guitar-frame-caption flex w-full justify-center gap-1 tabular-nums">
+              <GuitarChord key={`${lineStyle}:${position.baseFret}:${position.frets.join(",")}`}
+                chord={diagram} frets={fretWindow} size="mini" scale={size} lineStyle={lineStyle} />
+              <span className="guitar-frame-caption flex w-full justify-center tabular-nums" style={{ gap: 4 * size }}>
                 {item.bassMarker && <span className="guitar-frame-bass">{item.bassMarker}</span>}
                 {!print && <span className="guitar-frame-position">{indicator}</span>}
               </span>

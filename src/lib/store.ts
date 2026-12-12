@@ -1,4 +1,5 @@
 import type { CompactChordStyle } from "./chordCompact"
+import type { FrameLineStyle } from "@pepperhorn/chordl-react"
 import { create } from "zustand"
 import { subscribeWithSelector } from "zustand/middleware"
 import type {
@@ -68,6 +69,8 @@ export type ChartViewMode = "full" | "compact"
 export type CompactSize = "auto" | number
 export const COMPACT_SIZE_MIN = 0.6
 export const COMPACT_SIZE_MAX = 1.4
+export const GUITAR_FRAME_SIZE_MIN = 0.6
+export const GUITAR_FRAME_SIZE_MAX = 1.6
 
 interface ViewPreferences {
   viewMode: ChartViewMode
@@ -77,18 +80,27 @@ interface ViewPreferences {
 
 const VIEW_PREFERENCES_KEY = "chordee.view-preferences"
 
-function loadChartViewPreferences(): ViewPreferences & { compactSize: CompactSize } {
+interface DeviceViewPreferences extends ViewPreferences {
+  compactSize: CompactSize
+  guitarFrameSize: number
+  guitarFrameStyle: FrameLineStyle
+}
+
+function loadChartViewPreferences(): DeviceViewPreferences {
   try {
     const stored = JSON.parse(localStorage.getItem(VIEW_PREFERENCES_KEY) ?? "null")
     const size = stored?.compactSize
+    const frameSize = stored?.guitarFrameSize
     return {
       viewMode: stored?.viewMode === "compact" ? "compact" : "full",
       compactChordStyle: stored?.compactChordStyle === "stock" ? "stock" : "compact",
       compactLyrics: stored?.compactLyrics === true,
       compactSize: typeof size === "number" && size >= COMPACT_SIZE_MIN && size <= COMPACT_SIZE_MAX ? size : "auto",
+      guitarFrameSize: typeof frameSize === "number" && frameSize >= GUITAR_FRAME_SIZE_MIN && frameSize <= GUITAR_FRAME_SIZE_MAX ? frameSize : 1,
+      guitarFrameStyle: stored?.guitarFrameStyle === "handdrawn" ? "handdrawn" : "clean",
     }
   } catch {
-    return { viewMode: "full", compactChordStyle: "compact", compactLyrics: false, compactSize: "auto" }
+    return { viewMode: "full", compactChordStyle: "compact", compactLyrics: false, compactSize: "auto", guitarFrameSize: 1, guitarFrameStyle: "clean" }
   }
 }
 
@@ -97,16 +109,19 @@ export function loadViewPreferences(): ViewPreferences {
   return { viewMode, compactChordStyle, compactLyrics }
 }
 
-function saveViewPreferences({ viewMode, compactChordStyle, compactLyrics, compactSize }: EditorUIState) {
+function saveViewPreferences({
+  viewMode, compactChordStyle, compactLyrics, compactSize, guitarFrameSize, guitarFrameStyle,
+}: DeviceViewPreferences) {
   try {
-    localStorage.setItem(VIEW_PREFERENCES_KEY, JSON.stringify({ viewMode, compactChordStyle, compactLyrics, compactSize }))
+    localStorage.setItem(VIEW_PREFERENCES_KEY, JSON.stringify({
+      viewMode, compactChordStyle, compactLyrics, compactSize, guitarFrameSize, guitarFrameStyle,
+    }))
   } catch {
     // Storage may be unavailable. The view still works for this session.
   }
 }
 
-export interface EditorUIState extends ViewPreferences {
-  compactSize: CompactSize
+export interface EditorUIState extends DeviceViewPreferences {
   selection: Selection | null
   guitarFrameOverrides: Record<string, GuitarFrameSelection>
   isPlaying: boolean
@@ -261,6 +276,8 @@ export interface ChartState {
   setCompactChordStyle: (compactChordStyle: CompactChordStyle) => void
   setCompactLyrics: (compactLyrics: boolean) => void
   setCompactSize: (compactSize: CompactSize) => void
+  setGuitarFrameSize: (guitarFrameSize: number) => void
+  setGuitarFrameStyle: (guitarFrameStyle: FrameLineStyle) => void
   setZoom: (zoom: number) => void
   toggleShowSlashes: () => void
   toggleShowDynamics: () => void
@@ -989,6 +1006,16 @@ export const useChartStore = create<ChartState>()(
       },
       setCompactSize: (compactSize) => {
         const ui = { ...get().ui, compactSize }
+        set({ ui })
+        saveViewPreferences(ui)
+      },
+      setGuitarFrameSize: (guitarFrameSize) => {
+        const ui = { ...get().ui, guitarFrameSize }
+        set({ ui })
+        saveViewPreferences(ui)
+      },
+      setGuitarFrameStyle: (guitarFrameStyle) => {
+        const ui = { ...get().ui, guitarFrameStyle }
         set({ ui })
         saveViewPreferences(ui)
       },

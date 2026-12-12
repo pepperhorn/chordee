@@ -43,4 +43,6 @@ npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
 
 ## Receiver ack
 
-<!-- implementer -->
+I’ll remove the frame tile borders, preserve keyboard focus, and add device-local size and style controls to Settings. Size ranges from 0.6× to 1.6× and defaults to 1.0×. Standard defaults to chordl’s `clean` style, and Hand-drawn uses `handdrawn`. Both preferences apply to the strip and PDF within the existing half-page cap and stay outside chart JSON.
+
+For AC7, I’ll record both styles in light and dark, attach a Hand-drawn PDF, and verify that the choice survives reload. I’ll test AC1–AC6 on port 5580, then commit the return handoff and open a draft PR. No open questions.

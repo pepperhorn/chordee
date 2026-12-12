@@ -98,6 +98,8 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
   const chart = useChartStore((s) => s.chart)
   const meta = useChartStore((s) => s.chart.meta)
   const guitarFrameOverrides = useChartStore((s) => s.ui.guitarFrameOverrides)
+  const guitarFrameSize = useChartStore((s) => s.ui.guitarFrameSize)
+  const guitarFrameStyle = useChartStore((s) => s.ui.guitarFrameStyle)
   const storeBpl = useChartStore((s) => s.chart.meta.measuresPerLine)
   const storeBplMode = useChartStore((s) => s.ui.measuresPerLineMode)
   const storeJustification = useChartStore((s) => s.ui.justificationStrategy)
@@ -150,13 +152,16 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
   const [frameArtwork, setFrameArtwork] = useState<{
     chart: typeof chart
     overrides: typeof guitarFrameOverrides
+    size: number
+    style: typeof guitarFrameStyle
     artwork: GuitarFrameArtwork[] | "error"
   }>()
   const receiveFrameArtwork = useCallback((artwork: GuitarFrameArtwork[] | "error") => {
-    setFrameArtwork({ chart, overrides: guitarFrameOverrides, artwork })
-  }, [chart, guitarFrameOverrides])
+    setFrameArtwork({ chart, overrides: guitarFrameOverrides, size: guitarFrameSize, style: guitarFrameStyle, artwork })
+  }, [chart, guitarFrameOverrides, guitarFrameSize, guitarFrameStyle])
   const framesEnabled = meta.guitarFrames?.enabled === true
-  const frames = framesEnabled && frameArtwork?.chart === chart && frameArtwork.overrides === guitarFrameOverrides
+  const frames = framesEnabled && frameArtwork?.chart === chart && frameArtwork.overrides === guitarFrameOverrides &&
+    frameArtwork.size === guitarFrameSize && frameArtwork.style === guitarFrameStyle
     ? frameArtwork.artwork : undefined
   const [pageState, setPageState] = useState<{
     layout: typeof layout
@@ -179,6 +184,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
           source,
           layout,
           guitarFrames: frames,
+          guitarFrameSize,
           paper: { width: paperWPt, height: paperHPt, margin: marginPt },
           title: meta.title || "Chord Chart",
           copyright: copyright.trim(),
@@ -187,7 +193,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
       })
     })
     return () => { active = false }
-  }, [sourceHost, layout, paperWPt, paperHPt, marginPt, meta.title, copyright, allowScaling, bpl, framesEnabled, frames])
+  }, [sourceHost, layout, paperWPt, paperHPt, marginPt, meta.title, copyright, allowScaling, bpl, framesEnabled, frames, guitarFrameSize])
 
   const result = pageState?.layout === layout && pageState.copyright === copyright && pageState.frames === frames &&
     (!framesEnabled || frames) ? pageState.result : undefined

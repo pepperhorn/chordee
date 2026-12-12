@@ -1,16 +1,16 @@
-// Run with the dev server on port 5560 and the browser runner from check-editor-browser.md.
+// Run with the dev server on port 5580 and the browser runner from check-editor-browser.md.
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { INSTRUMENTS, lookupGuitarChord, positionToMidi } from "@pepperhorn/chordl-guitar"
 
 const require = createRequire(`${process.env.CHORDEE_BROWSER_MODULES}/package.json`)
 const { chromium } = require("playwright")
-const origin = "http://localhost:5560"
-const out = process.env.CHORDEE_BROWSER_PROOF ?? "/tmp/chordee-0036-proof"
+const origin = "http://localhost:5580"
+const out = process.env.CHORDEE_BROWSER_PROOF ?? "/tmp/chordee-0038-proof"
 await mkdir(out, { recursive: true })
 const browser = await chromium.launch()
-const reports = { sizes: [], auditions: [] }
+const reports = { sizes: [], auditions: [], preferences: {} }
 const guitar = "electric_guitar_jazz"
 const bass = "acoustic_bass"
 const expectedOrder = ["G6", "F7", "F#dim", "Bm7b5/F", "Bbmaj7", "Bm7", "Cmaj7", "D7", "Em7", "Am7"]
@@ -109,7 +109,7 @@ async function checkSizes(width) {
     assert.deepEqual(evidence.labels, expectedOrder)
     assert.equal(evidence.strip[0], evidence.strip[1])
     assert.ok(evidence.furthestTile <= evidence.right)
-    assert.equal(evidence.tileBackground, theme === "dark" ? "rgb(30, 30, 46)" : "rgb(255, 255, 255)")
+    assert.equal(evidence.tileBackground, theme === "dark" ? "rgb(30, 30, 46)" : "rgba(0, 0, 0, 0)")
     const path = `${out}/april-${width}-${theme}.png`
     await strip(page).screenshot({ path })
     reports.sizes.push({ width, theme, ...evidence, path })
@@ -119,6 +119,165 @@ async function checkSizes(width) {
     await page.getByLabel("Chord symbols").selectOption(style)
     await page.locator(".chart-screen-compact svg").waitFor()
     assert.deepEqual(await strip(page).locator(".guitar-frame-tile").evaluateAll((tiles) => tiles.map((tile) => tile.dataset.frameLabel)), expectedOrder)
+  }
+  assert.deepEqual(errors, [])
+  await context.close()
+}
+
+const sizeSlider = (page) => page.getByRole("slider", { name: "Guitar frame size" })
+const styleButton = (page, style) => page.getByRole("group", { name: "Frame style" })
+  .getByRole("button", { name: style === "clean" ? "Standard" : "Hand-drawn" })
+const settings = (page, width) => button(page, width < 768 ? "Editor menu" : "View options").click()
+
+async function closeSettings(page, width) {
+  if (width < 768) {
+    await settings(page, width)
+  } else {
+    await page.keyboard.press("Escape")
+    await page.locator('[role="dialog"][aria-label="View options"]').waitFor({ state: "detached" })
+  }
+}
+
+async function frameMetrics(page) {
+  return strip(page).evaluate((node) => {
+    const parent = node.closest(".chart-container")
+    const root = document.documentElement
+    const tiles = [...node.children]
+    const first = tiles[0]
+    const firstStyle = getComputedStyle(first)
+    return {
+      widths: [root, parent, node].map((el) => [el.clientWidth, el.scrollWidth]),
+      contentRight: node.getBoundingClientRect().right,
+      furthestTile: Math.max(...tiles.map((tile) => tile.getBoundingClientRect().right)),
+      diagramWidth: first.querySelector("svg").getBoundingClientRect().width,
+      labelSize: parseFloat(firstStyle.fontSize),
+      minHeight: parseFloat(firstStyle.minHeight),
+      rows: new Set(tiles.map((tile) => tile.getBoundingClientRect().top)).size,
+      tiles: tiles.map((tile) => {
+        const style = getComputedStyle(tile)
+        return { border: style.borderTopWidth, background: style.backgroundColor }
+      }),
+    }
+  })
+}
+
+async function checkFramePreferences(width) {
+  const { page, context, errors } = await setup(width, true)
+  const sizes = []
+  for (const size of [0.6, 1, 1.6]) {
+    await settings(page, width)
+    if (size === 0.6) {
+      assert.equal(await sizeSlider(page).inputValue(), "1")
+      assert.equal(await styleButton(page, "clean").getAttribute("aria-pressed"), "true")
+    }
+    await sizeSlider(page).fill(String(size))
+    await closeSettings(page, width)
+    const metrics = await frameMetrics(page)
+    for (const [client, scroll] of metrics.widths) assert.equal(client, scroll, `${width}px at ${size}×`)
+    assert.ok(metrics.furthestTile <= metrics.contentRight)
+    assert.ok(Math.abs(metrics.minHeight - 108 * size) < 0.01)
+    assert.ok(Math.abs(metrics.labelSize - 12 * size) < 0.01)
+    assert.ok(metrics.tiles.every(({ border, background }) => border === "0px" && background === "rgba(0, 0, 0, 0)"))
+    sizes.push({ size, ...metrics })
+  }
+  assert.ok(sizes[0].diagramWidth < sizes[1].diagramWidth && sizes[1].diagramWidth < sizes[2].diagramWidth)
+  reports.preferences[width] = { sizes }
+  if (width !== 1280) {
+    assert.deepEqual(errors, [])
+    await context.close()
+    return
+  }
+
+  const before = await page.evaluate(() => JSON.stringify(window.chartStore.getState().chart))
+  for (const theme of ["light", "dark"]) {
+    if (theme === "dark") await button(page, "Theme").click()
+    for (const style of ["clean", "handdrawn"]) {
+      await settings(page, width)
+      await styleButton(page, style).click()
+      assert.equal(await styleButton(page, style).getAttribute("aria-pressed"), "true")
+      await closeSettings(page, width)
+      await page.waitForFunction((style) => {
+        const tiles = [...document.querySelectorAll(".chart-container > .guitar-frame-strip:not(.hidden) .guitar-frame")]
+        return tiles.length && tiles.every((tile) => {
+          const frame = tile.querySelector(`[data-line-style="${style}"][data-chordl-state="ready"] svg`)
+          return frame && Boolean(frame.querySelector("path.bc-frame-string")) === (style === "handdrawn")
+        })
+      }, style)
+      await tile(page, "G6").focus()
+      await page.keyboard.press("Tab")
+      const outline = await tile(page, "F7").evaluate((tile) => {
+        const style = getComputedStyle(tile)
+        return [tile.matches(":focus-visible"), style.outlineStyle, style.outlineWidth]
+      })
+      assert.deepEqual(outline, [true, "solid", "2px"])
+      await strip(page).screenshot({ path: `${out}/frames-${theme}-${style}.png` })
+    }
+  }
+  assert.equal(await page.evaluate(() => JSON.stringify(window.chartStore.getState().chart)), before)
+  const json = page.waitForEvent("download")
+  await button(page, "Export JSON").click()
+  const path = `${out}/april-frame-preferences.json`
+  await (await json).saveAs(path)
+  assert.doesNotMatch(await readFile(path, "utf8"), /"guitarFrame(?:Size|Style)"/)
+  await page.reload()
+  await page.getByRole("img", { name: "Chord chart: Autumn Leaves" }).waitFor()
+  const chooser = page.waitForEvent("filechooser")
+  await button(page, "Import").click()
+  await (await chooser).setFiles(path)
+  await ready(page, "G6")
+  await settings(page, width)
+  assert.equal(await sizeSlider(page).inputValue(), "1.6")
+  assert.equal(await styleButton(page, "handdrawn").getAttribute("aria-pressed"), "true")
+  await closeSettings(page, width)
+  assert.ok(await tile(page, "G6").locator("path.bc-frame-string").count())
+  reports.preferences[width].reload = { size: 1.6, style: "handdrawn" }
+
+  await button(page, "Compact").click()
+  await button(page, "Guitar frame settings").click()
+  assert.equal(await sizeSlider(page).inputValue(), "1.6")
+  assert.equal(await styleButton(page, "handdrawn").getAttribute("aria-pressed"), "true")
+  await page.keyboard.press("Escape")
+
+  let pdfAtDefault
+  for (const size of [1, 1.6]) {
+    await button(page, "Guitar frame settings").click()
+    await sizeSlider(page).fill(String(size))
+    await page.keyboard.press("Escape")
+    await button(page, "Export PDF").click()
+    const preview = page.locator(".preview-page").first()
+    const artwork = preview.locator(".pdf-guitar-frame-strip")
+    await artwork.locator('.pdf-guitar-frame[data-frame-label="G6"] path.bc-frame-string').first().waitFor()
+    const pdf = await artwork.evaluate((strip) => {
+      const page = strip.ownerSVGElement
+      const transform = strip.transform.baseVal
+      const scale = transform.getItem(1).matrix.a
+      const titleHeight = transform.getItem(0).matrix.f
+      const margin = strip.parentElement.transform.baseVal.getItem(0).matrix.f
+      const frames = [...strip.querySelectorAll(".pdf-guitar-frame")]
+      return {
+        scale,
+        cap: (page.viewBox.baseVal.height - margin * 2 - 56 - titleHeight) / 2,
+        inkHeight: (strip.getBBox().y + strip.getBBox().height) * scale,
+        diagramWidth: +frames[0].querySelector("svg").getAttribute("width") * scale,
+        tileBorders: strip.querySelectorAll(".pdf-guitar-frame > rect").length,
+        placeholders: frames.filter((frame) => frame.textContent.includes("No shape")).length,
+      }
+    })
+    assert.ok(pdf.inkHeight <= pdf.cap)
+    assert.equal(pdf.tileBorders, 0)
+    assert.ok(pdf.placeholders > 0)
+    if (size === 1) {
+      pdfAtDefault = pdf
+      await page.keyboard.press("Escape")
+    } else {
+      assert.ok(pdf.diagramWidth > pdfAtDefault.diagramWidth)
+      assert.ok(pdf.scale < 1, "The large fixture must exercise the cap")
+      await preview.screenshot({ path: `${out}/frames-handdrawn-pdf-preview.png` })
+      const download = page.waitForEvent("download")
+      await button(page, "Download PDF").click()
+      await (await download).saveAs(`${out}/april-handdrawn-1.6x.pdf`)
+      reports.preferences[width].pdf = { default: pdfAtDefault, large: pdf }
+    }
   }
   assert.deepEqual(errors, [])
   await context.close()
@@ -225,9 +384,10 @@ async function compareFrameNumber(page, label, position) {
 
 try {
   for (const width of [320, 390, 1280]) await checkSizes(width)
+  for (const width of [320, 390, 1280]) await checkFramePreferences(width)
   await checkPlaybackAndFiles()
   await writeFile(`${out}/browser-evidence.json`, JSON.stringify(reports, null, 2))
-  console.log(`${reports.sizes.length} width/theme checks and ${reports.auditions.length} sampler checks passed.`)
+  console.log(`${reports.sizes.length} width/theme checks, 9 frame size checks, PDF and reload checks, and ${reports.auditions.length} sampler checks passed.`)
 } finally {
   await browser.close()
 }
