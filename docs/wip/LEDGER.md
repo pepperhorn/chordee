@@ -11,7 +11,7 @@ Next ID: 0038
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0036 | Guitar frame strip: optional mini frames above the chart, tap to cycle shapes, guitar playback matches the frame (chordl-react dep) | dispatched | child node:delegated-task:…2980a146 (0036 impl r1) | codex/gpt-6.2-sol high | orch/0036-guitar-frame-strip | — | worktree (T3) | task …2980a146 | [spec](../specs/0036-guitar-frame-strip.md) | in handoff | [dispatch](../handoffs/2026-12-12-0036-guitar-frame-strip--lead-to-codex.md) | 2026-12-12 |
+| 0036 | Guitar frame strip: optional mini frames above the chart, tap to cycle shapes, guitar playback matches the frame (chordl-react dep) | in-review | review node:delegated-task:…0bec4b5d (r1, claude-sonnet-5-5 high @9f7656d) | codex/gpt-6.2-sol high | orch/0036-guitar-frame-strip | [#38](https://github.com/pepperhorn/chordee/pull/38) | /home/shaun/.t3/worktrees/chordee/t3-0ddc93e3-0610eaba3b884d1e @9f7656d | task …2980a146 | [spec](../specs/0036-guitar-frame-strip.md) | in handoff | [return](../handoffs/2026-12-12-0036-guitar-frame-strip--codex-to-lead.md) (on branch) | 2026-12-12 |
 | 0037 | Inline guitar frames above each chord (user-pickable alternative to the 0036 strip) | proposed | human: blocked behind 0036 (in flight); spec after 0036 merges | — | — | — | — | — | — | — | — | 2026-12-12 |
 
 ## Done / closed
