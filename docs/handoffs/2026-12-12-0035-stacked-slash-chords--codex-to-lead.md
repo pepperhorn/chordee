@@ -4,7 +4,7 @@
 - Type return · Ledger 0035
 - Branch `orch/0035-stacked-slash-chords` · Port 5550
 - Base `0e2d1f4` · Implementation `ccd26aea22b60d72019a2403308cece208afa825`
-- Draft PR link pending.
+- [Draft PR #37](https://github.com/pepperhorn/chordee/pull/37)
 - [Dispatch and receiver acknowledgement](2026-12-12-0035-stacked-slash-chords--lead-to-codex.md)
 
 ## Goal and scope
@@ -37,7 +37,7 @@ npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test
 npm run dev -- --host 0.0.0.0 --port 5550
 ```
 
-Run the dispatch base on 5551. With `CHORDEE_BROWSER_MODULES` set to the optional Playwright installation documented in [the browser runner setup](../../scripts/check-editor-browser.md), run:
+Run the dispatch base on 5551. With `CHORDEE_BROWSER_MODULES` set to the optional Playwright installation documented in [the browser runner setup](../../scripts/check-editor-browser.md), run the following commands.
 
 ```bash
 node scripts/check-stacked-slash-chords.mjs
