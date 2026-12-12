@@ -12,7 +12,7 @@ Next ID: 0036
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0035 | [quick] Stacked slash chords | dispatched | child `node:delegated-task:command%3Amcp%3Ad9f875ec-4804-4f2a-a514-b93b87357486%3Adelegate-task%3A0035-impl-r1` | codex/gpt-6.2-sol | `orch/0035-stacked-slash-chords` | — | T3 | — | — | — | [Dispatch](docs/handoffs/2026-12-12-0035-stacked-slash-chords--lead-to-codex.md) | 2026-12-12 |
-| 0034 | Compact size slider (Auto-fit 4 bars per line) | dispatched | child `node:delegated-task:command%3Amcp%3Ad9f875ec-4804-4f2a-a514-b93b87357486%3Adelegate-task%3A0034-impl-r1` | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | — | T3 | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Dispatch](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | 2026-12-12 |
+| 0034 | Compact size slider (Auto-fit 4 bars per line) | in-review | review (0034 r1, pending) | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | [#36](https://github.com/pepperhorn/chordee/pull/36) | `t3-233cf470-24e144ff07d550e7` | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Return](https://github.com/pepperhorn/chordee/blob/ac46ce20d5544e4f23d7e99ce98308fcede60e96/docs/handoffs/2026-12-12-0034-compact-size-slider--codex-to-lead.md) | 2026-12-12 |
 
 ## Done / closed
 
@@ -111,6 +111,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 0034 returned at `ac46ce2` (PR #36): *Ain't Misbehavin'* packs 4 per row at 390 and 412 px in both styles; 383 tests; PDFs byte-identical. AC2 conflicted, because my spec wrongly assumed Autumn Leaves packs 4 at 390 px on `main` (it packs 3+3+2). Lead amended AC2 to require parity only where `main` already packs 4 (412 px).
 - 2026-12-12 Operator: "Go for stacked slash chords". 0035 dispatched as a quick item (text runs only, no SVG path; Full, print, Compact and the optional row; files kept disjoint from 0034). S46 and S47 logged from the operator's screenshot.
 - 2026-12-12 0034 specced and dispatched. The operator asked for a Compact size slider and chose its default: Auto-fit 4, floor 0.6×, remembered per device. Source: *Ain't Misbehavin'* packed 3 bars per line in Compact at about 410 px.
 - 2026-12-12 0033 merged and closed: r1 approved at `ec6df31`, CI green, squashed as `c59dd7f`. Merged-main verify passed (380 tests). Reviewer note: Full Auto zoom below 100% now uses CSS `zoom`, which removes the leftover horizontal scroll at 80% (in line with "never scroll"). Not checked: input placement at zoom below 100% on desktop.
