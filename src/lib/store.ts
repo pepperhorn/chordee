@@ -64,6 +64,9 @@ export type MetaField =
   | "style"
 
 export type ChartViewMode = "full" | "compact"
+export type CompactSize = "auto" | number
+export const COMPACT_SIZE_MIN = 0.6
+export const COMPACT_SIZE_MAX = 1.4
 
 interface ViewPreferences {
   viewMode: ChartViewMode
@@ -73,29 +76,36 @@ interface ViewPreferences {
 
 const VIEW_PREFERENCES_KEY = "chordee.view-preferences"
 
-export function loadViewPreferences(): ViewPreferences {
-  const defaults: ViewPreferences = { viewMode: "full", compactChordStyle: "compact", compactLyrics: false }
+function loadChartViewPreferences(): ViewPreferences & { compactSize: CompactSize } {
   try {
     const stored = JSON.parse(localStorage.getItem(VIEW_PREFERENCES_KEY) ?? "null")
+    const size = stored?.compactSize
     return {
       viewMode: stored?.viewMode === "compact" ? "compact" : "full",
       compactChordStyle: stored?.compactChordStyle === "stock" ? "stock" : "compact",
       compactLyrics: stored?.compactLyrics === true,
+      compactSize: typeof size === "number" && size >= COMPACT_SIZE_MIN && size <= COMPACT_SIZE_MAX ? size : "auto",
     }
   } catch {
-    return defaults
+    return { viewMode: "full", compactChordStyle: "compact", compactLyrics: false, compactSize: "auto" }
   }
 }
 
-function saveViewPreferences({ viewMode, compactChordStyle, compactLyrics }: ViewPreferences) {
+export function loadViewPreferences(): ViewPreferences {
+  const { viewMode, compactChordStyle, compactLyrics } = loadChartViewPreferences()
+  return { viewMode, compactChordStyle, compactLyrics }
+}
+
+function saveViewPreferences({ viewMode, compactChordStyle, compactLyrics, compactSize }: EditorUIState) {
   try {
-    localStorage.setItem(VIEW_PREFERENCES_KEY, JSON.stringify({ viewMode, compactChordStyle, compactLyrics }))
+    localStorage.setItem(VIEW_PREFERENCES_KEY, JSON.stringify({ viewMode, compactChordStyle, compactLyrics, compactSize }))
   } catch {
     // Storage may be unavailable. The view still works for this session.
   }
 }
 
 export interface EditorUIState extends ViewPreferences {
+  compactSize: CompactSize
   selection: Selection | null
   isPlaying: boolean
   zoom: number
@@ -246,6 +256,7 @@ export interface ChartState {
   setViewMode: (viewMode: ChartViewMode) => void
   setCompactChordStyle: (compactChordStyle: CompactChordStyle) => void
   setCompactLyrics: (compactLyrics: boolean) => void
+  setCompactSize: (compactSize: CompactSize) => void
   setZoom: (zoom: number) => void
   toggleShowSlashes: () => void
   toggleShowDynamics: () => void
@@ -454,7 +465,7 @@ export const useChartStore = create<ChartState>()(
     return {
       chart: SAMPLE_CHART,
       ui: {
-        ...loadViewPreferences(),
+        ...loadChartViewPreferences(),
         selection: null,
         isPlaying: false,
         zoom: 100,
@@ -943,6 +954,11 @@ export const useChartStore = create<ChartState>()(
       },
       setCompactLyrics: (compactLyrics) => {
         const ui = { ...get().ui, compactLyrics }
+        set({ ui })
+        saveViewPreferences(ui)
+      },
+      setCompactSize: (compactSize) => {
+        const ui = { ...get().ui, compactSize }
         set({ ui })
         saveViewPreferences(ui)
       },

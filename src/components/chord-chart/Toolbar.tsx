@@ -42,7 +42,7 @@ import {
 } from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { useChartStore } from "@/lib/store"
+import { COMPACT_SIZE_MAX, COMPACT_SIZE_MIN, useChartStore } from "@/lib/store"
 import { downloadFile, uploadFile } from "@/lib/io"
 import { exportToMarkdown } from "@/lib/io"
 import { formatNashville } from "@/lib/nashville"
@@ -475,6 +475,7 @@ export function Toolbar() {
 
   const isMac = typeof navigator !== "undefined" && navigator.platform?.includes("Mac")
   const mod = isMac ? "⌘" : "Ctrl+"
+  const compactSizeText = ui.compactSize === "auto" ? "Auto" : `${Math.round(ui.compactSize * 100)}%`
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -491,6 +492,16 @@ export function Toolbar() {
               <option value="stock">Stock</option>
             </select>
           </label>
+          <div className="compact-size-controls flex items-center gap-1 text-xs">
+            <input type="range" className="compact-size-slider h-10 w-16 accent-current sm:w-24"
+              aria-label="Compact chord size" aria-valuetext={compactSizeText}
+              min={COMPACT_SIZE_MIN} max={COMPACT_SIZE_MAX} step={0.05}
+              value={ui.compactSize === "auto" ? 1 : ui.compactSize}
+              onChange={(event) => store.setCompactSize(event.currentTarget.valueAsNumber)} />
+            <span aria-hidden="true" className="compact-size-value min-w-8 text-center tabular-nums">{compactSizeText}</span>
+            <button type="button" className="btn-compact-size-auto min-h-9 rounded border border-border px-2"
+              onClick={() => store.setCompactSize("auto")}>Auto</button>
+          </div>
           {hasLyrics && (
             <button type="button" className="lyrics-toggle-compact min-h-8 rounded border border-border px-2 text-xs aria-pressed:bg-muted"
               aria-pressed={ui.compactLyrics} onClick={() => store.setCompactLyrics(!ui.compactLyrics)}>Lyrics</button>

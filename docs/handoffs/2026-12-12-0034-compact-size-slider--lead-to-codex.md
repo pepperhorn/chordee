@@ -51,4 +51,4 @@ Also run the parity runner (`scripts/layout-parity/`) and the Compact browser ch
 
 ## Receiver ack
 
-_(implementer: restate your understanding here and commit it on your branch, or write `Blocked: …`)_
+I’ll add a per-device Compact size control with a 60–140% manual range and an Auto default that aims for four bars per line. Oversized single bars will fit their own rows. I’ll keep the changes within the owned files and verify the supplied chart at phone widths, Autumn Leaves parity, persistence, keyboard and touch operation, and Full and PDF parity. No open questions.

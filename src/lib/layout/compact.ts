@@ -233,18 +233,22 @@ export function computeCompactLayout(
       const { hasRhythm, chordY, rhythmY, signatureY, lyricsY, lineBottom } = rowGeometry(row)
       const insets = barInsets(row, lineBottom)
       let width = available(insets) / row.length
+      let scale = 1
       if (row.length === 1 && placeContents(row[0], width, hasRhythm, insets[0].inline).overflow > 0) {
-        // A single oversized bar keeps its text and lets the chart scroll sideways.
-        let fit = Math.max(width * 2, 1)
+        let low = Math.max(0, width)
+        let fit = Math.max(low * 2, 1)
         while (placeContents(row[0], fit, hasRhythm, insets[0].inline).overflow > 0) fit *= 2
-        while (fit - width > 1) {
-          const mid = (fit + width) / 2
-          if (placeContents(row[0], mid, hasRhythm, insets[0].inline).overflow > 0) width = mid
+        while (fit - low > 1) {
+          const mid = (fit + low) / 2
+          if (placeContents(row[0], mid, hasRhythm, insets[0].inline).overflow > 0) low = mid
           else fit = mid
         }
         width = fit
+        const signatureSpace = insets[0].before + insets[0].inline
+        scale = (config.containerWidth - EDGE * 2) / (width + signatureSpace)
       }
-      const height = lineBottom + SYSTEM_GAP
+      const height = lineBottom * scale + SYSTEM_GAP
+      const screenX = (x: number) => EDGE + (x - EDGE) * scale
       let x = EDGE
       const elements = row.map((bar, index): LayoutBar => {
         const { before, inline: inlineWidth, keyX } = insets[index]
@@ -263,7 +267,7 @@ export function computeCompactLayout(
             const engraved = bar.rhythm?.get(slot.id)
             const shaped = bar.shapes.get(slot.id)
             const chordX = chords.get(slot.id) ?? slotX
-            entries.push({ rect: { x: barX + slotX, y, width: slotWidth, height },
+            entries.push({ rect: { x: screenX(barX + slotX), y, width: slotWidth * scale, height },
               target: { sectionId: section.id, measureId: bar.measure.id, beatId: beat.id, slotId: slot.id } })
             return {
               x: slotX, width: slotWidth, slotId: slot.id,
@@ -289,8 +293,9 @@ export function computeCompactLayout(
             bottom: lineBottom, events, tuplets: bar.tuplets, lyric: bar.lyrics ? { text: bar.lyrics, x: lyricX, y: lyricsY, font: lyricFont } : undefined },
         }
       })
-      contentWidth = Math.max(contentWidth, x + EDGE)
-      lines.push({ y, height, sectionId: section.id, elements, compactRhythmY: rhythmY })
+      if (scale === 1) contentWidth = Math.max(contentWidth, x + EDGE)
+      lines.push({ y, height, sectionId: section.id, elements, compactRhythmY: rhythmY,
+        ...(scale < 1 && { transform: { scale, originX: EDGE } }) })
       y += height
     }
   }
