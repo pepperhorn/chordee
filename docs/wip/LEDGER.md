@@ -12,7 +12,7 @@ Next ID: 0038
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0036 | Guitar frame strip: optional mini frames above the chart, tap to cycle shapes, guitar playback matches the frame (chordl-react dep) | specced | human: publish @pepperhorn/chordl-react ≥0.6.0 to npm (after chordl #128 / 0060 merges), then lead dispatches | — | orch/0036-guitar-frame-strip | — | — | — | [spec](../specs/0036-guitar-frame-strip.md) | in handoff | [dispatch](../handoffs/2026-12-12-0036-guitar-frame-strip--lead-to-codex.md) | 2026-12-12 |
-| 0037 | Inline guitar frames above each chord (user-pickable alternative to the 0036 strip) | proposed | lead: spec after 0036 merges | — | — | — | — | — | — | — | — | 2026-12-12 |
+| 0037 | Inline guitar frames above each chord (user-pickable alternative to the 0036 strip) | proposed | human: blocked behind 0036 (needs chordl-react 0.6 published); spec after 0036 merges | — | — | — | — | — | — | — | — | 2026-12-12 |
 
 ## Done / closed
 
