@@ -5,7 +5,7 @@
 - **Ledger** 0034. [Spec](../specs/0034-compact-size-slider.md) and [dispatch, plan and receiver acknowledgement](2026-12-12-0034-compact-size-slider--lead-to-codex.md)
 - **Branch** `orch/0034-compact-size-slider`
 - **Worktree** `/home/shaun/.t3/worktrees/chordee/t3-233cf470-24e144ff07d550e7`
-- **PR** Draft from this branch against `main`
+- **PR** [Draft #36](https://github.com/pepperhorn/chordee/pull/36)
 - **Base** Dispatch `12efa6f`. Browser comparison `e689282`. The subsequent main commits through `27cfb5e` change only ledger and dispatch docs.
 - **Implementation** `629e08613df9a495e4fb91c1e20875fcb5d50519`
 - **Outcome** Partial. The layout behavior is implemented. AC2 conflicts with the measured 390 px baseline.
