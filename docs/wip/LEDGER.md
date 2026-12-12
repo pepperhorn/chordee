@@ -5,12 +5,13 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0034
+Next ID: 0035
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0034 | Compact size slider (Auto-fit 4 bars per line) | dispatched | child (pending) | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | — | T3 | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Dispatch](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | 2026-12-12 |
 
 ## Done / closed
 
@@ -107,6 +108,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 0034 specced and dispatched. The operator asked for a Compact size slider and chose its default: Auto-fit 4, floor 0.6×, remembered per device. Source: *Ain't Misbehavin'* packed 3 bars per line in Compact at about 410 px.
 - 2026-12-12 0033 merged and closed: r1 approved at `ec6df31`, CI green, squashed as `c59dd7f`. Merged-main verify passed (380 tests). Reviewer note: Full Auto zoom below 100% now uses CSS `zoom`, which removes the leftover horizontal scroll at 80% (in line with "never scroll"). Not checked: input placement at zoom below 100% on desktop.
 - 2026-12-12 0033 returned done at `ec6df31`: at 320 px the oversized systems scale uniformly to 0.887–0.897×; at 390 px chords condense with no scaling; taps land on the right slot, aligned within 2 px, at 16 px or more; 380 tests; PDFs byte-identical. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-12 Operator chose "Scale that line" for 0033: when 0.75× can't fit, the oversized bar's system scales uniformly. Operator rule: "Never scroll", so the chart never scrolls sideways. Answers handoff committed and implementer resumed. S45 logged, because 0031's zoom above the fit scale still scrolls.
