@@ -11,7 +11,7 @@ Next ID: 0035
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0034 | Compact size slider (Auto-fit 4 bars per line) | dispatched | child (pending) | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | — | T3 | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Dispatch](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | 2026-12-12 |
+| 0034 | Compact size slider (Auto-fit 4 bars per line) | dispatched | child `node:delegated-task:command%3Amcp%3Ad9f875ec-4804-4f2a-a514-b93b87357486%3Adelegate-task%3A0034-impl-r1` | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | — | T3 | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Dispatch](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | 2026-12-12 |
 
 ## Done / closed
 
