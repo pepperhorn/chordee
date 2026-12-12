@@ -6,10 +6,11 @@ interface ChordSymbolProps {
   x: number
   y: number
   centered?: boolean
+  transform?: string
 }
 
 
-export function ChordSymbol({ text, x, y, centered = false }: ChordSymbolProps) {
+export function ChordSymbol({ text, x, y, centered = false, transform }: ChordSymbolProps) {
   const chordFont = useFontConfigField("chord")
   const chordColor = useFontConfigField("chordColor")
   const scale = useEffectiveScale("chordSize")
@@ -22,6 +23,7 @@ export function ChordSymbol({ text, x, y, centered = false }: ChordSymbolProps) 
       data-chord={text}
       x={x}
       y={y}
+      transform={transform}
       textAnchor={centered ? "middle" : "start"}
       fontSize={fontSize}
       fontFamily={`${chordFont}, serif`}

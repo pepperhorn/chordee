@@ -1,5 +1,5 @@
 import type { ChordInk } from "../chordCompact"
-import { measureNaturalWidth, prepareWithSegments } from "@chenglou/pretext"
+import { layoutWithLines, measureNaturalWidth, prepareWithSegments, type PreparedTextWithSegments } from "@chenglou/pretext"
 import { measureRichInlineStats, prepareRichInline, type RichInlineItem } from "@chenglou/pretext/rich-inline"
 
 export class MeasurementCache {
@@ -7,6 +7,7 @@ export class MeasurementCache {
   private context: CanvasRenderingContext2D | undefined
   private ink = new Map<string, ChordInk>()
   private richWidths = new Map<string, number>()
+  private lyrics = new Map<string, PreparedTextWithSegments>()
 
   measureText(text: string, font: string): number {
     if (!text) return 0
@@ -48,14 +49,26 @@ export class MeasurementCache {
     return ink
   }
 
+  wrapLyric(text: string, font: string, width: number, lineHeight: number): string[] {
+    const key = `${font}|||${text}`
+    let prepared = this.lyrics.get(key)
+    if (!prepared) {
+      prepared = prepareWithSegments(text, font, { whiteSpace: "pre-wrap" })
+      if (this.lyrics.size >= 128) this.lyrics.delete(this.lyrics.keys().next().value!)
+      this.lyrics.set(key, prepared)
+    }
+    return layoutWithLines(prepared, width, lineHeight).lines.map(({ text }) => text)
+  }
+
   clear(): void {
     this.ink.clear()
     this.widths.clear()
     this.richWidths.clear()
+    this.lyrics.clear()
   }
 
   get size(): number {
-    return this.widths.size + this.richWidths.size + this.ink.size
+    return this.widths.size + this.richWidths.size + this.ink.size + this.lyrics.size
   }
 }
 

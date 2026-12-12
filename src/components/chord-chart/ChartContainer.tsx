@@ -159,6 +159,8 @@ export function ChartContainer() {
 
   // Fixed rows fit at 100% first. User zoom then magnifies or reduces that fit.
   const svgWidth = fixedCount ? containerWidth : containerWidth / (zoom / 100)
+  // A transform keeps the unscaled width in the scroll area when zooming out.
+  const fitZoomOut = !compact && !fixedCount && zoom < 100
   const scoreLayout = useChartLayout(svgWidth)
   const scale = scoreLayout?.scale ?? 1
   const screenZoom = scale * zoom / 100
@@ -212,7 +214,8 @@ export function ChartContainer() {
       >
         <div
           className={`chart-zoom-wrapper relative origin-top-left ${compact ? "hidden print:block" : ""}`}
-          style={{ width: svgWidth, transform: `scale(${zoom / 100})` }}
+          style={fitZoomOut ? { width: svgWidth, zoom: zoom / 100 }
+            : { width: svgWidth, transform: `scale(${zoom / 100})` }}
         >
           {fullLayout && svgWidth > 0 && (
             <>

@@ -44,6 +44,12 @@ export interface LayoutConfig {
     rehearsal: string
     dynamic: string
   }
+  screenInkFonts?: {
+    chord: string
+    lyric: string
+    nashville: string
+  }
+  screenLyricsVisible?: boolean
   spacing: {
     beatPaddingX: number
     barPaddingX: number
@@ -79,6 +85,8 @@ export interface LayoutResult {
 export interface LayoutLine {
   y: number
   height: number
+  /** Screen height is already scaled. Elements retain their local coordinates. */
+  transform?: { scale: number; originX: number }
   sectionId?: string
   elements: LayoutElement[]
   ties?: LayoutTie[]
@@ -169,7 +177,8 @@ export interface LayoutBeat {
   slots: LayoutSlot[]
   division: string
   dynamic?: string
-  lyric?: { text: string; x: number; width: number; y: number }
+  chordScaleX?: number
+  lyric?: { text: string; x: number; width: number; y: number; wrap?: { lines: string[]; lineHeight: number } }
 }
 
 export interface LayoutSlot {
@@ -200,6 +209,8 @@ export interface PositionMap {
 
 export interface PositionEntry {
   rect: { x: number; y: number; width: number; height: number }
+  /** rect includes this scale, before any chart-wide scale or zoom. */
+  systemScale?: number
   target: {
     sectionId: string
     measureId: string

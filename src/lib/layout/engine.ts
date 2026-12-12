@@ -82,6 +82,8 @@ function measureStrings(
 // Empty beats (slash-only) can be far tighter than the comfortable display
 // width, which is what lets more bars share a line when the chords are short.
 const MIN_CONTENT_BEAT_WIDTH = 12
+const MIN_CHORD_SCALE = 0.75
+const LYRIC_INSET = 4
 
 function computeBeatWidth(
   beat: Beat,
@@ -445,6 +447,62 @@ function getSlotNashvilleText(slot: BeatSlot, key: string): string {
   return ""
 }
 
+function fitOversizedBar(bar: BarInfo, available: number, config: LayoutConfig) {
+  const { beatPaddingX, barPaddingX } = config.spacing
+  const { start, end } = getMeasureBarlineWidths(bar.measure)
+  const edges = start + end + barPaddingX * 2
+  const display = config.notationDisplay
+  const fonts = config.screenInkFonts ?? {
+    chord: `${config.fonts.chord}, serif`,
+    lyric: config.fonts.lyric,
+    nashville: display === "both" ? "500 14px Poppins, sans-serif" : "600 22px Poppins, sans-serif",
+  }
+  const centeredWidth = (text: string, font: string) => {
+    if (!text) return 0
+    const { advance, left, right } = measurementCache.measureInk(text, font)
+    return Math.max(advance - 2 * left, 2 * right - advance, advance)
+  }
+  const beats = bar.measure.beats.map((beat) => {
+    const chord = Math.max(0, ...beat.slots.map((slot) => Math.max(
+      display === "nashville" ? 0 : centeredWidth(getSlotChordText(slot), fonts.chord),
+      display === "chords" ? 0 : centeredWidth(
+        getSlotNashvilleText(slot, config.chartKey) || (display === "nashville" && slot.noChord ? "N.C." : ""),
+        fonts.nashville,
+      ),
+    )))
+    const lyrics = config.screenLyricsVisible === false ? undefined : beat.lyrics
+    const words = lyrics?.match(/[^ \t\r\n]+/gu) ?? []
+    const lyric = Math.max(0, ...words.map((word) => {
+      const { advance, left, right } = measurementCache.measureInk(word, fonts.lyric)
+      return Math.max(advance, right) - Math.min(0, left)
+    })) + (lyrics ? 2 * LYRIC_INSET : 0)
+    return { chord, lyric, slots: beat.slots.length }
+  })
+  const minimums = (scale: number) => beats.map(({ chord, lyric, slots }) =>
+    Math.max(lyric, MIN_CONTENT_BEAT_WIDTH, slots * Math.max(MIN_CONTENT_BEAT_WIDTH, chord * scale + beatPaddingX)))
+  const requiredWidth = (widths: number[]) => rowWidth([edges, ...widths])
+  const full = minimums(1)
+  if (requiredWidth(full) <= available) {
+    return { width: available, minimums: full, chordScale: 1, lyricFont: fonts.lyric }
+  }
+
+  const floor = minimums(MIN_CHORD_SCALE)
+  const floorWidth = requiredWidth(floor)
+  if (floorWidth >= available) {
+    return { width: floorWidth, minimums: floor, chordScale: MIN_CHORD_SCALE, lyricFont: fonts.lyric }
+  }
+
+  // A lyric can become the widest item as its chord contracts, so the fit is piecewise linear.
+  let lo = MIN_CHORD_SCALE
+  let hi = 1
+  for (let i = 0; i < 16; i++) {
+    const mid = (lo + hi) / 2
+    if (requiredWidth(minimums(mid)) <= available) lo = mid
+    else hi = mid
+  }
+  return { width: available, minimums: minimums(lo), chordScale: lo, lyricFont: fonts.lyric }
+}
+
 function buildLayoutResult(
   barLines: BarInfo[][],
   config: LayoutConfig
@@ -479,11 +537,32 @@ function buildLayoutResult(
       ? Math.max(regularWidth, printBarsWidth(barLine, config.justification === "equal", shouldShowClef))
       : regularWidth
 
-    const firstBarInset = screen?.[0].before ?? 0
+    const openingMeter = screen?.[0].before ?? 0
+    const signatures = screen
+      ? rowWidth(screen.map(({ before, inline }) => before + inline))
+      : barLine.reduce((sum, bar, i) => sum + reservedSignatureWidth(bar, i === 0, shouldShowClef), 0)
+    const regularBarArea = availableWidth - signatures
+    const needsFit = screen && config.measuresPerLine === "auto" && barLine.length === 1 &&
+      barLine[0].minWidth > regularBarArea
+    // The opening staff extends 4 px to the left of its clef/key anchor.
+    const staffInset = needsFit && stub?.keyWidth
+      ? Math.max(0, 4 - (leftMargin + openingMeter - stub.keyWidth - stub.timeWidth - stub.gap)) : 0
+    const firstBarInset = openingMeter + staffInset
+    const barArea = regularBarArea - staffInset
+    const oversized = needsFit ? fitOversizedBar(barLine[0], barArea, config) : undefined
+    const transform = oversized && oversized.width > barArea
+      ? barArea > 0
+        ? { scale: barArea / oversized.width, originX: leftMargin + signatures + staffInset }
+        : { scale: config.containerWidth / (leftMargin + signatures + staffInset + oversized.width + rightInset), originX: 0 }
+      : undefined
+    const scale = transform?.scale ?? 1
+    const axis = transform?.originX ?? 0
+    const screenX = (x: number) => transform ? axis + (x - axis) * scale : x
 
     // Section header when section changes
     if (sectionId !== lastSectionId) {
       const section = barLine[0].section
+      const headerX = screenX(leftMargin + firstBarInset)
       const headerLine: LayoutLine = {
         y,
         height: headerHeight + Math.round(lineHeight / 2) + 4,
@@ -491,8 +570,10 @@ function buildLayoutResult(
         elements: [
           {
             type: "section-header" as const,
-            x: config.print ? chartPaddingX : leftMargin + firstBarInset,
-            width: config.print ? config.containerWidth - chartPaddingX * 2 : availableWidth - firstBarInset,
+            x: config.print ? chartPaddingX : headerX,
+            width: config.print ? config.containerWidth - chartPaddingX * 2
+              : transform ? Math.max(0, config.containerWidth - rightInset * scale - headerX)
+              : availableWidth - firstBarInset,
             text: section.name,
             rehearsalMark: section.rehearsalMark,
             sectionId,
@@ -507,20 +588,13 @@ function buildLayoutResult(
     }
 
     // Justify bars in this line
-    const signatures = screen
-      ? rowWidth(screen.map(({ before, inline }) => before + inline))
-      : barLine.reduce((sum, bar, i) => sum + reservedSignatureWidth(bar, i === 0, shouldShowClef), 0)
-    const barArea = availableWidth - signatures
-    let justified = justifyLine(
+    let justified = oversized ? [{ index: 0, x: 0, width: oversized.width }] : justifyLine(
       barLine.map((bar, i) => ({ index: i, naturalWidth: bar.naturalWidth })),
       barArea,
       config.justification
     )
 
-    // Keep the legacy compression for an oversized Auto bar.
-    const useMinimums = screen && (config.measuresPerLine !== "auto" ||
-      barLine.length > 1 || barLine[0].minWidth <= barArea)
-    if (useMinimums) {
+    if (screen && !oversized) {
       const widths = distributeWithMinimums(justified.map(({ width }) => width), barLine.map(({ minWidth }) => minWidth), barArea)
       let x = 0
       justified = widths.map((width, index) => {
@@ -550,10 +624,10 @@ function buildLayoutResult(
     const nashvilleAbove = display === "both" && lineHasChords
     if (nashvilleAbove) {
       // Push the line down to leave room for a Nashville row above the chord
-      y += nashvilleRowHeight
+      y += nashvilleRowHeight * scale
     }
 
-    const lineHeight_ = staveHeight + lineHeight + lyricLineHeight + 8 +
+    let lineHeight_ = staveHeight + lineHeight + lyricLineHeight + 8 +
       (nashvilleAbove ? nashvilleRowHeight : 0)
     const elements: LayoutBar[] = []
 
@@ -564,7 +638,8 @@ function buildLayoutResult(
       const change = isFirstBarInLine ? undefined : bar.key?.change
       const sig = screen?.[jBar.index]
       const extraWidth = sig?.inline ?? (isFirstBarInLine ? 0 : inlineWidth(bar))
-      signatureOffset += sig?.before ?? beforeBarTimeWidth(bar, isFirstBarInLine, shouldShowClef)
+      signatureOffset += (sig?.before ?? beforeBarTimeWidth(bar, isFirstBarInLine, shouldShowClef)) +
+        (isFirstBarInLine ? staffInset : 0)
       const barX = leftMargin + jBar.x + signatureOffset
       signatureOffset += extraWidth
 
@@ -576,8 +651,18 @@ function buildLayoutResult(
 
       const preferred = bar.beatWidths.map((width) => totalNaturalBeat > 0
         ? (width / totalNaturalBeat) * beatAreaWidth : beatAreaWidth / bar.measure.beats.length)
-      const beatWidths = useMinimums && bar.minBeatWidths
-        ? distributeWithMinimums(preferred, bar.minBeatWidths, beatAreaWidth) : preferred
+      const minimums = oversized?.minimums ?? bar.minBeatWidths
+      const beatWidths = screen && minimums
+        ? distributeWithMinimums(preferred, minimums, beatAreaWidth) : preferred
+      const lyricWraps = oversized && config.screenLyricsVisible !== false
+        ? bar.measure.beats.map(({ lyrics }, i) => lyrics ? {
+            lines: measurementCache.wrapLyric(lyrics, oversized.lyricFont, beatWidths[i] - 2 * LYRIC_INSET, lyricLineHeight),
+            lineHeight: lyricLineHeight,
+          } : undefined)
+        : undefined
+      if (lyricWraps) {
+        lineHeight_ += Math.max(0, ...lyricWraps.map((wrap) => (wrap?.lines.length ?? 1) - 1)) * lyricLineHeight
+      }
 
       let beatX = barPaddingX + startBarlineW + extraWidth
       const layoutBeats: LayoutBeat[] = []
@@ -598,11 +683,12 @@ function buildLayoutResult(
 
           const entry: PositionEntry = {
             rect: {
-              x: barX + beatX + slotX,
+              x: screenX(barX + beatX + slotX),
               y,
-              width: slotWidth,
-              height: lineHeight_,
+              width: slotWidth * scale,
+              height: lineHeight_ * scale,
             },
+            ...(transform && { systemScale: scale }),
             target: {
               sectionId: bar.sectionId,
               measureId: bar.measureId,
@@ -670,12 +756,14 @@ function buildLayoutResult(
           slots: layoutSlots,
           division: beat.division,
           dynamic: beat.dynamics,
+          ...(oversized && oversized.chordScale < 1 && { chordScaleX: oversized.chordScale }),
           lyric: beat.lyrics
             ? {
                 text: beat.lyrics,
-                x: beatX + 4,
-                width: beatWidth - 8,
+                x: beatX + LYRIC_INSET,
+                width: beatWidth - 2 * LYRIC_INSET,
                 y: lineHeight + staveHeight + 4,
+                ...(lyricWraps?.[bi] && { wrap: lyricWraps[bi] }),
               }
             : undefined,
         })
@@ -718,12 +806,13 @@ function buildLayoutResult(
 
     lines.push({
       y,
-      height: lineHeight_,
+      height: lineHeight_ * scale,
+      ...(transform && { transform }),
       sectionId,
       elements,
     })
 
-    y += lineHeight_ + barGap * 2
+    y += lineHeight_ * scale + barGap * 2
     isFirstLine = false
   }
 

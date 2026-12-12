@@ -54,4 +54,14 @@ describe("Pretext measurement", () => {
     cache.clear()
     expect(cache.size).toBe(0)
   })
+
+  it("wraps prepared lyrics at word boundaries and keeps pre-wrap spacing", () => {
+    const cache = new MeasurementCache()
+    const font = "10px sans-serif"
+    expect(cache.wrapLyric("la  la love", font, 32, 16)).toEqual(["la  la ", "love"])
+    expect(cache.wrapLyric("la  la love", font, 60, 16)).toEqual(["la  la love"])
+    expect(cache.size).toBe(1)
+    cache.clear()
+    expect(cache.size).toBe(0)
+  })
 })

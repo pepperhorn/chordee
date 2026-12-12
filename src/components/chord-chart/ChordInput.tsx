@@ -22,7 +22,6 @@ export function ChordInput({ layout }: ChordInputProps) {
   const metrics = useGlyphMetrics()
   const zoom = useChartStore((s) => s.ui.zoom)
   const readOnly = useChartStore((s) => s.ui.readOnly)
-  const scale = layout.scale ?? 1
 
   const [value, setValue] = useState("")
   const [error, setError] = useState("")
@@ -47,6 +46,8 @@ export function ChordInput({ layout }: ChordInputProps) {
   const selectedEntry = selection?.slotId
     ? layout.positionMap.entries.find((e) => e.target.slotId === selection.slotId)
     : null
+  const systemScale = selectedEntry?.systemScale
+  const scale = (layout.scale ?? 1) * (systemScale ?? 1)
 
   // Position the input by finding the actual SVG slot group in the DOM
   useEffect(() => {
@@ -197,7 +198,8 @@ export function ChordInput({ layout }: ChordInputProps) {
           lineHeight: 1,
           textAlign: "center",
           width: `${Math.max(value.length + 1, 3)}ch`,
-          minWidth: "3ch",
+          minWidth: systemScale ? 0 : "3ch",
+          maxWidth: systemScale ? selectedEntry.rect.width : undefined,
           color: error ? undefined : "currentColor",
         }}
         value={value}

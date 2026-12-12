@@ -56,4 +56,4 @@ Also run the parity runner in `scripts/layout-parity/` and exercise the fixture 
 
 ## Receiver ack
 
-_(implementer: restate your understanding here and commit it on your branch, or write `Blocked: …`)_
+I will change only a Full-screen Auto row whose lone bar exceeds its available width. I will wrap lyrics with Pretext, distribute beat minimums, and condense chords only as needed down to 0.75×. If the floor cannot fit, I will report the measured blocker. I will compare the dense fixtures against the base at 320 and 390 px, exercise slot selection and editing, and check parity and fixed-clock PDFs for unaffected layouts. Explicit counts, Compact, print and PDF are out of scope.

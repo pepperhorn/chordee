@@ -212,7 +212,8 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
       {/* Chart body — offset by header height */}
       <g className="chart-body" transform={`translate(0, ${headerH})`}>
         {layout.lines.map((line, i) => {
-          const primaryY = line.y + (line.optionalRow?.height ?? 0)
+          const system = line.transform
+          const primaryY = line.y + (line.optionalRow?.height ?? 0) * (system?.scale ?? 1)
           const notation = <>
             {line.elements.map((el) => renderElement(el, primaryY, print, compact))}
             {(compact || showSlashes) && line.ties && <SlashTies ties={line.ties} compactY={line.compactRhythmY} />}
@@ -222,7 +223,9 @@ export function ChartSVG({ layout, containerWidth, keyboardTarget, fontConfigOve
               key={i}
               className={`chart-line ${compact && line.elements[0]?.type === "bar" ? "system-compact " : ""}${line.sectionId ? `chart-line--section-${line.sectionId.slice(0, 6)}` : ""}`}
               data-line-index={i}
-              transform={`translate(0, ${line.y})`}
+              transform={system
+                ? `translate(${system.originX * (1 - system.scale)}, ${line.y}) scale(${system.scale})`
+                : `translate(0, ${line.y})`}
             >
               {line.optionalRow ? <>
                 <g transform={`translate(0, ${line.optionalRow.height})`}>{notation}</g>
