@@ -11,13 +11,13 @@ Next ID: 0038
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0036 | Guitar frame strip: optional mini frames above the chart, tap to cycle shapes, guitar playback matches the frame (chordl-react dep) | in-review | review node:delegated-task:…0bec4b5d (r1, claude-sonnet-5-5 high @9f7656d) | codex/gpt-6.2-sol high | orch/0036-guitar-frame-strip | [#38](https://github.com/pepperhorn/chordee/pull/38) | /home/shaun/.t3/worktrees/chordee/t3-0ddc93e3-0610eaba3b884d1e @9f7656d | task …2980a146 | [spec](../specs/0036-guitar-frame-strip.md) | in handoff | [return](../handoffs/2026-12-12-0036-guitar-frame-strip--codex-to-lead.md) (on branch) | 2026-12-12 |
-| 0037 | Inline guitar frames above each chord (user-pickable alternative to the 0036 strip) | proposed | human: blocked behind 0036 (in flight); spec after 0036 merges | — | — | — | — | — | — | — | — | 2026-12-12 |
+| 0037 | Inline guitar frames above each chord (user-pickable alternative to the 0036 strip) | proposed | human: confirm inline-frame design (shared per chord like the strip, or per occurrence; Full only or Compact too) before spec | — | — | — | — | — | — | — | — | 2026-12-12 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0036 | Guitar frame strip (chordl mini frames, tap to cycle, playback matches) | [#38](https://github.com/pepperhorn/chordee/pull/38) | `2f37dbd` | Operator requested it. Merged under "merge anything green". r1 (claude-sonnet-5-5) approved and green at `9f7656d`. Needed chordl-react 0.6.0, released by pushing tag `chordl-react@0.6.0` (OIDC release workflow). Frames-off parity: 159 cases match, PDF byte-identical. Merged-main verify passed (404 tests). |
 | 0035 | [quick] Stacked slash chords | [#37](https://github.com/pepperhorn/chordee/pull/37) | `02064fd` | Operator approved it. Merged under "merge anything green". [r1 approved](https://github.com/pepperhorn/chordee/pull/37#pullrequestreview-6309675117) and green at `38a71d4`. Slash chords are 20–34% narrower. Merged-main verify passed (388 tests). |
 | 0034 | Compact size slider (Auto-fit 4 bars per line) | [#36](https://github.com/pepperhorn/chordee/pull/36) | `7dff06e` | Operator requested it and chose Auto-fit 4 (per device). Merged under "merge anything green". [r2 approved](https://github.com/pepperhorn/chordee/pull/36#pullrequestreview-6309647557) and green at `61cabfa`. Merged-main verify passed (385 tests). |
 | 0033 | [quick] Oversized Auto bar overlaps chords (S40) | [#35](https://github.com/pepperhorn/chordee/pull/35) | `c59dd7f` | Operator chose "Scale that line" and set the "never scroll" rule. Merged under "merge anything green". [r1 approved](https://github.com/pepperhorn/chordee/pull/35#pullrequestreview-6308731785) and green at `ec6df31`. Merged-main verify passed (380 tests). |
@@ -109,6 +109,9 @@ Next ID: 0038
 | S46 | Layout | Chord ink collisions at large global sizes (`lg` and above) in Full Auto. At `lg`/412 px, 0035 cut them from 10 to 4 (`C#7/G#|G#dim` 0.41 px, `Am7/D|D13b9` 0.5 px, plus two non-slash pairs). The cause is the 0.75× chord-scale floor. | [0035 r1](https://github.com/pepperhorn/chordee/pull/37#pullrequestreview-6309675117) | S/M | No chord collisions at any size setting | Operator screenshot; 0035 r1 | new |
 | S47 | Rendering | Optional row: `F#dim` draws as a broken glyph (`F#▪m`) and the group is jammed at the right edge (April Showers A bar 8, Full). | Operator screenshot, 2026-12-12 | S | Correct dim glyph in the optional row | Operator | new |
 | S48 | Print | The print preview's Nashville row overlaps chords on lines without slash chords (pre-existing on base). | [0035 r1](https://github.com/pepperhorn/chordee/pull/37#pullrequestreview-6309675117) | S | Clean Nashville print | 0035 r1 | new |
+| S49 | risk | With frames on and guitar, selecting an empty slot auditions the inherited chord (behaviour change, not recorded as a decision) | PR #38 r1 review | S | M | review 0036 r1 | new |
+| S50 | improvement | Stale guitar-frame selections never pruned; ship with every save | PR #38 r1 review; src/lib/guitarFrames.ts | S | L | review 0036 r1 | new |
+| S51 | risk | Workbox chordl chunk exclusion relies on a fragile path match | PR #38 r1 review; astro.config.mjs | S | M | review 0036 r1 | new |
 
 Last health scan: 2026-12-08
 
