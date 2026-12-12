@@ -12,7 +12,7 @@ Next ID: 0036
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0035 | [quick] Stacked slash chords | dispatched | child `node:delegated-task:command%3Amcp%3Ad9f875ec-4804-4f2a-a514-b93b87357486%3Adelegate-task%3A0035-impl-r1` | codex/gpt-6.2-sol | `orch/0035-stacked-slash-chords` | — | T3 | — | — | — | [Dispatch](docs/handoffs/2026-12-12-0035-stacked-slash-chords--lead-to-codex.md) | 2026-12-12 |
-| 0034 | Compact size slider (Auto-fit 4 bars per line) | in-review | review (0034 r1, pending) | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | [#36](https://github.com/pepperhorn/chordee/pull/36) | `t3-233cf470-24e144ff07d550e7` | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Return](https://github.com/pepperhorn/chordee/blob/ac46ce20d5544e4f23d7e99ce98308fcede60e96/docs/handoffs/2026-12-12-0034-compact-size-slider--codex-to-lead.md) | 2026-12-12 |
+| 0034 | Compact size slider (Auto-fit 4 bars per line) | in-review | review `node:delegated-task:command%3Amcp%3Afe36d6cc-888e-4bd6-9206-06564e2e3871%3Adelegate-task%3A0034-review-r1` | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | [#36](https://github.com/pepperhorn/chordee/pull/36) | `t3-233cf470-24e144ff07d550e7` | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Return](https://github.com/pepperhorn/chordee/blob/ac46ce20d5544e4f23d7e99ce98308fcede60e96/docs/handoffs/2026-12-12-0034-compact-size-slider--codex-to-lead.md) | 2026-12-12 |
 
 ## Done / closed
 
