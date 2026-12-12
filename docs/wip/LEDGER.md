@@ -12,7 +12,7 @@ Next ID: 0039
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 0038 | [quick] Guitar frames: no tile border + size slider + Standard/Hand-drawn switch (per device) | dispatched | child node:delegated-task:…ef96678f (codex gpt-6.2-sol high) | — | orch/0038-frame-size | — | — | — | — | — | [dispatch](../handoffs/2026-12-13-0038-frame-border-and-size--lead-to-codex.md) | 2026-12-13 |
-| 0037 | Inline guitar frames above each chord (user-pickable alternative to the 0036 strip) | proposed | human: confirm inline-frame design (shared per chord like the strip, or per occurrence; Full only or Compact too) before spec | — | — | — | — | — | — | — | — | 2026-12-12 |
+| 0037 | PVG-style guitar frames above each chord change (per-occurrence shapes, Full + print; Frames mode Off/Strip/Above/Both) | specced | lead: dispatch when 0038 merges (shares settings/store/strip files) | — | orch/0037-inline-guitar-frames | — | — | — | [spec](../specs/0037-inline-guitar-frames.md) | in handoff | [dispatch](../handoffs/2026-12-13-0037-inline-guitar-frames--lead-to-codex.md) | 2026-12-13 |
 
 ## Done / closed
 
