@@ -40,7 +40,7 @@ Compact view (0027) draws chords at a fixed 1.6× the Full chord size and never 
 ## Acceptance criteria
 
 - [ ] **AC1, Auto:** *Ain't Misbehavin'* (fixture from `/home/shaun/aint-misbehavin.json`, to be copied into the repo's fixtures) at 390 and 412 px in Compact Stock and Compact default packs 4 bars per line in every 16- and 8-bar section, with no ink overlap. The assertion fails on `main` and passes on the head.
-- [ ] **AC2, cap:** Autumn Leaves at 390 px gives the same layout at Auto as on `main` (parity).
+- [ ] **AC2, cap:** where `main` already packs 4 bars per line (Autumn Leaves at 412 px), Auto gives the same layout as `main` (parity). *Amended 2026-12-12:* the original wording assumed Autumn Leaves packs 4 at 390 px. It actually packs 3+3+2 on `main`, and reaching 4+4 there is exactly what this feature is for.
 - [ ] **AC3, manual:** moving the slider larger reduces bars per line and smaller increases them. At 1.4× on 320 px, nothing scrolls sideways and no ink overlaps. Auto restores the auto-fit result.
 - [ ] **AC4, persistence:** a reload keeps the setting.
 - [ ] **AC5, accessibility:** the slider is keyboard and touch operable, has an accessible label and value text, and the reset button is reachable.

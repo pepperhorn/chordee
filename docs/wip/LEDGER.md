@@ -5,13 +5,14 @@
 > Waiting on: `child <taskId>` · `review <taskId>` · `ci` · `human: <why>` · `lead: <next action>`. Set it on every status change. A row needs the lead when it starts with `lead`, or when it's empty and Status is dispatched, in-review, changes-requested, ready, or merged. The lead's Stop hook won't let the lead end its turn while any row needs it.
 > Type: normal items have a spec and plan. Quick items have the title prefix `[quick]` (no spec or plan, a short handoff). PRs adopted by `orch-sweep` have the prefix `[pr]`.
 
-Next ID: 0035
+Next ID: 0036
 
 ## Active
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0034 | Compact size slider (Auto-fit 4 bars per line) | dispatched | child (pending) | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | — | T3 | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Dispatch](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | 2026-12-12 |
+| 0035 | [quick] Stacked slash chords | in-review | review `node:delegated-task:command%3Amcp%3Afe36d6cc-888e-4bd6-9206-06564e2e3871%3Adelegate-task%3A0035-review-r1` | codex/gpt-6.2-sol | `orch/0035-stacked-slash-chords` | [#37](https://github.com/pepperhorn/chordee/pull/37) | `t3-5029fe6a-177fcddcc9654cc3` | — | — | — | [Return](https://github.com/pepperhorn/chordee/blob/38a71d4e3b9a7c342c2d84b3d19e8de4b1ab77e1/docs/handoffs/2026-12-12-0035-stacked-slash-chords--codex-to-lead.md) | 2026-12-12 |
+| 0034 | Compact size slider (Auto-fit 4 bars per line) | changes-requested | child `node:delegated-task:command%3Amcp%3A00c3a745-6286-4995-8588-8bf3e9eae171%3Athread-send%3A0034-impl-fix1` | codex/gpt-6.2-sol | `orch/0034-compact-size-slider` | [#36](https://github.com/pepperhorn/chordee/pull/36) | `t3-233cf470-24e144ff07d550e7` | — | [Spec](docs/specs/0034-compact-size-slider.md) | [In handoff](docs/handoffs/2026-12-12-0034-compact-size-slider--lead-to-codex.md) | [Return](https://github.com/pepperhorn/chordee/blob/ac46ce20d5544e4f23d7e99ce98308fcede60e96/docs/handoffs/2026-12-12-0034-compact-size-slider--codex-to-lead.md) | 2026-12-12 |
 
 ## Done / closed
 
@@ -103,11 +104,17 @@ Next ID: 0035
 | S43 | Rendering | Optional onset guide is shallow and reads as an underline. Use a short tick or hook at the anchor. | `src/components/chord-chart/OptionalChordRow.tsx:27-31` | S | Guides read as pointers | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
 | S44 | Layout | An optional symbol wider than the whole system is dropped silently (only an SVG `<desc>`). Show a truncated placeholder. | `src/lib/layout/optionalRow.ts:169-171` | S | No silent data loss | [0025 r3](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) | new |
 | S45 | Layout | Operator rule "never scroll" (2026-12-12): 0031's zoom above the fit scale (for example 150% with a fixed count) still scrolls sideways. Reflow, or cap the zoom at the fit width, so the chart never scrolls horizontally. | [0031 r2 suggestion 2](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982); `src/components/chord-chart/ChartContainer.tsx:161` | S/M | Enforces the operator's no-scroll rule | Operator, 2026-12-12 | new |
+| S46 | Layout | Full Auto on a phone: `C#7/D` runs into the next beat's `D7` (April Showers A bar 2). 0035's stacked slash narrows it, but the beat-width minimum should still guarantee a gap. | Operator screenshot, 2026-12-12 | S | No chord ink collisions | Operator | new |
+| S47 | Rendering | Optional row: `F#dim` draws as a broken glyph (`F#▪m`) and the group is jammed at the right edge (April Showers A bar 8, Full). | Operator screenshot, 2026-12-12 | S | Correct dim glyph in the optional row | Operator | new |
 
 Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 0034 review r1 [changes requested](https://github.com/pepperhorn/chordee/pull/36#pullrequestreview-6309587870) at `ac46ce2`: Auto falls to the 0.6× floor when a section isn't a multiple of 4 bars (the fit check required exact 4-bar rows). Lead decision: a section fits when its row count equals ceil(n/4). Implementer resumed with tests for 6- and 10-bar sections.
+- 2026-12-12 0035 returned at `38a71d4` (PR #37): text-only stacked slash chords in Full, Compact (both styles), the optional row and PDF; target chords 20.03–33.68% narrower in Petaluma; 383 tests; PDFs without slash chords byte-identical. The operator's collision didn't reproduce at 390 px on base, so the reviewer will try 412 px. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
+- 2026-12-12 0034 returned at `ac46ce2` (PR #36): *Ain't Misbehavin'* packs 4 per row at 390 and 412 px in both styles; 383 tests; PDFs byte-identical. AC2 conflicted, because my spec wrongly assumed Autumn Leaves packs 4 at 390 px on `main` (it packs 3+3+2). Lead amended AC2 to require parity only where `main` already packs 4 (412 px).
+- 2026-12-12 Operator: "Go for stacked slash chords". 0035 dispatched as a quick item (text runs only, no SVG path; Full, print, Compact and the optional row; files kept disjoint from 0034). S46 and S47 logged from the operator's screenshot.
 - 2026-12-12 0034 specced and dispatched. The operator asked for a Compact size slider and chose its default: Auto-fit 4, floor 0.6×, remembered per device. Source: *Ain't Misbehavin'* packed 3 bars per line in Compact at about 410 px.
 - 2026-12-12 0033 merged and closed: r1 approved at `ec6df31`, CI green, squashed as `c59dd7f`. Merged-main verify passed (380 tests). Reviewer note: Full Auto zoom below 100% now uses CSS `zoom`, which removes the leftover horizontal scroll at 80% (in line with "never scroll"). Not checked: input placement at zoom below 100% on desktop.
 - 2026-12-12 0033 returned done at `ec6df31`: at 320 px the oversized systems scale uniformly to 0.887–0.897×; at 390 px chords condense with no scaling; taps land on the right slot, aligned within 2 px, at 16 px or more; 380 tests; PDFs byte-identical. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
