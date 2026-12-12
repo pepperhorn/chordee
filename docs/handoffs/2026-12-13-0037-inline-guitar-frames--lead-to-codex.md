@@ -59,6 +59,7 @@ Implement [spec 0037](../specs/0037-inline-guitar-frames.md). The spec is the so
   - the chord-chart renderer components, `GuitarFrameStrip.tsx` and the settings and toolbar component
   - `src/lib/plugins/playback/*`, and `src/lib/pdfPages.ts` / `pdfExport.ts`
   - new check scripts under `scripts/`, tests, and your own handoff files
+- **Scope extension (lead, 2026-12-13):** `src/lib/useChartLayout.ts` and `src/components/export/PdfExportDialog.tsx` are in scope.
 - **Out:** Compact layout (`src/lib/layout/compact.ts`, `useCompactLayout.ts`), the chord glyph rendering (`ChordSymbol.tsx`), and `~/chordl`.
 
 ## Acceptance criteria
