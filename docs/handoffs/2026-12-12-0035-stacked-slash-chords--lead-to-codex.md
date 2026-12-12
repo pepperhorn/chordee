@@ -82,4 +82,4 @@ Also run the parity runner (`scripts/layout-parity/`) and the browser checks aga
 
 ## Receiver ack
 
-_(implementer: restate your understanding here and commit it on your branch, or write `Blocked: …`)_
+I’ll stack the upper chord, slash glyph and bass in Full, print, both Compact styles and the optional row. I’ll share the geometry with the width measurements, check the two imports at 390 px, compare no-slash output with the dispatch base, and verify editing alignment. I’ll stay within the owned files and leave 0034’s files alone.
