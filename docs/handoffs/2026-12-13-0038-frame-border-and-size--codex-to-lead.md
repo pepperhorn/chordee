@@ -2,8 +2,8 @@
 
 - **Type** Return · **Ledger** 0038 · **Base** `48b22cee13c116438e08265031d1c3ed3fdf14e8`
 - **Branch** `orch/0038-frame-size` · **Port** 5580 · **Worktree** `/home/shaun/.t3/worktrees/chordee/t3-30d6342d-8120d78219070b8c`
-- **PR** Draft against `main`, pending publication
-- **Outcome** Done locally
+- **PR** [#39](https://github.com/pepperhorn/chordee/pull/39), draft against `main`
+- **Outcome** Done · **Verified implementation** `d97e333`
 - **Context** [Dispatch and acknowledgement](2026-12-13-0038-frame-border-and-size--lead-to-codex.md) · [Guitar frame strip spec](../specs/0036-guitar-frame-strip.md) · GBrain `projects/chordee`
 
 ## What changed
