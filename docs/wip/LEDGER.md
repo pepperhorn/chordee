@@ -11,12 +11,12 @@ Next ID: 0034
 
 | K | Title | Status | Waiting on | Owner (provider/model) | Branch | PR | Worktree | T3 task/thread | Spec | Plan | Latest handoff | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | in-review | review `node:delegated-task:command%3Amcp%3Aec6be2cf-8388-4708-ab65-35d893bb911b%3Adelegate-task%3A0033-review-r1` | codex/gpt-6.2-sol | `orch/0033-oversized-auto-bar` | [#35](https://github.com/pepperhorn/chordee/pull/35) | `t3-c4ad73d8-1d53b94fda67982a` | `thread:delegated-task:command%3Amcp%3A877e488e-4392-44c2-ac1c-25a0a20e2dbf%3Adelegate-task%3A0033-impl-r1` | — | — | [Return](https://github.com/pepperhorn/chordee/blob/ec6df319a51c06913b296902605f3a829ee122e5/docs/handoffs/2026-12-11-0033-oversized-auto-bar--codex-to-lead.md) | 2026-12-12 |
 
 ## Done / closed
 
 | K | Title | PR | Merged | Notes |
 |---|---|---|---|---|
+| 0033 | [quick] Oversized Auto bar overlaps chords (S40) | [#35](https://github.com/pepperhorn/chordee/pull/35) | `c59dd7f` | Operator chose "Scale that line" and set the "never scroll" rule. Merged under "merge anything green". [r1 approved](https://github.com/pepperhorn/chordee/pull/35#pullrequestreview-6308731785) and green at `ec6df31`. Merged-main verify passed (380 tests). |
 | 0025 | Bracketed optional chord changes | [#34](https://github.com/pepperhorn/chordee/pull/34) | `437e485` | Merged under the operator's "merge anything green". [r3 approved](https://github.com/pepperhorn/chordee/pull/34#pullrequestreview-6296525430) and green at `aae8b07` after two change rounds (off-bar placement and squeeze; edge clipping and tier order). Merged-main verify passed (374 tests). |
 | 0032 | [quick] Dynamic input iOS focus zoom | [#33](https://github.com/pepperhorn/chordee/pull/33) | `8239005` | Merged under the operator's "merge anything green". [r2 approved](https://github.com/pepperhorn/chordee/pull/33#pullrequestreview-6295889162) and green at `6071b2c`. Merged-main verify passed (349 tests). Not checked on a physical iPhone. |
 | 0031 | Bars per line: honour explicit counts, opinionated auto | [#32](https://github.com/pepperhorn/chordee/pull/32) | `8e45717` | Operator approved. [r2 approved](https://github.com/pepperhorn/chordee/pull/32#pullrequestreview-6295002982) and green at `eb1673b`. Pretext drives all packing. Explicit counts scale uniformly; zoom multiplies on top. Print parity zero drift, PDFs byte-identical. Merged-main verify passed (349 tests). No Safari or iPhone check. |
@@ -107,6 +107,7 @@ Last health scan: 2026-12-08
 
 ## Log
 
+- 2026-12-12 0033 merged and closed: r1 approved at `ec6df31`, CI green, squashed as `c59dd7f`. Merged-main verify passed (380 tests). Reviewer note: Full Auto zoom below 100% now uses CSS `zoom`, which removes the leftover horizontal scroll at 80% (in line with "never scroll"). Not checked: input placement at zoom below 100% on desktop.
 - 2026-12-12 0033 returned done at `ec6df31`: at 320 px the oversized systems scale uniformly to 0.887–0.897×; at 390 px chords condense with no scaling; taps land on the right slot, aligned within 2 px, at 16 px or more; 380 tests; PDFs byte-identical. Review r1 delegated to claudeAgent/claude-sonnet-5-5 (high).
 - 2026-12-12 Operator chose "Scale that line" for 0033: when 0.75× can't fit, the oversized bar's system scales uniformly. Operator rule: "Never scroll", so the chart never scrolls sideways. Answers handoff committed and implementer resumed. S45 logged, because 0031's zoom above the fit scale still scrolls.
 - 2026-12-11 0033 returned blocked (docs-only draft PR #35 at `e7e6669`). At 320 px the dense bar needs 247.28 px of beat space at 0.75× but has 220.80 px, so it would need 0.619×. At 390 px it fits (290.80 px available). Asked the human to choose the width policy.
