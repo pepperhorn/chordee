@@ -4,7 +4,7 @@ import { optionalGroups, validOptionalGroups, type OptionalOnset } from "../opti
 import type { ChordChart } from "../schema"
 import { formatChord } from "../utils"
 import { computeVoltaSlices } from "../voltaState"
-import { measureRich, measurementCache } from "./cache"
+import { measureRich, measureSlashChord, measurementCache, slashChordFont } from "./cache"
 import { DEFAULT_SPACING, getStaveMetrics } from "./constants"
 import type { LayoutBar, LayoutConfig, LayoutOptionalChord, LayoutResult } from "./types"
 
@@ -90,13 +90,18 @@ function measureItem(chord: OptionalOnset["optional"]["chord"], leading: string,
 function primaryClearance(bars: LayoutBar[], config: LayoutConfig, fonts: ReturnType<typeof optionalFonts>, hasVolta: boolean) {
   if (config.compact) return hasVolta ? 8 : 0
   const { chordBaseline, voltaBracketOffset, hintTextOffset } = getStaveMetrics(fonts.chordScale)
+  const stackFont = slashChordFont(config)
   let clearance = hasVolta ? -voltaBracketOffset + 2 : 0
   for (const bar of bars) {
     if (!config.print && (bar.startBarline?.startsWith("repeat") || bar.endBarline?.startsWith("repeat"))) {
       clearance = Math.max(clearance, -hintTextOffset + 12)
     }
     for (const { slots } of bar.beats) for (const { chord, nashville } of slots) {
-      if (chord) clearance = Math.max(clearance, measurementCache.measureInk(chord.text, fonts.font).ascent - chordBaseline)
+      if (chord) {
+        const stacked = measureSlashChord(chord.text, stackFont)
+        const ascent = stacked?.ascent ?? measurementCache.measureInk(chord.text, fonts.font).ascent
+        clearance = Math.max(clearance, ascent - chordBaseline)
+      }
       if (nashville) {
         const font = nashville.primary ? `600 ${fonts.nashvilleSize}px sans-serif` : "500 14px sans-serif"
         clearance = Math.max(clearance, measurementCache.measureInk(nashville.text, font).ascent - chordBaseline - nashville.y)

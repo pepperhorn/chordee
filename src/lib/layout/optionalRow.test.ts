@@ -58,7 +58,7 @@ describe("optional chord rows", () => {
 
   it.each(["full-auto", "full-fixed", "compact", "print"] as const)("keeps dense symbols in their own beats at 0.75× or larger in %s", (mode) => {
     const { chart, primary } = charts(denseOptionalFixture("every-beat"))
-    const config = mode === "print" ? layoutConfig(chart, 523.28, true, true) : layoutConfig(chart, 390)
+    const config = mode === "print" ? layoutConfig(chart, 450, true, true) : layoutConfig(chart, 390)
     if (mode === "full-fixed") config.measuresPerLine = 4
     if (mode === "compact") config.compact = { chordStyle: "compact", lyrics: false }
     const before = computeLayout(primary, config)

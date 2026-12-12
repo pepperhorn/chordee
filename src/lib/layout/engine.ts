@@ -1,7 +1,7 @@
 import type { ChordChart, Section, Measure, Beat, BeatSlot } from "../schema"
 import { formatChord } from "../utils"
 import { chordToNashville, formatNashville } from "../nashville"
-import { measureRich, measurementCache } from "./cache"
+import { measureRich, measureSlashChord, measurementCache, slashChordFont } from "./cache"
 import { barsFit, exactBarRows, packBalancedBars, rowWidth, scaleToFit } from "./barPacking"
 import { distributeWithMinimums, justifyLine } from "./justify"
 import { printTextMeasurer } from "./printWidths"
@@ -84,6 +84,8 @@ function measureStrings(
 const MIN_CONTENT_BEAT_WIDTH = 12
 const MIN_CHORD_SCALE = 0.75
 const LYRIC_INSET = 4
+const NASHVILLE_ROW_HEIGHT = 14
+const SECONDARY_NASHVILLE_FONT = "500 14px Poppins, sans-serif"
 
 function computeBeatWidth(
   beat: Beat,
@@ -228,7 +230,7 @@ function computePrintBars(chart: ChordChart, config: LayoutConfig, print: NonNul
         const slotWidth = Math.max(12, ...beat.slots.map((slot) => {
           const nashville = config.notationDisplay === "chords" ? "" : getSlotNashvilleText(slot, config.chartKey)
           const chord = config.notationDisplay === "nashville" ? "" : getSlotChordText(slot)
-          const chordWidth = textWidth(chord, `${config.fonts.chord}, serif`)
+          const chordWidth = textWidth(chord, `${config.fonts.chord}, serif`, true)
           const numberWidth = config.notationDisplay === "chords" ? 0
             : textWidth(nashville || (slot.noChord && config.notationDisplay === "nashville" ? "N.C." : ""), print.nashville)
           return Math.max(chordWidth, numberWidth) + 4
@@ -447,6 +449,26 @@ function getSlotNashvilleText(slot: BeatSlot, key: string): string {
   return ""
 }
 
+function centeredInkWidth(text: string, font: string) {
+  if (!text) return 0
+  const { advance, left, right } = measurementCache.measureInk(text, font)
+  return Math.max(advance - 2 * left, 2 * right - advance, advance)
+}
+
+function slashNashvilleRowHeight(bars: BarInfo[], config: LayoutConfig) {
+  const chordFont = slashChordFont(config)
+  let height = NASHVILLE_ROW_HEIGHT
+  for (const bar of bars) for (const beat of bar.measure.beats) for (const slot of beat.slots) {
+    const stacked = measureSlashChord(getSlotChordText(slot), chordFont)
+    if (!stacked) continue
+    const text = getSlotNashvilleText(slot, config.chartKey)
+    if (!text) continue
+    const descent = measurementCache.measureInk(text, config.print?.nashville ?? SECONDARY_NASHVILLE_FONT).descent
+    height = Math.max(height, Math.ceil(stacked.ascent + descent + 2))
+  }
+  return height
+}
+
 function fitOversizedBar(bar: BarInfo, available: number, config: LayoutConfig) {
   const { beatPaddingX, barPaddingX } = config.spacing
   const { start, end } = getMeasureBarlineWidths(bar.measure)
@@ -457,19 +479,16 @@ function fitOversizedBar(bar: BarInfo, available: number, config: LayoutConfig) 
     lyric: config.fonts.lyric,
     nashville: display === "both" ? "500 14px Poppins, sans-serif" : "600 22px Poppins, sans-serif",
   }
-  const centeredWidth = (text: string, font: string) => {
-    if (!text) return 0
-    const { advance, left, right } = measurementCache.measureInk(text, font)
-    return Math.max(advance - 2 * left, 2 * right - advance, advance)
-  }
   const beats = bar.measure.beats.map((beat) => {
-    const chord = Math.max(0, ...beat.slots.map((slot) => Math.max(
-      display === "nashville" ? 0 : centeredWidth(getSlotChordText(slot), fonts.chord),
-      display === "chords" ? 0 : centeredWidth(
+    const chord = Math.max(0, ...beat.slots.map((slot) => {
+      const text = getSlotChordText(slot)
+      const width = display === "nashville" ? 0
+        : measureSlashChord(text, fonts.chord)?.width ?? centeredInkWidth(text, fonts.chord)
+      return Math.max(width, display === "chords" ? 0 : centeredInkWidth(
         getSlotNashvilleText(slot, config.chartKey) || (display === "nashville" && slot.noChord ? "N.C." : ""),
         fonts.nashville,
-      ),
-    )))
+      ))
+    }))
     const lyrics = config.screenLyricsVisible === false ? undefined : beat.lyrics
     const words = lyrics?.match(/[^ \t\r\n]+/gu) ?? []
     const lyric = Math.max(0, ...words.map((word) => {
@@ -620,15 +639,15 @@ function buildLayoutResult(
     }
 
     const display = config.notationDisplay
-    const nashvilleRowHeight = 14
     const nashvilleAbove = display === "both" && lineHasChords
+    const nashvilleRowHeight = nashvilleAbove ? slashNashvilleRowHeight(barLine, config) : 0
     if (nashvilleAbove) {
       // Push the line down to leave room for a Nashville row above the chord
       y += nashvilleRowHeight * scale
     }
 
     let lineHeight_ = staveHeight + lineHeight + lyricLineHeight + 8 +
-      (nashvilleAbove ? nashvilleRowHeight : 0)
+      nashvilleRowHeight
     const elements: LayoutBar[] = []
 
     let isFirstBarInLine = true
@@ -854,8 +873,11 @@ function computePrimaryLayout(
   // Step 2: Measure all strings (Nashville sits in the chord row when display is
   // "nashville"; in "both" it sits above at smaller size — we still pre-measure
   // so width budgeting accounts for it.)
-  const chordWidths = measureStrings(chords, config.fonts.chord, (text, font) =>
-    measureRich([{ text, font }]))
+  const stackFont = slashChordFont(config)
+  const chordWidths = measureStrings(chords, config.fonts.chord, (text, font) => {
+    const stacked = config.notationDisplay === "nashville" ? undefined : measureSlashChord(text, stackFont)
+    return stacked?.width ?? measureRich([{ text, font }])
+  })
   const lyricWidths = measureStrings(lyrics, config.fonts.lyric)
   if (config.notationDisplay === "nashville") {
     // When Nashville replaces the chord row, treat Nashville texts as the
