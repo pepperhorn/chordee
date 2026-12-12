@@ -31,7 +31,8 @@ export default function GuitarFrameStrip({ className = "grid", print = false, on
   const size = useChartStore((s) => s.ui.guitarFrameSize)
   const lineStyle = useChartStore((s) => s.ui.guitarFrameStyle)
   const frames = useMemo(() => collectGuitarFrames({ sections, meta: { key, notationDisplay } }), [sections, key, notationDisplay])
-  const uiTheme = resolveUITheme(print || theme === "light" ? "light" : "dark")
+  const darkFrames = !print && theme !== "light"
+  const uiTheme = resolveUITheme(darkFrames ? "dark" : "light")
   const tileClass = "guitar-frame-tile grid min-w-0 justify-items-center rounded text-center"
   const tileStyle = {
     minHeight: 108 * size,
@@ -39,7 +40,8 @@ export default function GuitarFrameStrip({ className = "grid", print = false, on
     fontSize: `${0.75 * size}rem`,
     lineHeight: `${size}rem`,
     color: uiTheme.tokens.textMuted,
-    backgroundColor: !print && theme !== "light" ? uiTheme.tokens.inputBg : undefined,
+    // Dark diagrams use light strokes, and the chart paper stays light by default.
+    backgroundColor: darkFrames ? uiTheme.tokens.inputBg : undefined,
   }
   const stripRef = useRef<HTMLDivElement>(null)
 

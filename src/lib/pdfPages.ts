@@ -171,8 +171,8 @@ function frameStrip(
     frames.slice(offset, offset + columns).forEach(({ diagram, label: name, bassMarker }, column) => {
       const x = column * (tileWidth + gap)
       const tile = svg("g", { class: "pdf-guitar-frame", "data-frame-label": name, transform: `translate(${x} ${y})` })
-      const caption = (text: string, baseline: number, size: number) => label(ctx, text, tileWidth / 2, baseline, {
-        size, font: "Poppins, system-ui, sans-serif", anchor: "middle", maxWidth: tileWidth,
+      const caption = (text: string, baseline: number, fontSize: number) => label(ctx, text, tileWidth / 2, baseline, {
+        size: fontSize * size, font: "Poppins, system-ui, sans-serif", anchor: "middle", maxWidth: tileWidth,
       })
       if (diagram) {
         const image = diagram.cloneNode(true) as SVGSVGElement
@@ -182,18 +182,19 @@ function frameStrip(
         image.setAttribute("height", String(diagramHeight))
         image.removeAttribute("style")
         tile.append(image)
-        if (bassMarker) tile.append(caption(bassMarker, diagramHeight + 8 * size, 8 * size))
+        if (bassMarker) tile.append(caption(bassMarker, diagramHeight + 8 * size, 8))
         rowHeight = Math.max(rowHeight, diagramHeight + (bassMarker ? 10 * size : 0))
       } else {
-        tile.append(caption(name, 27 * size, 10 * size), caption("No shape", 41 * size, 8 * size))
+        tile.append(caption(name, 27 * size, 10), caption("No shape", 41 * size, 8))
         rowHeight = Math.max(rowHeight, 48 * size)
       }
       group.append(tile)
     })
     y += rowHeight + gap
   }
-  const scale = Math.min(1, maxHeight / (y + gap))
-  return { group, height: (y + gap) * scale, scale }
+  const height = y + gap
+  const scale = Math.min(1, maxHeight / height)
+  return { group, height: height * scale, scale }
 }
 
 function compose(
