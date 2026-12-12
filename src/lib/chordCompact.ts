@@ -1,8 +1,9 @@
 import { getQualitySymbol, formatChord, isLegacyAugmentedTriad } from "./utils"
 import type { Chord } from "./schema"
+import { bassFontSize, slashFontSize, stackSlashRuns } from "./layout/slashChord"
 
 export type CompactChordStyle = "compact" | "stock"
-type Role = "root" | "accidental" | "suffix" | "bass"
+type Role = "root" | "accidental" | "suffix" | "slash" | "bass"
 
 export interface CompactSegment {
   text: string
@@ -48,7 +49,7 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
   const stockStyle = style === "stock"
   const root = typeof chord === "string" ? null : /^([A-G])([b#♭♮♯])?$/.exec(chord.root)
   const natural = (text: string, font: string, role: Role) => ({ text, font, role, ...measure(text, font), x: 0, y: 0 })
-  const pieces: ReturnType<typeof natural>[] = []
+  let pieces: ReturnType<typeof natural>[] = []
   let label = stock
   const suffixSize = size * 0.6
   const digitGap = suffixSize * 0.12
@@ -56,8 +57,7 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
   const suffixMusicFont = `${suffixSize}px ${textFamily}`
   const pitchMusicFont = `${size}px ${textFamily}`
 
-  function append(tokens: string[], x: number, font: string, role: Role) {
-    const glyphFont = role === "bass" ? pitchMusicFont : suffixMusicFont
+  function append(tokens: string[], x: number, font: string, role: Role, glyphFont = suffixMusicFont) {
     let edge = x
     let previous = ""
     let ascent = 0
@@ -74,16 +74,26 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
       pieces.push(part)
       previous = token
     }
-    return { edge, ascent }
+    return ascent
   }
 
-  const bassTokens = (bass: string) => stockStyle ? [`/${bass}`] : `/${bass}`.split(/([b#♭♮♯])/).filter(Boolean)
+  const bassTokens = (text: string) => stockStyle ? [text] : text.split(/([b#♭♮♯])/).filter(Boolean)
+
+  function stackBass(bass: string) {
+    const upper = pieces.length
+    const bassSize = bassFontSize(size)
+    append(bassTokens(bass), 0, `${bassSize}px ${family}, serif`, "bass", `${bassSize}px ${textFamily}`)
+    const slash = natural("/", `${slashFontSize(size)}px ${family}, serif`, "slash")
+    pieces = stackSlashRuns(pieces.slice(0, upper), slash, pieces.slice(upper), size)
+  }
+
   if (typeof chord === "string") {
     pieces.push(natural(stock, rootFont, "root"))
   } else if (chord.bassOnly && chord.bass) {
-    append(bassTokens(chord.bass), 0, rootFont, "bass")
+    append(bassTokens(`/${chord.bass}`), 0, rootFont, "bass", pitchMusicFont)
   } else if (!root) {
-    pieces.push(natural(stock, rootFont, "root"))
+    pieces.push(natural(chord.bass ? stock.slice(0, -chord.bass.length - 1) : stock, rootFont, "root"))
+    if (chord.bass) stackBass(chord.bass)
   } else {
     const legacyAugmented = isLegacyAugmentedTriad(chord.quality, chord.extensions)
     const quality = legacyAugmented ? "aug"
@@ -97,17 +107,15 @@ export function formatChordCompact(chord: Chord | string, style: CompactChordSty
     const rootGap = size * 0.04
     const suffixGap = /^\d/.test(suffix) ? digitGap : rootGap
     const tokens = suffix.split(stockStyle ? /(\d+)/ : /([°øΔ#♯♭♮]|b(?=\d)|\d+)/).filter(Boolean)
-    const run = append(tokens, rootPiece.right + suffixGap, suffixFont, "suffix")
-    let edge = tokens.length ? run.edge : rootPiece.right
+    const suffixAscent = append(tokens, rootPiece.right + suffixGap, suffixFont, "suffix")
     const rootAccidental = stockStyle ? undefined : accidentals.get(root[2])
     if (rootAccidental) {
       const acc = natural(rootAccidental, pitchMusicFont, "accidental")
       acc.x = rootPiece.right + rootGap - acc.left
-      acc.y = -Math.max(rootPiece.ascent * 0.35, run.ascent + ACCIDENTAL_GAP) - acc.descent
-      edge = Math.max(edge, acc.x + acc.right)
+      acc.y = -Math.max(rootPiece.ascent * 0.35, suffixAscent + ACCIDENTAL_GAP) - acc.descent
       pieces.push(acc)
     }
-    if (chord.bass) append(bassTokens(chord.bass), edge + digitGap, rootFont, "bass")
+    if (chord.bass) stackBass(chord.bass)
     if (!stockStyle) label = chord.root + suffix + bass
   }
 

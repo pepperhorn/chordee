@@ -1,6 +1,44 @@
 import type { ChordInk } from "../chordCompact"
 import { layoutWithLines, measureNaturalWidth, prepareWithSegments, type PreparedTextWithSegments } from "@chenglou/pretext"
 import { measureRichInlineStats, prepareRichInline, type RichInlineItem } from "@chenglou/pretext/rich-inline"
+import { bassFontSize, slashFontSize, splitSlashChord, stackSlashRuns } from "./slashChord"
+import { DEFAULT_SPACING } from "./constants"
+import type { LayoutConfig } from "./types"
+
+export function slashChordFont(config: LayoutConfig): string {
+  if (config.screenInkFonts) return config.screenInkFonts.chord
+  const font = `${config.fonts.chord}, serif`
+  if (config.print) return font
+  // Fixed Full layout supplies the default font size and a scaled chord row.
+  const scale = config.spacing.lineHeight / DEFAULT_SPACING.lineHeight
+  return font.replace(/^[\d.]+(?=px )/, (size) => String(Math.round(Number(size) * scale)))
+}
+
+export function measureSlashChord(text: string, font: string) {
+  const parts = splitSlashChord(text)
+  if (!parts) return
+  const [, px, family] = /^([\d.]+)px (.+)$/.exec(font) ?? []
+  if (!family) return
+  const size = Number(px)
+  const run = (text: string, font: string) => ({
+    text, font, x: 0, y: 0, ...measurementCache.measureInk(text, font),
+  })
+  const { upper, bass } = parts
+  const runs = stackSlashRuns(
+    [run(upper, font)],
+    run("/", `${slashFontSize(size)}px ${family}`),
+    [run(bass, `${bassFontSize(size)}px ${family}`)],
+    size,
+  )
+  const left = Math.min(...runs.map((run) => run.x + run.left))
+  const right = Math.max(...runs.map((run) => run.x + run.right))
+  return {
+    runs,
+    left,
+    width: right - left,
+    ascent: Math.max(...runs.map((run) => run.ascent - run.y)),
+  }
+}
 
 export class MeasurementCache {
   private widths = new Map<string, number>()

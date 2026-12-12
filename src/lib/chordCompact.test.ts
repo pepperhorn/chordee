@@ -48,7 +48,8 @@ describe("Compact chord symbols", () => {
     const accidental = shape.segments.find(({ role }) => role === "accidental")!
     expect(accidental.font).toContain("MusicText")
     expect(accidental.y + 2).toBeLessThanOrEqual(-14)
-    expect(shape.segments.at(-1)).toMatchObject({ text: "/C", role: "bass" })
+    expect(shape.segments.slice(-2)).toMatchObject([{ text: "/", role: "slash", y: 0 }, { text: "C", role: "bass" }])
+    expect(shape.segments.at(-1)!.y).toBeGreaterThan(0)
     expect(formatChordCompact({ root: "C", quality: "maj7", bass: "Bb", bassOnly: true }, "compact", fonts).text).toBe("/Bb")
   })
 })
@@ -67,13 +68,13 @@ describe("Stock chord symbols in Compact view", () => {
     expect(segments.map((piece) => piece.text).join("")).toBe(text)
     const [root, suffix] = segments
     expect(root).toMatchObject({ text: chord.root[0], role: "root" })
-    for (const piece of segments) {
+    for (const piece of segments.filter(({ role }) => role === "root" || role === "suffix")) {
       expect(piece.font).toBe(`${piece.role === "suffix" ? 18 : 30}px Script, serif`)
-      expect(piece.y).toBe(0)
+      expect(piece.y).toBeCloseTo(chord.bass ? -5.4 : 0)
     }
     const bass = segments.filter(({ role }) => role === "bass").map(({ text }) => text)
-    expect(bass).toEqual(chord.bass ? [`/${chord.bass}`] : [])
-    expect(segments.filter(({ font }) => font === root.font).map(({ text }) => text)).toEqual([chord.root[0], ...bass])
+    expect(bass).toEqual(chord.bass ? [chord.bass] : [])
+    expect(segments.filter(({ font }) => font === root.font).map(({ text }) => text)).toEqual([chord.root[0]])
     const gap = suffix.x + fonts.measure(suffix.text, suffix.font).left - root.x - fonts.measure(root.text, root.font).right
     expect(gap).toBeCloseTo(chord.root === "D" ? 2.16 : 1.2)
   })
@@ -111,11 +112,13 @@ describe("Compact accidentals", () => {
     for (const part of rendered) {
       const bottom = part.y + fonts.measure(part.text, part.font).descent
       if (part.role === "accidental") expect(bottom).toBeLessThan(0)
-      else expect(bottom).toBe(0)
-      expect(part.font).toBe(part.role === "suffix" ? "18px MusicText" : "30px MusicText")
+      else if ("bassOnly" in source || !("bass" in source)) expect(bottom).toBe(0)
+      else expect(bottom).toBeCloseTo(part.role === "bass" ? 5.4 : -5.4)
+      expect(part.font).toBe(part.role === "suffix" ? "18px MusicText"
+        : part.role === "bass" && !("bassOnly" in source) ? "20.4px MusicText" : "30px MusicText")
     }
     expect(compact.segments.map(({ text }) => text).join("")).not.toMatch(/[#b♮]/)
-    const inline = compact.segments.filter(({ role }) => role !== "accidental")
+    const inline = compact.segments.filter(({ role }) => role !== "accidental" && role !== "slash")
     for (const [index, segment] of inline.entries()) {
       const previous = inline[index - 1]
       if (!previous || !/[\uED60-\uED62]/.test(segment.text + previous.text)) continue
