@@ -78,13 +78,15 @@ export function useListenMode() {
       const selectionChanged = state.ui.selection !== previous.ui.selection
       if (!selectionChanged && state.chart === previous.chart) return
       const { listenMode, setVoicingLabel } = usePlaybackStore.getState()
-      if (canPlayFrames(state) !== canPlayFrames(previous)) {
+      const framesEnabled = canPlayFrames(state)
+      const previouslyEnabled = canPlayFrames(previous)
+      if (framesEnabled !== previouslyEnabled) {
         cancelAudition()
         lastPlayed = null
         setVoicingLabel(null)
       }
-      const harmony = selectedHarmony(state, canPlayFrames(state))
-      const harmonyChanged = harmony?.key !== selectedHarmony(previous, canPlayFrames(previous))?.key
+      const harmony = selectedHarmony(state, framesEnabled)
+      const harmonyChanged = harmony?.key !== selectedHarmony(previous, previouslyEnabled)?.key
       if (!selectionChanged && !harmonyChanged) return
 
       if (harmonyChanged || !harmony) {

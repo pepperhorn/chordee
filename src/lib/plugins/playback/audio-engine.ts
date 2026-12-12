@@ -158,7 +158,7 @@ function audibleVoicings(chord: Chord, instrument: "piano" | "guitar", bassMidi:
  * @param instrument - "piano" or "guitar" for the chord voicing instrument
  * @returns The voicing used, or null if the audition did not play
  */
-export async function playChord(
+export function playChord(
   chord: Chord,
   voicingIndex: number,
   instrument: "piano" | "guitar",

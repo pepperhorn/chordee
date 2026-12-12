@@ -103,12 +103,13 @@ async function checkSizes(width) {
         right: bounds.right,
         furthestTile: Math.max(...tiles.map((tile) => tile.getBoundingClientRect().right)),
         rows: new Set(tiles.map((tile) => tile.getBoundingClientRect().top)).size,
-        ink: node.querySelector("svg .fret")?.getAttribute("fill") ?? node.querySelector("svg text")?.getAttribute("fill"),
+        tileBackground: getComputedStyle(tiles[0]).backgroundColor,
       }
     })
     assert.deepEqual(evidence.labels, expectedOrder)
     assert.equal(evidence.strip[0], evidence.strip[1])
     assert.ok(evidence.furthestTile <= evidence.right)
+    assert.equal(evidence.tileBackground, theme === "dark" ? "rgb(30, 30, 46)" : "rgb(255, 255, 255)")
     const path = `${out}/april-${width}-${theme}.png`
     await strip(page).screenshot({ path })
     reports.sizes.push({ width, theme, ...evidence, path })
