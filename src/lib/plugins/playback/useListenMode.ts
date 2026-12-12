@@ -1,32 +1,14 @@
 import { useEffect } from "react"
-import { nashvilleToChord } from "@/lib/nashville"
+import type { selectedGuitarFrame } from "@/lib/guitarFrames"
 import { useChartStore, type ChartState } from "@/lib/store"
-import { ensureLoaded, playChord, stopAll } from "./audio-engine"
+import { ensureLoaded, playChord, playGuitarFrame, stopAll } from "./audio-engine"
+import { selectedHarmony, type Harmony } from "./harmony"
 import { usePlaybackStore } from "./playback-store"
 
-function selectedHarmony({ chart, ui: { selection } }: ChartState) {
-  if (!selection?.slotId) return null
-
-  const section = chart.sections.find(({ id }) => id === selection.sectionId)
-  const measure = section?.measures.find(({ id }) => id === selection.measureId)
-  const beat = measure?.beats.find(({ id }) => id === selection.beatId)
-  const slot = beat?.slots.find(({ id }) => id === selection.slotId)
-  if (!slot || slot.noChord) return null
-
-  // Both uses the absolute chord as its main row, just like Chords.
-  const chord = slot.nashvilleChord && (chart.meta.notationDisplay === "nashville" || !slot.chord)
-    ? nashvilleToChord(slot.nashvilleChord, chart.meta.key)
-    : slot.chord
-  if (!chord) return null
-
-  const extensions = [...new Set(chord.extensions)].sort()
-  return { chord, key: JSON.stringify([chord.root, chord.quality, chord.bass || null, extensions]) }
-}
-
-type Harmony = NonNullable<ReturnType<typeof selectedHarmony>>
-type AuditionSource = "listen" | "replay"
+type AuditionSource = "listen" | "replay" | "frame"
+type Frame = NonNullable<ReturnType<typeof selectedGuitarFrame>>
 let active: { source: AuditionSource } | null = null
-let lastPlayed: { key: string; index: number } | null = null
+let lastPlayed: { key: string; index: number; kind: "frame" | "voicing" } | null = null
 
 function cancelAudition() {
   active = null
@@ -38,26 +20,53 @@ function loadSounds() {
   void ensureLoaded(() => setLoading(true), () => setLoading(false)).catch(() => setLoading(false))
 }
 
-function audition(harmony: Harmony, source: AuditionSource) {
+function canPlayFrames(state: ChartState) {
+  return state.chart.meta.guitarFrames?.enabled === true && usePlaybackStore.getState().instrument === "guitar"
+}
+
+function audition(harmony: Harmony, source: AuditionSource, tappedFrame?: Frame) {
   cancelAudition()
   const request = { source }
   active = request
   const isCurrent = () => active === request
   const { instrument, useBass, setVoicingLabel } = usePlaybackStore.getState()
-  const index = lastPlayed?.key === harmony.key ? lastPlayed.index + 1 : 0
+  const previous = lastPlayed?.key === harmony.key ? lastPlayed : null
+  const index = previous?.kind === "voicing" ? previous.index + 1 : 0
 
   loadSounds()
-  void playChord(harmony.chord, index, instrument, useBass, isCurrent).then((result) => {
+  async function play() {
+    let frame = tappedFrame
+    if (!frame && canPlayFrames(useChartStore.getState())) {
+      const { resolveGuitarFrames, selectedGuitarFrame } = await import("@/lib/guitarFrames")
+      if (!isCurrent()) return
+      const { chart, ui, setGuitarFrameSelection } = useChartStore.getState()
+      const selection = ui.guitarFrameOverrides[harmony.key] ?? chart.meta.guitarFrames?.selections[harmony.key]
+      const advance = source === "replay" && previous?.kind === "frame"
+      frame = selectedGuitarFrame(resolveGuitarFrames(harmony.chord, harmony.key), selection, advance) ?? undefined
+      if (advance && frame && frame.count > 1) {
+        setGuitarFrameSelection(harmony.key, frame.position)
+      }
+    }
+
+    const result = frame
+      ? await playGuitarFrame(harmony.chord, frame.midiNotes, `Guitar frame ${frame.indicator}`, useBass, isCurrent)
+      : await playChord(harmony.chord, index, instrument, useBass, isCurrent)
     if (!result || !isCurrent()) return
-    lastPlayed = { key: harmony.key, index }
+    lastPlayed = { key: harmony.key, index, kind: frame ? "frame" : "voicing" }
     setVoicingLabel(result.voicingLabel)
-  }, () => {
+  }
+  void play().catch(() => {
     if (isCurrent()) setVoicingLabel(null)
   })
 }
 
+export function auditionGuitarFrame(harmony: Harmony, frame: Frame) {
+  audition(harmony, "frame", frame)
+}
+
 export function replaySelectedChord() {
-  const harmony = selectedHarmony(useChartStore.getState())
+  const state = useChartStore.getState()
+  const harmony = selectedHarmony(state, canPlayFrames(state))
   if (harmony) audition(harmony, "replay")
 }
 
@@ -68,11 +77,16 @@ export function useListenMode() {
     const unsubscribeChart = useChartStore.subscribe((state, previous) => {
       const selectionChanged = state.ui.selection !== previous.ui.selection
       if (!selectionChanged && state.chart === previous.chart) return
-      const harmony = selectedHarmony(state)
-      const harmonyChanged = harmony?.key !== selectedHarmony(previous)?.key
+      const { listenMode, setVoicingLabel } = usePlaybackStore.getState()
+      if (canPlayFrames(state) !== canPlayFrames(previous)) {
+        cancelAudition()
+        lastPlayed = null
+        setVoicingLabel(null)
+      }
+      const harmony = selectedHarmony(state, canPlayFrames(state))
+      const harmonyChanged = harmony?.key !== selectedHarmony(previous, canPlayFrames(previous))?.key
       if (!selectionChanged && !harmonyChanged) return
 
-      const { listenMode, setVoicingLabel } = usePlaybackStore.getState()
       if (harmonyChanged || !harmony) {
         lastPlayed = null
         setVoicingLabel(null)

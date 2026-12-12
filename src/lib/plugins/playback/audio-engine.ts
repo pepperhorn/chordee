@@ -165,6 +165,29 @@ export async function playChord(
   useBass: boolean = true,
   isCurrent: () => boolean = () => true
 ): Promise<PlayChordResult | null> {
+  return playVoicing(chord, instrument, useBass, isCurrent, (root, bassMidi) => {
+    const voicings = audibleVoicings(root === chord.root ? chord : { ...chord, root }, instrument, bassMidi, useBass)
+    return voicings[voicingIndex % voicings.length]
+  })
+}
+
+export function playGuitarFrame(
+  chord: Chord,
+  midiNotes: number[],
+  label: string,
+  useBass: boolean,
+  isCurrent: () => boolean,
+): Promise<PlayChordResult | null> {
+  return playVoicing(chord, "guitar", useBass, isCurrent, () => ({ label, midiNotes }))
+}
+
+async function playVoicing(
+  chord: Chord,
+  instrument: "piano" | "guitar",
+  useBass: boolean,
+  isCurrent: () => boolean,
+  chooseVoicing: (root: string, bassMidi: number | null) => Voicing | undefined,
+): Promise<PlayChordResult | null> {
   // Resume from the tap before waiting on the samples.
   if (audioContext?.state === "suspended") {
     await audioContext.resume()
@@ -176,9 +199,9 @@ export async function playChord(
   const root = chord.root === "B#" ? "C" : chord.root
   const bassRoot = chord.bass === "B#" ? "C" : chord.bass || root
   const bassMidi = noteToMidi(`${bassRoot}${useBass ? 2 : 3}`)
-  const voicings = audibleVoicings(root === chord.root ? chord : { ...chord, root }, instrument, bassMidi, useBass)
-  if (!voicings.length) return null
-  const { label, midiNotes } = voicings[voicingIndex % voicings.length]
+  const voicing = chooseVoicing(root, bassMidi)
+  if (!voicing) return null
+  const { label, midiNotes } = voicing
 
   if (bassMidi != null) {
     (useBass ? bass : chordInstrument).start({ note: bassMidi, velocity: useBass ? 90 : 85, duration: 2.5 })

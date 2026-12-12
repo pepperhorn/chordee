@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import {
   Dialog,
   DialogContent,
@@ -26,7 +26,7 @@ import {
   type PaperSize,
   type Orientation,
 } from "@/lib/pdfExport"
-import { buildPdfPages, PRINT_BRAND_CENTER, type PdfPages } from "@/lib/pdfPages"
+import { buildPdfPages, PRINT_BRAND_CENTER, type GuitarFrameArtwork, type PdfPages } from "@/lib/pdfPages"
 import { downloadFile } from "@/lib/io"
 import { useAuthContext } from "@/lib/auth/AuthContext"
 import { saveChart } from "@/lib/cloudSave"
@@ -38,6 +38,7 @@ import {
 import { Lock, Eye, Globe } from "lucide-react"
 
 export const pdfModuleUrl = import.meta.url
+const GuitarFrameStrip = lazy(() => import("@/components/chord-chart/GuitarFrameStrip"))
 
 interface PdfExportDialogProps {
   open: boolean
@@ -96,6 +97,7 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
   const auth = useAuthContext()
   const chart = useChartStore((s) => s.chart)
   const meta = useChartStore((s) => s.chart.meta)
+  const guitarFrameOverrides = useChartStore((s) => s.ui.guitarFrameOverrides)
   const storeBpl = useChartStore((s) => s.chart.meta.measuresPerLine)
   const storeBplMode = useChartStore((s) => s.ui.measuresPerLineMode)
   const storeJustification = useChartStore((s) => s.ui.justificationStrategy)
@@ -145,24 +147,38 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
   const print = useMemo(() => ({ allowScaling, fontsReady }), [allowScaling, fontsReady])
   const layout = useChartLayout(contentWidthPt, { measuresPerLine: bpl, justification, print })
   const [sourceHost, setSourceHost] = useState<HTMLDivElement | null>(null)
+  const [frameArtwork, setFrameArtwork] = useState<{
+    chart: typeof chart
+    overrides: typeof guitarFrameOverrides
+    artwork: GuitarFrameArtwork[] | "error"
+  }>()
+  const receiveFrameArtwork = useCallback((artwork: GuitarFrameArtwork[] | "error") => {
+    setFrameArtwork({ chart, overrides: guitarFrameOverrides, artwork })
+  }, [chart, guitarFrameOverrides])
+  const framesEnabled = meta.guitarFrames?.enabled === true
+  const frames = framesEnabled && frameArtwork?.chart === chart && frameArtwork.overrides === guitarFrameOverrides
+    ? frameArtwork.artwork : undefined
   const [pageState, setPageState] = useState<{
     layout: typeof layout
     copyright: string
+    frames: typeof frames
     result: PdfPages | string
   } | null>(null)
 
   useLayoutEffect(() => {
     const source = sourceHost?.querySelector<SVGSVGElement>("svg.chart-svg")
-    if (!source || !layout) return
+    if (!source || !layout || (framesEnabled && !frames)) return
     let active = true
     void document.fonts.ready.then(() => {
       if (!active) return
       setPageState({
         layout,
         copyright,
-        result: buildPdfPages({
+        frames,
+        result: frames === "error" ? "The guitar frames could not be drawn." : buildPdfPages({
           source,
           layout,
+          guitarFrames: frames,
           paper: { width: paperWPt, height: paperHPt, margin: marginPt },
           title: meta.title || "Chord Chart",
           copyright: copyright.trim(),
@@ -171,9 +187,10 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
       })
     })
     return () => { active = false }
-  }, [sourceHost, layout, paperWPt, paperHPt, marginPt, meta.title, copyright, allowScaling, bpl])
+  }, [sourceHost, layout, paperWPt, paperHPt, marginPt, meta.title, copyright, allowScaling, bpl, framesEnabled, frames])
 
-  const result = pageState?.layout === layout && pageState.copyright === copyright ? pageState.result : undefined
+  const result = pageState?.layout === layout && pageState.copyright === copyright && pageState.frames === frames &&
+    (!framesEnabled || frames) ? pageState.result : undefined
   const pages = typeof result === "object" ? result : undefined
   const fitError = !validMargin ? "Enter a margin between 0 and 2 inches."
     : typeof result === "string" ? result : undefined
@@ -454,6 +471,9 @@ export function PdfExportDialog({ open, onOpenChange, onCloseAutoFocus }: PdfExp
                 aria-hidden="true"
               >
                 {layout && <ChartSVG layout={layout} containerWidth={contentWidthPt} print />}
+                {framesEnabled && (
+                  <Suspense fallback={null}><GuitarFrameStrip print onArtwork={receiveFrameArtwork} /></Suspense>
+                )}
               </div>
               <div className="preview-pages-stack flex min-w-full w-max flex-col gap-4 p-3">
                 {pages ? pages.artwork.map((artwork, index) => (

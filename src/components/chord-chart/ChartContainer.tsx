@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useCompactLayout } from "./useCompactLayout"
 import { useChartLayout } from "@/lib/useChartLayout"
 import { useKeyboardNavigation } from "@/lib/useKeyboardNavigation"
@@ -14,6 +14,8 @@ import { pickBrandTagline } from "@/lib/brandTaglines"
 import { AboutDialog } from "@/components/about/AboutDialog"
 import { Info, Minus, Plus } from "lucide-react"
 import type { LayoutResult } from "@/lib/layout/types"
+
+const GuitarFrameStrip = lazy(() => import("./GuitarFrameStrip"))
 
 const BAR_ACTION_SIZE = 44
 const BAR_ACTION_ROW = BAR_ACTION_SIZE + 8
@@ -97,7 +99,8 @@ function useViewScrollAnchor(
       pending.current = prior
       return
     }
-    const top = container.scrollTop
+    const stripHeight = container.querySelector<HTMLElement>(".guitar-frame-strip")?.offsetHeight ?? 0
+    const top = Math.max(0, container.scrollTop - stripHeight)
     const line = top > 0 && layout.lines.findLast(({ y, elements }) =>
       (headerH + y) * zoom <= top + 0.5 && elements.some((item) => item.type === "bar"))
     const bar = line && line.elements.find((item) => item.type === "bar")
@@ -117,7 +120,8 @@ function useViewScrollAnchor(
       elements.some((bar) => bar.type === "bar" && bar.measureId === anchor.id))
     pending.current = null
     if (!line) return
-    const top = (headerH + line.y) * zoom + Math.min(anchor.offset, line.height * zoom - 1)
+    const stripHeight = container.querySelector<HTMLElement>(".guitar-frame-strip")?.offsetHeight ?? 0
+    const top = stripHeight + (headerH + line.y) * zoom + Math.min(anchor.offset, line.height * zoom - 1)
     spacer.style.height = "0px"
     spacer.style.height = `${Math.ceil(Math.max(0, top + container.clientHeight - spacer.offsetTop))}px`
     container.scrollTop = top
@@ -212,6 +216,12 @@ export function ChartContainer() {
         data-zoom={compact ? 100 : zoom}
         style={{ minHeight: 0, overflowAnchor: compact ? "none" : undefined }}
       >
+        {chart.meta.guitarFrames?.enabled && (
+          <Suspense fallback={null}>
+            <GuitarFrameStrip className="grid print:hidden" />
+            <GuitarFrameStrip className="hidden print:grid" print />
+          </Suspense>
+        )}
         <div
           className={`chart-zoom-wrapper relative origin-top-left ${compact ? "hidden print:block" : ""}`}
           style={fitZoomOut ? { width: svgWidth, zoom: zoom / 100 }

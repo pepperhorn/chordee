@@ -163,6 +163,11 @@ export const ClefSchema = z.enum([
 
 export const NotationDisplaySchema = z.enum(["chords", "both", "nashville"])
 
+const GuitarFrameSelectionSchema = z.object({
+  frets: z.array(z.number().int().min(-1)).length(6),
+  baseFret: z.number().int().positive(),
+})
+
 export const ChartMetaSchema = z.preprocess(
   (raw) => {
     // Migrate legacy `notationType` → `notationDisplay`
@@ -196,6 +201,10 @@ export const ChartMetaSchema = z.preprocess(
     clefDisplay: z.enum(["start", "section", "eachLine"]).default("start"),
     showClef: z.boolean().default(false),
     showKeySignature: z.boolean().default(true),
+    guitarFrames: z.object({
+      enabled: z.boolean(),
+      selections: z.record(GuitarFrameSelectionSchema),
+    }).optional(),
     copyright: z.string().default(""),
     footerText: z.string().default(""),
   })
@@ -225,6 +234,7 @@ export type NavigationType = z.infer<typeof NavigationTypeSchema>
 export type Section = z.infer<typeof SectionSchema>
 export type Clef = z.infer<typeof ClefSchema>
 export type ChartMeta = z.infer<typeof ChartMetaSchema>
+export type GuitarFrameSelection = z.infer<typeof GuitarFrameSelectionSchema>
 export type ChordChart = z.infer<typeof ChordChartSchema>
 
 // ── Selection ──────────────────────────────────────────────────────────
