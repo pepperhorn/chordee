@@ -1,0 +1,3071 @@
+{
+  "version": "1.0",
+  "meta": {
+    "id": "f7e59de0-fd16-4b3a-939e-86c6049341d2",
+    "title": "Ain't Misbehavin'",
+    "subtitle": "",
+    "composer": "Fats Waller & Harry Brooks",
+    "arranger": "",
+    "style": "",
+    "key": "C",
+    "tempo": 120,
+    "tempoDivisor": "quarter",
+    "tempoText": "",
+    "showTempo": false,
+    "notationDisplay": "chords",
+    "measuresPerLine": 4,
+    "clef": "treble",
+    "clefDisplay": "start",
+    "showClef": true,
+    "showKeySignature": true,
+    "copyright": "©1929 Razaf Music, Warner Bros., EMI/SBK",
+    "footerText": ""
+  },
+  "sections": [
+    {
+      "id": "bpoWhaRZ",
+      "name": "A",
+      "timeSignature": {
+        "beats": 4,
+        "beatUnit": 4
+      },
+      "showTimeSignature": "auto",
+      "rehearsalMark": "A",
+      "measures": [
+        {
+          "id": "i9oRJzmO",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "fHTSfsbk",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Z2brIfKv",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "66b7u3DK",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "kIuTLuC8",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "zNBcyiTE",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "4SqAJinY",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "J8VMKhWs",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "DAI2XzcN",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "RtgoXkBq",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "gdGlxg2t",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "FlTLcXyn",
+                  "chord": {
+                    "root": "D",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "mPTRpOx5",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "45UAK7z1",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "VGKhxuG9",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "4nDo29Sv",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "HYOlpic9",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "hE4ZEra1",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "QbLedA96",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "SaaZOfpE",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "pM-G9J4s",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "qlpa98F0",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "R-iihL7r",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "zv8ScFDK",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "hue5DVWX",
+                  "chord": {
+                    "root": "E",
+                    "quality": "dom7",
+                    "extensions": [
+                      "#5"
+                    ]
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "Aq8gK-OD",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "6oX7FpOV",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "eigSXb7P",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "E4AQrmuo",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "_RrG2GZA",
+                  "chord": {
+                    "root": "F",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "11dmQQkR",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "JeQC9vOt",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "pvC5yf7h",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Lz7ZNtcS",
+                  "chord": {
+                    "root": "F",
+                    "quality": "min6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "-P4nz796",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "tERhOjME",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "NudN1kmV",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "fVqPuhUJ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Wh9wr_MG",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6",
+                    "bass": "E"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "j9AUOuC_",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "U2nhBjFq",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "WEOEOlrM",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "xVx_2z7s",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cWHRRYxM",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "A5Nh1Myf",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "91KwYWS0",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "yYxfcNyj",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "5-VVBnGQ",
+                  "chord": {
+                    "root": "D",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "6H50G-Yb",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "n9kWZrQv",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ERBEAp-6",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Ifjkqave",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "8r8fcIZK",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "NoHlmXX-",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "EJpXGcDj",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "XaccN5M4",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "LFmsSNHJ",
+                  "chord": {
+                    "root": "E",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "t5wDKvsx",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "cpUVZC0i",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "BfTt-g1L",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "NEg9kNXn",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "uqQeAZgV",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "5VCc6zF2",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "r-X4yNv6",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "XHleoI9i",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "xIDmjTyL",
+                  "chord": {
+                    "root": "D",
+                    "quality": "9"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ceDo9xN-",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "OQ8B9Jgh",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "giH9uLUp",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "dWH37cR8",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "6yWC3P5X",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "JUqLmLGe",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "v8Mln-z7",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "38Nf9CnP",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "yQkqA_cj",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "r-4aOh3h",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "XKnVCkL1",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "NvrX8y4t",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "yDy0aHQ7",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "x1WcwK0V",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "SlFbJuXX",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "XQcZqO5W",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "oeaNlImR",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "G688bto-",
+                  "chord": {
+                    "root": "D",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "19jNScn2",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "NpOM8CeQ",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "fvFLuQU7",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "DXw7NK1C",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "Ivl18AX0",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "mkgAvzx5",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "10iTejMF",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "zI7UH2C9",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "L9ggacbN",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wXQbAgoO",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "O0eI58md",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "W6QL5_D7",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "R1EtWbRD",
+                  "chord": {
+                    "root": "E",
+                    "quality": "dom7",
+                    "extensions": [
+                      "#5"
+                    ]
+                  },
+                  "optional": {
+                    "chord": {
+                      "root": "C",
+                      "quality": "dom7"
+                    },
+                    "groupId": "a-bar11"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "NHYszxyU",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "INgU9XaG",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Qpt-T7jg",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "4bWQ3njB",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "4wrqwGg8",
+                  "chord": {
+                    "root": "F",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "b-VJYG-P",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "hDJRtkFI",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sNiTXoZZ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "rb84pq19",
+                  "chord": {
+                    "root": "F",
+                    "quality": "min6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "LATFZEQA",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Lbq1KMpu",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rRpZ42TW",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "zRiWMNwl",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "pWl_AyYN",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6",
+                    "bass": "E"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "jGjRPESo",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "1Fpg0bxj",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "EJc_U8ZZ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "eti7im96",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "PFnzz0Id",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "eFhxVaCz",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Lr8PjiUL",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "iZAZ0tfw",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "IXZDcz41",
+                  "chord": {
+                    "root": "D",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "fuU5szqr",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "2X-E7ItJ",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "uUDR1T7h",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "pNHTfyoZ",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ud9rmbmX",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "bJA4kzFh",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "1afc3Yaj",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "msV3qvWw",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "KnkJkNAA",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "OGygHtQL",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Utci2qvA",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "OxHEzeqw",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "GtG57y1K",
+                  "chord": {
+                    "root": "F",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "LQ1xASig",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "uMmFNAw6",
+                  "chord": {
+                    "root": "F",
+                    "quality": "min6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "9muGZL-n",
+          "barlineStart": "single",
+          "barlineEnd": "double",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "cUR3tlPv",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "ogzU3VeS",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d1KVU3N7",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "LkHmPpdt",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "nWCupMLK",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "M_DJAfew",
+                  "chord": {
+                    "root": "E",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SRJ9cT0e",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "KqjebI5T",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "OCyhhjaz",
+      "name": "B",
+      "timeSignature": {
+        "beats": 4,
+        "beatUnit": 4
+      },
+      "showTimeSignature": "auto",
+      "rehearsalMark": "B",
+      "measures": [
+        {
+          "id": "m8G7Llsa",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "cPPiFcJT",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "yzQ0mgZk",
+                  "chord": {
+                    "root": "A",
+                    "quality": "min"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "jLp3cel_",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "L8N9KDN9",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "q7Tq-CgZ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "HQ8b54Jf",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "x-BXcwyd",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "aVBJpneu",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LnIyhvgm",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "YeSf5TsI",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "wGuvEBrd",
+                  "chord": {
+                    "root": "F",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0Bm2SPWm",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "PvyoS-ms",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "al9YrNCe",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "XpR7tdU7",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "Hk2c0VTk",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "yh-PG-x3",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "5vufxbA1",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "hAOA2GwQ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "5BC-UmMt",
+                  "chord": {
+                    "root": "D",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "AEGvx2SH",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "jxo78fiF",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "pXTZHK0Q",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "o__59ReX",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "n0R6bLXC",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "avZnqw0X",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "BO3aLPso",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "yHEQ9H2e",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "sTLWYHtn",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "aTJMDDGT",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "ytGXG481",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0MEPbkSz",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "LHs6ri_w",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "OQvc2P3X",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "VauItRfA",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "GpIb5d7Z",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "6gYIX-qg",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "wQYe3taa",
+                  "chord": {
+                    "root": "G",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "eVXe7sDS",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "OzSH32YK",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "Q8K7W4-7",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Sah6gp-f",
+                  "chord": null,
+                  "optional": {
+                    "chord": {
+                      "root": "E",
+                      "quality": "dom7"
+                    },
+                    "groupId": "b-bar5"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "_gzb74vQ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "XA-9VY-b",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "oLRI6_Rj",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "RUaAJsz7",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "x0Y0GfTv",
+                  "chord": {
+                    "root": "A",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "cRF-2frh",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "X-BozWc4",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "rChYg0PV",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "N7YppC47",
+                  "chord": {
+                    "root": "D",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "QKcFiEJO",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "a-uP2N7c",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "TGn52qm3",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "xQOu4G0U",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "hdveWRCQ",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "YpUn80Mu",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "s6aHm0Nq",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "DMlPUvf4",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "I6kJp5Sm",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "qY5q80s4",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "n3Vtq7xu",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "LLz7U7Qu",
+          "barlineStart": "single",
+          "barlineEnd": "double",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "oExSyQaP",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "yURU5yxF",
+                  "chord": {
+                    "root": "D",
+                    "quality": "9"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "Izk17TsM",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "jNQoVV0C",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "3-te_DRH",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "NvcBzUwg",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "mYgBxvET",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "Z7AVmbaF",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hUZDhJ7F",
+      "name": "C",
+      "timeSignature": {
+        "beats": 4,
+        "beatUnit": 4
+      },
+      "showTimeSignature": "auto",
+      "rehearsalMark": "C",
+      "measures": [
+        {
+          "id": "n70a_K1V",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "jc5jShfg",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "V3Zt5tQK",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "_rJirQib",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "xG9cjLur",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "a11n3MzP",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "cxavDqUi",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "mLWfNEN_",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "v09WW0VE",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "4TUQagHO",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "iAUsxY3c",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "lpqR59sJ",
+                  "chord": {
+                    "root": "D",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "xFYtgPvh",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "6dMZPNvW",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "OkLzJrVm",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "iI5KOhbl",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "X52mbu1B",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "rpG_r1ts",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "KLV8bpPN",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "WsM0NSMm",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "GdL7BKWM",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "3I8k2IwZ",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "uZeKSZRw",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "xmPt3r3m",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "nHZPMJ8_",
+                  "chord": {
+                    "root": "E",
+                    "quality": "dom7",
+                    "extensions": [
+                      "#5"
+                    ]
+                  },
+                  "optional": {
+                    "chord": {
+                      "root": "C",
+                      "quality": "dom7"
+                    },
+                    "groupId": "c-bar3"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "jDTMbXge",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "jcmmfn9u",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P_2Yyh2o",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "hDp18r6P",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "jWceZyqS",
+                  "chord": {
+                    "root": "F",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "A7kta53p",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "jN5GKLkc",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "M8P5kbFj",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "P_OVdufP",
+                  "chord": {
+                    "root": "F",
+                    "quality": "min6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0F_zCJAP",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "133zgLbS",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "AdWgi99j",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "tpTJOUii",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "ppa66lPt",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6",
+                    "bass": "E"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "hQYortm5",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "VxgNf_20",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "4iilmif6",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "-H0YXYUD",
+                  "chord": {
+                    "root": "A",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "0baQ_kGj",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "2Vb46AdL",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "O5oeotZI",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "zkqbCoyV",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "R8qKaRuY",
+                  "chord": {
+                    "root": "D",
+                    "quality": "min7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ANHPdeqd",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "tTRAMZOH",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "d4_SMWtf",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "frOYTmky",
+                  "chord": {
+                    "root": "G",
+                    "quality": "dom7"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "upTQYxLG",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "6CI13Et4",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "nwmg6hvk",
+          "barlineStart": "single",
+          "barlineEnd": "single",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "QEHlEsih",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "tzFWMOl7",
+                  "chord": {
+                    "root": "C",
+                    "quality": "6"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "SRj9ZTyv",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "AzsjHVGL",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "WUcHgGoy",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "HglJUJQx",
+                  "chord": null,
+                  "optional": {
+                    "chord": {
+                      "root": "A",
+                      "quality": "min7"
+                    },
+                    "groupId": "c-turnaround"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "EMe2NWQ_",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "8N6mDpVk",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "xAVSSnwd",
+          "barlineStart": "single",
+          "barlineEnd": "final",
+          "repeatStart": false,
+          "repeatEnd": false,
+          "repeatCount": 2,
+          "wholeRest": false,
+          "beats": [
+            {
+              "id": "hMAx5tU2",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "nOfChsJJ",
+                  "chord": null,
+                  "optional": {
+                    "chord": {
+                      "root": "D",
+                      "quality": "min7"
+                    },
+                    "groupId": "c-turnaround"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "pI5P9KRT",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "33pKfbFC",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "wgJADEeX",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "gjZva_wo",
+                  "chord": null,
+                  "optional": {
+                    "chord": {
+                      "root": "G",
+                      "quality": "dom7"
+                    },
+                    "groupId": "c-turnaround"
+                  },
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "XC9edBIi",
+              "division": "quarter",
+              "slots": [
+                {
+                  "id": "cxAxkqH-",
+                  "chord": null,
+                  "nashvilleChord": null,
+                  "noChord": false,
+                  "slash": {
+                    "articulation": "none",
+                    "tied": false,
+                    "rest": false,
+                    "stem": false,
+                    "stemDirection": "up"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

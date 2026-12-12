@@ -1,4 +1,5 @@
-// Build with npm run check:docs. Set CHORDEE_BROWSER_MODULES as in check-editor-browser.md.
+// Build with npm run check:docs for --serve. Run --size against Astro dev.
+// Set CHORDEE_BROWSER_MODULES as in check-editor-browser.md.
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { createHash } from "node:crypto"
@@ -12,6 +13,8 @@ const proof = process.env.CHORDEE_BROWSER_PROOF ?? "/tmp/chordee-compact-proof"
 const { chromium } = runner("./playwright")
 const code = await browserScript(layoutSource("compact.ts").pathname, "compactProof")
 const button = (scope, name) => scope.getByRole("button", { name, exact: true })
+const score = (page) => page.locator("#chart-area")
+const slider = (page) => page.getByRole("slider", { name: "Compact chord size", exact: true })
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex")
 
 async function startServer() {
@@ -348,11 +351,215 @@ async function rhythmGaps(page) {
   })
 }
 
-await mkdir(proof, { recursive: true })
-const server = process.argv.includes("--serve") ? await startServer() : undefined
-const browser = await chromium.launch()
-const results = { chromium: browser.version(), viewports: [] }
-try {
+async function sizeMetrics(page) {
+  return score(page).evaluate((svg) => {
+    const context = document.createElement("canvas").getContext("2d")
+    const frame = svg.closest(".chart-container")
+    const sectionRows = new Map()
+    let minGap = Infinity
+    let chartOverrun = 0
+    let smallestRowScale = 1
+    const svgBox = svg.getBoundingClientRect()
+    const position = (node, x) => node.getScreenCTM().a * x + node.getScreenCTM().e
+    for (const row of svg.querySelectorAll(".system-compact")) {
+      const bars = Array.from(row.querySelectorAll(".bar-compact"))
+      const section = bars[0].dataset.sectionId
+      const counts = sectionRows.get(section) ?? []
+      counts.push(bars.length)
+      sectionRows.set(section, counts)
+      smallestRowScale = Math.min(smallestRowScale, row.getCTM().a)
+      for (const bar of bars) {
+        const barlines = bar.querySelectorAll(":scope > .barline text")
+        const start = position(barlines[0], Number(barlines[0].getAttribute("x")))
+        const end = position(barlines[1], Number(barlines[1].getAttribute("x")))
+        const chords = Array.from(bar.querySelectorAll(".chord-symbol-compact"), (chord) => {
+          let left = Infinity
+          let right = -Infinity
+          for (const node of chord.querySelectorAll("text")) {
+            const style = getComputedStyle(node)
+            context.font = `${style.fontSize} ${style.fontFamily}`
+            const ink = context.measureText(node.textContent)
+            const x = Number(node.getAttribute("x"))
+            left = Math.min(left, position(node, x - ink.actualBoundingBoxLeft))
+            right = Math.max(right, position(node, x + ink.actualBoundingBoxRight))
+          }
+          return { left, right }
+        }).sort((a, b) => a.left - b.left)
+        let previousEdge = start
+        for (const chord of chords) {
+          minGap = Math.min(minGap, chord.left - previousEdge, end - chord.right)
+          chartOverrun = Math.max(chartOverrun, chord.right - svgBox.right, svgBox.left - chord.left)
+          previousEdge = chord.right
+        }
+      }
+    }
+    return {
+      rows: [...sectionRows.values()],
+      rootSize: parseFloat(getComputedStyle(svg.querySelector(".chord-root-compact")).fontSize),
+      minGap, chartOverrun, smallestRowScale,
+      scrollOverrun: Math.max(document.documentElement.scrollWidth - window.innerWidth, frame.scrollWidth - frame.clientWidth),
+    }
+  })
+}
+
+function assertInkFits(result) {
+  assert.ok(result.minGap > 0 && result.chartOverrun < 0.1 && result.scrollOverrun <= 0, JSON.stringify(result))
+}
+
+async function timing(page) {
+  return page.evaluate(async () => {
+    const { computeSizedCompactLayout, compactLayoutConfig } = await import("/src/components/chord-chart/useCompactLayout.ts")
+    const { useChartStore } = await import("/src/lib/store.ts")
+    const { chart, ui } = useChartStore.getState()
+    const layouts = Array.from({ length: 22 }, (_, index) =>
+      compactLayoutConfig(chart.meta, ui, 389 + (index % 4) * 8))
+    const times = layouts.map((config) => {
+      const start = performance.now()
+      computeSizedCompactLayout(chart, config, "auto")
+      return performance.now() - start
+    })
+    const warm = times.slice(2).sort((a, b) => a - b)
+    return { medianMs: (warm[9] + warm[10]) / 2, maxMs: warm.at(-1), firstTwoMs: times.slice(0, 2) }
+  })
+}
+
+function geometry(page) {
+  return score(page).evaluate((svg) => ({
+    width: svg.getAttribute("width"), height: svg.getAttribute("height"),
+    body: svg.querySelector(".chart-body").innerHTML
+      .replace(/ data-(measure|section|slot|beat)-id="[^"]+"/g, "")
+      .replace(/ chart-line--section-[\w-]+/g, ""),
+  })).then((value) => hash(JSON.stringify(value)))
+}
+
+async function checkSize(browser, results) {
+  const baseline = process.argv.includes("--baseline")
+  const baselineFile = process.env.CHORDEE_COMPACT_SIZE_BASELINE
+  const before = !baseline && baselineFile ? JSON.parse(await readFile(baselineFile, "utf8")) : null
+  const fixture = JSON.parse(await readFile(new URL("./fixtures/aint-misbehavin.json", import.meta.url), "utf8"))
+  const expectedRows = [[4, 4, 4, 4], [4, 4], [4, 4]]
+  results.auto = []
+  results.parity = {}
+  const open = async (width) => {
+    const context = await newContext(browser, width, "present")
+    const page = await context.newPage()
+    await load(page)
+    return page
+  }
+  for (const width of [390, 412]) {
+    const page = await open(width)
+    if (width === 390) {
+      results.parity.full = await geometry(page)
+      await toggle(page, "Compact")
+      await page.clock.setFixedTime(new Date("2026-12-12T00:00:00Z"))
+      results.parity.pdf = hash(await exportedPdf(page, join(proof, "autumn.pdf"), false))
+      await page.emulateMedia({ media: "print" })
+      assert.ok(await page.locator(".chart-zoom-wrapper .chart-svg").isVisible())
+      assert.ok(await score(page).isHidden())
+      await page.emulateMedia({ media: "screen" })
+      if (!baseline) results.timing = { autumn: await timing(page) }
+      await toggle(page, "Full")
+    }
+    await toggle(page, "Compact")
+    results.parity[`autumn${width}`] = { geometry: await geometry(page), ...await sizeMetrics(page) }
+    await toggle(page, "Full")
+    await loadFixture(page, fixture)
+    await toggle(page, "Compact")
+    const style = page.getByRole("combobox", { name: "Chord symbols" })
+    for (const value of ["compact", "stock"]) {
+      await style.selectOption(value)
+      const result = await sizeMetrics(page)
+      results.auto.push({ width, style: value, ...result })
+      if (!baseline) {
+        assert.deepEqual(result.rows, expectedRows, `${width}px ${value}`)
+        assertInkFits(result)
+      }
+    }
+    if (!baseline && width === 390) results.timing.aintMisbehavin = await timing(page)
+    await page.context().close()
+  }
+  if (baseline) {
+    for (const result of results.auto) {
+      assert.throws(() => assert.deepEqual(result.rows, expectedRows), assert.AssertionError)
+    }
+  } else {
+    assert.deepEqual(results.parity.autumn390.rows, [[4, 4], [4, 4]])
+    assert.equal(results.parity.autumn412.rootSize, 29)
+    if (before) {
+      assert.equal(results.parity.full, before.parity.full, "Full SVG parity")
+      assert.equal(results.parity.pdf, before.parity.pdf, "Fixed-clock PDF parity")
+      assert.deepEqual(results.parity.autumn412, before.parity.autumn412, "Autumn Leaves Compact Auto cap parity at 412px")
+    }
+    const page = await open(320)
+    await loadFixture(page, fixture)
+    await toggle(page, "Compact")
+    const initial = await sizeMetrics(page)
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "Auto")
+    await slider(page).press("End")
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "140%")
+    const large = await sizeMetrics(page)
+    assertInkFits(large)
+    await page.reload()
+    await slider(page).waitFor()
+    await score(page).locator(".bar-compact").first().waitFor()
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "140%")
+    await toggle(page, "Full")
+    await loadFixture(page, fixture)
+    await toggle(page, "Compact")
+    assert.deepEqual(await sizeMetrics(page), large)
+    await slider(page).press("Home")
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "60%")
+    const small = await sizeMetrics(page)
+    assertInkFits(small)
+    assert.ok(small.rows.flat().length < large.rows.flat().length)
+    await slider(page).press("Tab")
+    const reset = button(page, "Auto")
+    assert.ok(await reset.evaluate((element) => document.activeElement === element))
+    await reset.press("Enter")
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "Auto")
+    assert.deepEqual(await sizeMetrics(page), initial)
+    const box = await slider(page).boundingBox()
+    await page.touchscreen.tap(box.x + box.width - 2, box.y + box.height / 2)
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "140%")
+    await reset.tap()
+    await page.reload()
+    await slider(page).waitFor()
+    await score(page).locator(".bar-compact").first().waitFor()
+    assert.equal(await slider(page).getAttribute("aria-valuetext"), "Auto")
+    await toggle(page, "Full")
+    await loadFixture(page, fixture)
+    await toggle(page, "Compact")
+    assert.deepEqual(await sizeMetrics(page), initial)
+    await page.setViewportSize({ width: 412, height: 844 })
+    await page.waitForFunction(() => document.querySelector("#chart-area")?.width.baseVal.value === 412)
+    const resized = await sizeMetrics(page)
+    assert.deepEqual(resized.rows, expectedRows)
+    assert.notEqual(resized.rootSize, initial.rootSize)
+    assertInkFits(resized)
+    results.manual = { initial, large, small, resized, keyboardReset: true, touch: true, reload: ["140%", "Auto"] }
+    await page.context().close()
+  }
+
+  const page = await open(320)
+  const dense = structuredClone(fixture)
+  dense.meta.title = "Compact oversized bar"
+  for (const beat of dense.sections[0].measures[0].beats) {
+    beat.slots[0].chord = { root: "Bb", quality: "dom7", bass: "Eb", extensions: ["b9", "#11", "b13"] }
+  }
+  await loadFixture(page, dense)
+  await toggle(page, "Compact")
+  if (!baseline) await slider(page).press("End")
+  const oversized = results.oversized = await sizeMetrics(page)
+  assert.equal(oversized.rows[0][0], 1)
+  if (baseline) assert.ok(oversized.scrollOverrun > 0)
+  else {
+    assert.ok(oversized.smallestRowScale < 1)
+    assertInkFits(oversized)
+  }
+  await page.context().close()
+}
+
+async function checkCompactView(browser, results) {
   const source = await newContext(browser, 390, "present")
   const sourcePage = await source.newPage()
   await load(sourcePage)
@@ -420,6 +627,12 @@ try {
   results.freshDesktop = 1280
 
   const context = await newContext(browser, 360, "present")
+  // These glyph size and gap checks use the original 100% Compact size.
+  await context.addInitScript(() => {
+    const key = "chordee.view-preferences"
+    const prefs = JSON.parse(localStorage.getItem(key) ?? "{}")
+    localStorage.setItem(key, JSON.stringify({ ...prefs, compactSize: 1 }))
+  })
   const page = await context.newPage()
   await load(page)
   await loadFixture(page, fixtures.longCompactChordsFixture)
@@ -595,6 +808,15 @@ try {
     ;(results.wake ??= {})[mode] = events
     await wakeContext.close()
   }
+}
+
+await mkdir(proof, { recursive: true })
+const server = process.argv.includes("--serve") ? await startServer() : undefined
+const browser = await chromium.launch()
+const results = { chromium: browser.version(), viewports: [] }
+try {
+  if (process.argv.includes("--size")) await checkSize(browser, results)
+  else await checkCompactView(browser, results)
 } finally {
   await writeFile(join(proof, "evidence.json"), JSON.stringify(results, null, 2) + "\n")
   await browser.close()
