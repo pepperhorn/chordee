@@ -128,7 +128,7 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 }
 
 export function buildPdfPages({
-  source, layout, paper, title, copyright, allowScaling, guitarFrames,
+  source, layout, paper, title, copyright, allowScaling, guitarFrames, guitarFrameSize = 1,
 }: {
   source: SVGSVGElement
   layout: LayoutResult
@@ -137,6 +137,7 @@ export function buildPdfPages({
   copyright: string
   allowScaling: boolean
   guitarFrames?: GuitarFrameArtwork[]
+  guitarFrameSize?: number
 }): PdfPages | string {
   const clean = source.cloneNode(true) as SVGSVGElement
   // Remove only editor decorations. The bar and slot wrappers carry notation.
@@ -151,17 +152,17 @@ export function buildPdfPages({
   clean.querySelectorAll(".nashville-number").forEach((el) => el.setAttribute("font-family", "sans-serif"))
   source.after(clean)
   try {
-    return compose(clean, layout, paper, title, copyright, allowScaling, guitarFrames)
+    return compose(clean, layout, paper, title, copyright, allowScaling, guitarFrameSize, guitarFrames)
   } finally {
     clean.remove()
   }
 }
 
 function frameStrip(
-  frames: GuitarFrameArtwork[], width: number, maxHeight: number, ctx: CanvasRenderingContext2D,
+  frames: GuitarFrameArtwork[], size: number, width: number, maxHeight: number, ctx: CanvasRenderingContext2D,
 ) {
-  const gap = 5
-  const tileWidth = Math.min(64, width)
+  const gap = 5 * size
+  const tileWidth = Math.min(64 * size, width)
   const columns = Math.max(1, Math.floor((width + gap) / (tileWidth + gap)))
   const group = svg("g", { class: "pdf-guitar-frame-strip" })
   let y = 0
@@ -181,23 +182,23 @@ function frameStrip(
         image.setAttribute("height", String(diagramHeight))
         image.removeAttribute("style")
         tile.append(image)
-        if (bassMarker) tile.append(caption(bassMarker, diagramHeight + 8, 8))
-        rowHeight = Math.max(rowHeight, diagramHeight + (bassMarker ? 10 : 0))
+        if (bassMarker) tile.append(caption(bassMarker, diagramHeight + 8 * size, 8 * size))
+        rowHeight = Math.max(rowHeight, diagramHeight + (bassMarker ? 10 * size : 0))
       } else {
-        tile.append(caption(name, 27, 10), caption("No shape", 41, 8))
-        rowHeight = Math.max(rowHeight, 48)
+        tile.append(caption(name, 27 * size, 10 * size), caption("No shape", 41 * size, 8 * size))
+        rowHeight = Math.max(rowHeight, 48 * size)
       }
       group.append(tile)
     })
     y += rowHeight + gap
   }
-  const scale = Math.min(1, maxHeight / y)
-  return { group, height: y * scale + gap, scale }
+  const scale = Math.min(1, maxHeight / (y + gap))
+  return { group, height: (y + gap) * scale, scale }
 }
 
 function compose(
   source: SVGSVGElement, layout: LayoutResult, paper: Paper, title: string, copyright: string,
-  allowScaling: boolean, guitarFrames?: GuitarFrameArtwork[],
+  allowScaling: boolean, guitarFrameSize: number, guitarFrames?: GuitarFrameArtwork[],
 ): PdfPages | string {
   const { width, height, margin } = paper
   const contentWidth = width - margin * 2
@@ -209,7 +210,7 @@ function compose(
     : null
   const titleHeight = titleRow?.height ?? 0
   const strip = guitarFrames?.length
-    ? frameStrip(guitarFrames, contentWidth, Math.max(0, (musicBottom - titleHeight) / 2), ctx)
+    ? frameStrip(guitarFrames, guitarFrameSize, contentWidth, Math.max(0, (musicBottom - titleHeight) / 2), ctx)
     : null
   if (strip?.scale === 0) return "The guitar frames do not fit on this page. Try taller paper or smaller margins."
 

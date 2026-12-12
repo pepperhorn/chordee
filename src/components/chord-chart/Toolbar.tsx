@@ -43,7 +43,9 @@ import {
 } from "@/components/ui/tooltip"
 import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { COMPACT_SIZE_MAX, COMPACT_SIZE_MIN, useChartStore } from "@/lib/store"
+import {
+  COMPACT_SIZE_MAX, COMPACT_SIZE_MIN, GUITAR_FRAME_SIZE_MAX, GUITAR_FRAME_SIZE_MIN, useChartStore,
+} from "@/lib/store"
 import { downloadFile, uploadFile } from "@/lib/io"
 import { exportToMarkdown } from "@/lib/io"
 import { formatNashville } from "@/lib/nashville"
@@ -479,6 +481,30 @@ export function Toolbar() {
   const mod = isMac ? "⌘" : "Ctrl+"
   const compactSizeText = ui.compactSize === "auto" ? "Auto" : `${Math.round(ui.compactSize * 100)}%`
   const guitarFramesEnabled = chart.meta.guitarFrames?.enabled === true
+  const frameSizeText = `${ui.guitarFrameSize}×`
+  const frameSettings = (
+    <div className="grid gap-2 text-sm">
+      <label className="grid grid-cols-[1fr_auto] items-center gap-x-2">
+        <span>Guitar frame size</span>
+        <span aria-hidden="true" className="tabular-nums">{frameSizeText}</span>
+        <input type="range" className="col-span-2 h-9 w-full accent-current"
+          aria-valuetext={frameSizeText} min={GUITAR_FRAME_SIZE_MIN} max={GUITAR_FRAME_SIZE_MAX} step={0.05}
+          value={ui.guitarFrameSize} onChange={(event) => store.setGuitarFrameSize(event.currentTarget.valueAsNumber)} />
+      </label>
+      <div className="flex flex-wrap items-center justify-between gap-2" role="group" aria-label="Frame style">
+        <span aria-hidden="true">Frame style</span>
+        <div className="inline-flex rounded-md border p-0.5">
+          {([["clean", "Standard"], ["handdrawn", "Hand-drawn"]] as const).map(([style, label]) => (
+            <button type="button" key={style} aria-pressed={ui.guitarFrameStyle === style}
+              className="min-h-8 rounded px-2 text-xs font-medium aria-pressed:bg-muted"
+              onClick={() => store.setGuitarFrameStyle(style)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -511,6 +537,18 @@ export function Toolbar() {
           )}
           <Button type="button" size="sm" variant={guitarFramesEnabled ? "secondary" : "ghost"} disabled={readOnly}
             aria-pressed={guitarFramesEnabled} onClick={toggleGuitarFrames}>Guitar frames</Button>
+          {guitarFramesEnabled && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Guitar frame settings">
+                  <SlidersHorizontal className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" aria-label="Guitar frame settings" className="p-3">
+                {frameSettings}
+              </PopoverContent>
+            </Popover>
+          )}
           <ToolbarButton icon={PdfIcon} label="Export PDF" onClick={openPdfDialog}
             buttonRef={pdfDesktopButton} disabled={pdfLoading} className="btn-export-pdf ml-auto" />
         </div>
@@ -559,6 +597,7 @@ export function Toolbar() {
           <ToolbarButton icon={MessageSquare} label="Lyrics" onClick={toggleShowLyrics} active={ui.showLyrics} className="btn-toggle-lyrics" />
           <ToolbarButton icon={Info} label="Instructions" onClick={toggleShowInstructions} active={ui.showInstructions} className="btn-toggle-instructions" />
           <ToolbarButton icon={Guitar} label="Guitar frames" onClick={toggleGuitarFrames} active={guitarFramesEnabled} disabled={readOnly} />
+          {guitarFramesEnabled && <div className="w-full px-2">{frameSettings}</div>}
           <ToolbarButton icon={ui.theme === "dark" ? Moon : Sun} label="Theme" onClick={handleThemeToggle} className="btn-theme-toggle" />
 
           {/* Zoom */}
@@ -846,6 +885,7 @@ export function Toolbar() {
               <Button variant={guitarFramesEnabled ? "secondary" : "ghost"} size="sm" disabled={readOnly}
                 aria-pressed={guitarFramesEnabled} onClick={toggleGuitarFrames}>Guitar frames</Button>
             </div>
+            {guitarFramesEnabled && <><Separator />{frameSettings}</>}
             <Separator />
             <label className="flex items-center justify-between gap-2 text-sm">
               Paper texture
