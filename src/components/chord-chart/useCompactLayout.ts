@@ -17,10 +17,17 @@ export function computeSizedCompactLayout(chart: ChordChart, config: CompactConf
   })
   if (preference !== "auto") return layoutAt(preference)
 
-  const target = new Map(chart.sections.map(({ id, measures }) => [id, Math.min(measures.length, 4)]))
-  const fits = (layout: LayoutResult) => layout.lines.every(({ sectionId, elements, transform }) =>
-    elements[0]?.type !== "bar" || (!transform && elements.length === target.get(sectionId ?? "")),
-  )
+  const targets = chart.sections.map(({ id, measures }) => ({ id, rows: Math.ceil(measures.length / 4) }))
+  const fits = ({ lines }: LayoutResult) => {
+    const counts = new Map<string, number>()
+    for (const { elements, transform } of lines) {
+      const first = elements[0]
+      if (first?.type !== "bar") continue
+      if (transform) return false
+      counts.set(first.sectionId, (counts.get(first.sectionId) ?? 0) + 1)
+    }
+    return targets.every(({ id, rows }) => (counts.get(id) ?? 0) === rows)
+  }
   const full = layoutAt(1)
   if (fits(full)) return full
 

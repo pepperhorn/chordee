@@ -437,8 +437,13 @@ async function checkSize(browser, results) {
   const baselineFile = process.env.CHORDEE_COMPACT_SIZE_BASELINE
   const before = !baseline && baselineFile ? JSON.parse(await readFile(baselineFile, "utf8")) : null
   const fixture = JSON.parse(await readFile(new URL("./fixtures/aint-misbehavin.json", import.meta.url), "utf8"))
+  const [sectionA, sectionB, sectionC] = fixture.sections
+  const remainingBars = [...sectionB.measures, ...sectionC.measures]
+  const mixedSections = [sectionA, { ...sectionB, measures: remainingBars.slice(0, 6) },
+    { ...sectionC, measures: remainingBars.slice(6) }]
   const expectedRows = [[4, 4, 4, 4], [4, 4], [4, 4]]
   results.auto = []
+  results.mixedSections = []
   results.parity = {}
   const open = async (width) => {
     const context = await newContext(browser, width, "present")
@@ -475,7 +480,22 @@ async function checkSize(browser, results) {
         assertInkFits(result)
       }
     }
-    if (!baseline && width === 390) results.timing.aintMisbehavin = await timing(page)
+    if (!baseline) {
+      if (width === 390) results.timing.aintMisbehavin = await timing(page)
+      await style.selectOption("compact")
+      await toggle(page, "Full")
+      await loadFixture(page, { ...fixture, meta: { ...fixture.meta, title: "Ain’t Misbehavin’ — section A" }, sections: [sectionA] })
+      await toggle(page, "Compact")
+      const longSectionRoot = (await sizeMetrics(page)).rootSize
+      await toggle(page, "Full")
+      await loadFixture(page, { ...fixture, meta: { ...fixture.meta, title: "Ain’t Misbehavin’ — mixed sections" }, sections: mixedSections })
+      await toggle(page, "Compact")
+      const mixed = await sizeMetrics(page)
+      results.mixedSections.push({ width, longSectionRoot, ...mixed })
+      assert.deepEqual(mixed.rows.map((section) => section.length), [4, 2, 3], `${width}px mixed sections`)
+      assert.equal(mixed.rootSize, longSectionRoot, `${width}px mixed sections should keep the 16-bar size`)
+      assertInkFits(mixed)
+    }
     await page.context().close()
   }
   if (baseline) {
