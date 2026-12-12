@@ -17,6 +17,8 @@
    - The strip still wraps and never scrolls sideways at any size and width, 320 px included. At 320 px with 1.6×, a frame must still fit within the width.
    - The PDF follows the slider, but the existing rule that the strip takes at most half the first page's music area still wins.
 
+3. **Frame style switch (added 2026-12-13, sent mid-run):** a Standard / Hand-drawn switch in settings, mapped to chordl `GuitarChord` `lineStyle` (`clean` / `handdrawn`). Standard is the default. Save it per device. It applies to the strip and the PDF.
+
 ## Scope
 
 - **In:** `GuitarFrameStrip.tsx`, `Toolbar.tsx` (or wherever the settings menu lives), `store.ts` (the device preference), `pdfPages.ts` / `PdfExportDialog.tsx` if needed for the PDF size, `scripts/check-guitar-frames.mjs`, tests, and your own handoff files.
@@ -29,6 +31,7 @@
 - **AC3:** No sideways scroll on the strip or the page at 320, 390 and 1280 px, at 0.6× and 1.6×.
 - **AC4:** A PDF exported at 1.6× uses the larger frames, still within the half-page cap. Attach it.
 - **AC5:** With frames off, nothing changes (the 0036 AC1 network check still passes).
+- **AC7:** Both styles in light and dark (screenshots), a PDF exported with Hand-drawn, and the choice surviving a reload.
 - **AC6:** `npm run check && npm run check:docs && node scripts/check-pwa.mjs && npm test` pass.
 
 ## Verification
