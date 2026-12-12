@@ -17,6 +17,8 @@
   "dependencies": {
     "@astrojs/react": "7.1.9",
     "@chenglou/pretext": "^1.0.0",
+    "@pepperhorn/chordl-guitar": "^0.3.1",
+    "@pepperhorn/chordl-react": "^0.6.0",
     "@radix-ui/react-dialog": "^1.1.15",
     "@radix-ui/react-dropdown-menu": "^2.1.16",
     "@radix-ui/react-label": "^2.1.8",

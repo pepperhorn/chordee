@@ -68,4 +68,4 @@ None. If chords-db naming doesn't map a chordee quality (e.g. `hdim7`, `6`, `13`
 
 ## Receiver ack
 
-<!-- implementer: restate your understanding here and commit on your branch before coding -->
+I will add the optional, saved guitar frame strip above the chart, share shape selection with guitar listen mode and replay, and include the selected frames in print and PDF. I will verify AC1–AC10 on port 5560, including disabled layout and export parity, then return the evidence in a draft PR. I will work in the declared files. No open questions at acknowledgement. GBrain project context: `projects/chordee`.

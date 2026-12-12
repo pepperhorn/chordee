@@ -50,6 +50,11 @@ for (const name of ['Petaluma', 'PetalumaScript', 'PetalumaText', 'Bravura', 'Br
   const font = `/fonts/${name}.woff2`
   assert.ok(!precachedUrls.includes(font), `The first worker install must not fetch ${font}`)
 }
+for (const pattern of [/^\/_astro\/GuitarFrameStrip\./, /^\/_astro\/guitarFrames\./, /^\/_astro\/GuitarChordImpl-/]) {
+  assert.ok(precachedUrls.some((url) => pattern.test(url)), `Missing offline guitar frames asset ${pattern}`)
+}
+assert.ok(!precachedUrls.some((url) => /^\/_astro\/(GuitarChord(?:Panel|Strip)Impl-|chordl-smplr\.|SoundFont2\.|jszip\.min\.)/.test(url)),
+  'The first worker install must skip unused chordl code')
 
 // Return the cache key's pathname so the real worker shows which page it would serve.
 const location = new URL('https://chordee.invalid/sw.js')
@@ -103,4 +108,4 @@ for (const path of bypassPaths) {
   assert.equal(await navigate(path), undefined, `Expected navigation to bypass the editor fallback: ${path}`)
 }
 
-console.log('PWA artifacts OK: one manifest, one root worker registration, chart fallback, no editor fallback on docs misses, and no PDF code or notation font precache')
+console.log('PWA artifacts OK: root worker, editor and docs fallbacks, offline guitar frames, and optional precache exclusions')

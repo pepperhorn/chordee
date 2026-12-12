@@ -6,6 +6,7 @@ import {
   Download,
   Upload,
   Music,
+  Guitar,
   Type,
   MessageSquare,
   Info,
@@ -248,6 +249,7 @@ export function Toolbar() {
     exportJSON,
     importJSON,
     updateMeta,
+    toggleGuitarFrames,
     applyRawChordEntry,
     toggleEditMode,
   } = store
@@ -476,6 +478,7 @@ export function Toolbar() {
   const isMac = typeof navigator !== "undefined" && navigator.platform?.includes("Mac")
   const mod = isMac ? "⌘" : "Ctrl+"
   const compactSizeText = ui.compactSize === "auto" ? "Auto" : `${Math.round(ui.compactSize * 100)}%`
+  const guitarFramesEnabled = chart.meta.guitarFrames?.enabled === true
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -506,6 +509,8 @@ export function Toolbar() {
             <button type="button" className="lyrics-toggle-compact min-h-8 rounded border border-border px-2 text-xs aria-pressed:bg-muted"
               aria-pressed={ui.compactLyrics} onClick={() => store.setCompactLyrics(!ui.compactLyrics)}>Lyrics</button>
           )}
+          <Button type="button" size="sm" variant={guitarFramesEnabled ? "secondary" : "ghost"} disabled={readOnly}
+            aria-pressed={guitarFramesEnabled} onClick={toggleGuitarFrames}>Guitar frames</Button>
           <ToolbarButton icon={PdfIcon} label="Export PDF" onClick={openPdfDialog}
             buttonRef={pdfDesktopButton} disabled={pdfLoading} className="btn-export-pdf ml-auto" />
         </div>
@@ -553,6 +558,7 @@ export function Toolbar() {
           <ToolbarButton icon={Type} label="Dynamics" onClick={toggleShowDynamics} active={ui.showDynamics} className="btn-toggle-dynamics" />
           <ToolbarButton icon={MessageSquare} label="Lyrics" onClick={toggleShowLyrics} active={ui.showLyrics} className="btn-toggle-lyrics" />
           <ToolbarButton icon={Info} label="Instructions" onClick={toggleShowInstructions} active={ui.showInstructions} className="btn-toggle-instructions" />
+          <ToolbarButton icon={Guitar} label="Guitar frames" onClick={toggleGuitarFrames} active={guitarFramesEnabled} disabled={readOnly} />
           <ToolbarButton icon={ui.theme === "dark" ? Moon : Sun} label="Theme" onClick={handleThemeToggle} className="btn-theme-toggle" />
 
           {/* Zoom */}
@@ -837,6 +843,8 @@ export function Toolbar() {
                   {label}
                 </Button>
               ))}
+              <Button variant={guitarFramesEnabled ? "secondary" : "ghost"} size="sm" disabled={readOnly}
+                aria-pressed={guitarFramesEnabled} onClick={toggleGuitarFrames}>Guitar frames</Button>
             </div>
             <Separator />
             <label className="flex items-center justify-between gap-2 text-sm">

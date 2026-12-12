@@ -35,8 +35,11 @@ export default defineConfig({
         navigateFallback: '/',
         navigateFallbackDenylist: [/^\/api\//, /^\/_/, /^\/docs(?:[/?]|$)/],
         globPatterns: ['**/*.{css,js,html,svg,png,ico,txt,woff2,ttf,otf,wasm}'],
-        // Keep large fonts and optional PDF code out of the first install.
-        globIgnores: ['**/Petaluma*.woff2', '**/Bravura*.woff2', '_astro/PdfExportDialog.*.js'],
+        // Keep fonts, the PDF dialog, and unused chordl features out of the first install.
+        globIgnores: [
+          '**/Petaluma*.woff2', '**/Bravura*.woff2', '_astro/PdfExportDialog.*.js',
+          '_astro/{GuitarChordPanelImpl-*,GuitarChordStripImpl-*,chordl-smplr,SoundFont2,jszip.min}.*.js',
+        ],
         runtimeCaching: [{
           urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/_astro\/PdfExportDialog\.[\w-]+\.js$/.test(url.pathname),
           handler: 'CacheFirst',
@@ -58,6 +61,19 @@ export default defineConfig({
     }),
   ],
   vite: {
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              chunkFileNames: ({ facadeModuleId }) => facadeModuleId?.includes('/@pepperhorn/chordl-react/node_modules/smplr/')
+                ? '_astro/chordl-smplr.[hash].js'
+                : '_astro/[name].[hash].js',
+            },
+          },
+        },
+      },
+    },
     optimizeDeps: {
       include: ['@chenglou/pretext'],
     },

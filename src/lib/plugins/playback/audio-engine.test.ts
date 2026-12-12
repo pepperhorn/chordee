@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { parseChord } from "../../chordParser"
+import { resolveGuitarFrames, selectedGuitarFrame } from "../../guitarFrames"
 import type { Chord } from "../../schema"
-import { ensureLoaded, playChord } from "./audio-engine"
+import { ensureLoaded, playChord, playGuitarFrame } from "./audio-engine"
 
 const instruments = {
   piano: "acoustic_grand_piano",
@@ -234,5 +235,22 @@ describe("MIDI sent by playChord", () => {
       .resolves.toEqual({ voicingLabel: "Drop 2" })
     expect(notesOn("piano")).toEqual([57, 62, 65, 60])
     expect(notesOn("bass")).toEqual([])
+  })
+})
+
+describe("MIDI sent by playGuitarFrame", () => {
+  it.each([
+    ["G6", 43, 55], ["F7", 41, 53], ["D/F#", 42, 54], ["Bm7b5/F", 41, 53],
+  ] as const)("sends every sounding string and preserves the bass route for %s", async (symbol, bassOn, bassOff) => {
+    const chord = chordFor(symbol)
+    const frame = selectedGuitarFrame(resolveGuitarFrames(chord), undefined, true)!
+    await playGuitarFrame(chord, frame.midiNotes, frame.indicator, true, () => true)
+    expect(notesOn("bass")).toEqual([bassOn])
+    expect(notesOn("guitar")).toEqual(frame.midiNotes)
+
+    played.length = 0
+    await playGuitarFrame(chord, frame.midiNotes, frame.indicator, false, () => true)
+    expect(notesOn("bass")).toEqual([])
+    expect(notesOn("guitar")).toEqual([bassOff, ...frame.midiNotes])
   })
 })

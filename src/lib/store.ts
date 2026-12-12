@@ -14,6 +14,7 @@ import type {
   SlashDuration,
   TimeSignature,
   ChartMeta,
+  GuitarFrameSelection,
 } from "./schema"
 import { ChordChartSchema } from "./schema"
 import { optionalAfterEndpoint, optionalEditContext, optionalPastMeter, validOptionalGroups } from "./optionalGroups"
@@ -107,6 +108,7 @@ function saveViewPreferences({ viewMode, compactChordStyle, compactLyrics, compa
 export interface EditorUIState extends ViewPreferences {
   compactSize: CompactSize
   selection: Selection | null
+  guitarFrameOverrides: Record<string, GuitarFrameSelection>
   isPlaying: boolean
   zoom: number
   showSlashes: boolean
@@ -188,6 +190,8 @@ export interface ChartState {
   /** @deprecated Prefer an explicit document transition API. */
   setChart: (chart: ChordChart) => void
   updateMeta: (meta: Partial<ChartMeta>) => void
+  toggleGuitarFrames: () => void
+  setGuitarFrameSelection: (key: string, selection: GuitarFrameSelection) => void
 
   // Section operations
   addSection: (name?: string) => void
@@ -410,6 +414,7 @@ export const useChartStore = create<ChartState>()(
           ...state.ui,
           ...shareState,
           selection: null,
+          guitarFrameOverrides: {},
           endingPicker: null,
           activeInput: "none",
           focusField: null,
@@ -467,6 +472,7 @@ export const useChartStore = create<ChartState>()(
       ui: {
         ...loadChartViewPreferences(),
         selection: null,
+        guitarFrameOverrides: {},
         isPlaying: false,
         zoom: 100,
         showSlashes: true,
@@ -518,6 +524,30 @@ export const useChartStore = create<ChartState>()(
         mutateChart("Update metadata", (chart) => {
           Object.assign(chart.meta, meta)
         })
+      },
+
+      toggleGuitarFrames: () => {
+        const { chart, ui } = get()
+        if (ui.readOnly) return
+        const current = chart.meta.guitarFrames
+        const guitarFrames = { enabled: !current?.enabled, selections: current?.selections ?? {} }
+        pushHistory("Toggle guitar frames", { ...chart, meta: { ...chart.meta, guitarFrames } })
+      },
+
+      setGuitarFrameSelection: (key, selection) => {
+        const { chart, ui } = get()
+        const current = chart.meta.guitarFrames
+        if (!current?.enabled) return
+        const { frets, baseFret } = selection
+        const previous = ui.guitarFrameOverrides[key] ?? current.selections[key]
+        if (previous?.baseFret === baseFret && frets.every((fret, i) => previous.frets[i] === fret)) return
+        const identity = { frets: [...frets], baseFret }
+        if (ui.readOnly) {
+          set({ ui: { ...ui, guitarFrameOverrides: { ...ui.guitarFrameOverrides, [key]: identity } } })
+          return
+        }
+        const guitarFrames = { ...current, selections: { ...current.selections, [key]: identity } }
+        pushHistory("Change guitar frame", { ...chart, meta: { ...chart.meta, guitarFrames } })
       },
 
       // ── Section operations ───────────────────────────────────
